@@ -57,6 +57,9 @@ QtObject {
     readonly property string defaultToggleShortcut: "F10"
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
     property string toggleShortcut: defaultToggleShortcut
+    // Maximum width of a tab, in characters (like in Guake).
+    property int tabMaxWidth: 55
+    property bool hideSingleTabBar: false
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
@@ -173,7 +176,9 @@ QtObject {
             "burnInQuality": burnInQuality,
             "useCustomCommand": useCustomCommand,
             "customCommand": customCommand,
-            "toggleShortcut": toggleShortcut
+            "toggleShortcut": toggleShortcut,
+            "tabMaxWidth": tabMaxWidth,
+            "hideSingleTabBar": hideSingleTabBar
         }
         return stringify(settings)
     }
@@ -270,6 +275,9 @@ QtObject {
 
         toggleShortcut = settings.toggleShortcut
                 !== undefined ? settings.toggleShortcut : toggleShortcut
+        tabMaxWidth = settings.tabMaxWidth !== undefined ? settings.tabMaxWidth : tabMaxWidth
+        hideSingleTabBar = settings.hideSingleTabBar
+                !== undefined ? settings.hideSingleTabBar : hideSingleTabBar
     }
 
     function loadProfileString(profileString) {
