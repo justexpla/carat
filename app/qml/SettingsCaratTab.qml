@@ -140,6 +140,27 @@ ColumnLayout {
 
     GroupBox {
         Layout.fillWidth: true
+        title: qsTr("Appearance")
+        padding: appSettings.defaultMargin
+
+        ColumnLayout {
+            anchors.fill: parent
+            CheckBox {
+                text: qsTr("Use system theme")
+                checked: appSettings.useSystemTheme
+                onToggled: appSettings.useSystemTheme = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("Colors of the tab bar and of these windows. The terminal screen keeps the colors of its profile.")
+            }
+        }
+    }
+
+    GroupBox {
+        Layout.fillWidth: true
         title: qsTr("Session")
         padding: appSettings.defaultMargin
 

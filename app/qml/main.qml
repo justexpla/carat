@@ -51,6 +51,10 @@ QtObject {
     // True while the settings record a new hotkey: the old one must not fire meanwhile.
     property bool recordingShortcut: false
 
+    property AppTheme appTheme: AppTheme {
+        useSystemTheme: appSettings.useSystemTheme
+    }
+
     property GlobalShortcut globalShortcut: GlobalShortcut {
         sequence: appSettings.toggleShortcut
         enabled: !appRoot.recordingShortcut
