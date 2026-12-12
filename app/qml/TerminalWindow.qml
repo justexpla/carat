@@ -39,10 +39,14 @@ ApplicationWindow {
         height = Math.round(screen.height * dropDownHeightRatio)
     }
 
+    // Started with --hidden (e.g. on login): the window waits for the hotkey.
+    property bool startHidden: false
+
     // Show the window once it is ready.
     Component.onCompleted: {
         placeAtTop()
-        visible = true
+        if (!startHidden)
+            visible = true
     }
 
     minimumWidth: 320

@@ -19,6 +19,7 @@ DESTDIR = $$OUT_PWD/../
 
 HEADERS += \
     apptheme.h \
+    autostart.h \
     fileio.h \
     globalshortcut.h \
     fontmanager.h \
@@ -26,6 +27,7 @@ HEADERS += \
 
 SOURCES += main.cpp \
     apptheme.cpp \
+    autostart.cpp \
     fileio.cpp \
     globalshortcut.cpp \
     fontmanager.cpp \

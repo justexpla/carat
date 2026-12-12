@@ -22,6 +22,7 @@
 #include <fontlistmodel.h>
 #include <fontmanager.h>
 #include <apptheme.h>
+#include <autostart.h>
 #include <globalshortcut.h>
 
 #if defined(Q_OS_MAC)
@@ -66,11 +67,12 @@ int main(int argc, char *argv[])
 
     if (argc>1 && (!strcmp(argv[1],"-h") || !strcmp(argv[1],"--help"))) {
         QTextStream cout(stdout, QIODevice::WriteOnly);
-        cout << "Usage: " << argv[0] << " [--default-settings] [--workdir <dir>] [--program <prog>] [-p|--profile <prof>] [--fullscreen] [-h|--help]" << Qt::endl;
+        cout << "Usage: " << argv[0] << " [--default-settings] [--workdir <dir>] [--program <prog>] [-p|--profile <prof>] [--fullscreen] [--hidden] [-h|--help]" << Qt::endl;
         cout << "  --default-settings  Run carat with the default settings" << Qt::endl;
         cout << "  --workdir <dir>     Change working directory to 'dir'" << Qt::endl;
         cout << "  -e <cmd>            Command to execute. This option will catch all following arguments, so use it as the last option." << Qt::endl;
         cout << "  --fullscreen        Run carat in fullscreen." << Qt::endl;
+        cout << "  --hidden            Start in the background: the hotkey shows the terminal." << Qt::endl;
         cout << "  -p|--profile <prof> Run carat with the given profile." << Qt::endl;
         cout << "  -h|--help           Print this help." << Qt::endl;
         cout << "  --verbose           Print additional information such as profiles and settings." << Qt::endl;
@@ -109,6 +111,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
     qmlRegisterType<GlobalShortcut>("CoolRetroTerm", 1, 0, "GlobalShortcut");
     qmlRegisterType<AppTheme>("CoolRetroTerm", 1, 0, "AppTheme");
+    qmlRegisterType<Autostart>("CoolRetroTerm", 1, 0, "Autostart");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
 #if !defined(Q_OS_MAC)

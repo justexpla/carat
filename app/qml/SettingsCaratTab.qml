@@ -208,6 +208,39 @@ ScrollView {
 
         GroupBox {
             Layout.fillWidth: true
+            title: qsTr("Startup")
+            padding: appSettings.defaultMargin
+            visible: appRoot.autostart.supported
+
+            ColumnLayout {
+                anchors.fill: parent
+                CheckBox {
+                    text: qsTr("Start on login")
+                    checked: appRoot.autostart.enabled
+                    onToggled: {
+                        appRoot.autostart.enabled = checked
+                        // Show what really happened, e.g. if the file could not be written.
+                        checked = Qt.binding(() => appRoot.autostart.enabled)
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("carat starts in the background and shows up with the hotkey, like Guake.")
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    visible: appRoot.autostart.errorString !== ""
+                    color: "#e05050"
+                    text: appRoot.autostart.errorString
+                }
+            }
+        }
+
+        GroupBox {
+            Layout.fillWidth: true
             title: qsTr("Session")
             padding: appSettings.defaultMargin
 
