@@ -28,6 +28,10 @@ RUN pip3 install --no-cache-dir "aqtinstall==${AQT_VERSION}" \
     && ln -s "/opt/Qt/${QT_VERSION}/gcc_64" /opt/qt \
     && rm -f /tmp/aqtinstall.log
 
+# X11 headers for the global hotkey. A separate layer, so that adding it did not invalidate the Qt layer.
+RUN apt-get update && apt-get install -y --no-install-recommends libxcb1-dev \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PATH=/opt/qt/bin:$PATH \
     LD_LIBRARY_PATH=/opt/qt/lib \
     # There is no FUSE in the container: linuxdeploy has to unpack itself.
