@@ -57,6 +57,15 @@ QtObject {
     readonly property string defaultToggleShortcut: "F10"
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
     property string toggleShortcut: defaultToggleShortcut
+    // FOCUS MODE: a second profile to switch to with a hotkey, by default a plain terminal.
+    // The usual profile and the focus one each remember their state, changes included.
+    readonly property string defaultFocusShortcut: "Ctrl+F10"
+    property string focusShortcut: defaultFocusShortcut
+    readonly property string defaultFocusProfileName: "Plain"
+    property string focusProfileName: defaultFocusProfileName
+    property bool focusMode: false
+    property string mainProfileState: ""
+    property string focusProfileState: ""
     // Maximum width of a tab, in characters (like in Guake).
     property int tabMaxWidth: 55
     property bool hideSingleTabBar: false
@@ -193,7 +202,12 @@ QtObject {
             "newTabPosition": newTabPosition,
             "newTabDirectory": newTabDirectory,
             "saveSession": saveSession,
-            "useSystemTheme": useSystemTheme
+            "useSystemTheme": useSystemTheme,
+            "focusShortcut": focusShortcut,
+            "focusProfileName": focusProfileName,
+            "focusMode": focusMode,
+            "mainProfileState": mainProfileState,
+            "focusProfileState": focusProfileState
         }
         return stringify(settings)
     }
@@ -301,6 +315,14 @@ QtObject {
         saveSession = settings.saveSession !== undefined ? settings.saveSession : saveSession
         useSystemTheme = settings.useSystemTheme
                 !== undefined ? settings.useSystemTheme : useSystemTheme
+        focusShortcut = settings.focusShortcut !== undefined ? settings.focusShortcut : focusShortcut
+        focusProfileName = settings.focusProfileName
+                !== undefined ? settings.focusProfileName : focusProfileName
+        focusMode = settings.focusMode !== undefined ? settings.focusMode : focusMode
+        mainProfileState = settings.mainProfileState
+                !== undefined ? settings.mainProfileState : mainProfileState
+        focusProfileState = settings.focusProfileState
+                !== undefined ? settings.focusProfileState : focusProfileState
     }
 
     function loadProfileString(profileString) {
@@ -880,6 +902,74 @@ QtObject {
             }'
             builtin: true
         }
+        // carat: the default focus profile, a plain terminal. White on black with full chroma
+        // and contrast shows the terminal's own colors as they are.
+        ListElement {
+            text: "Plain"
+            obj_string: '{
+                "ambientLight": 0,
+                "backgroundColor": "#000000",
+                "bloom": 0,
+                "brightness": 0.5,
+                "burnIn": 0,
+                "chromaColor": 1,
+                "contrast": 1,
+                "flickering": 0,
+                "fontColor": "#ffffff",
+                "fontName": "JETBRAINS_MONO",
+                "fontSource": 0,
+                "fontWidth": 1,
+                "lineSpacing": 0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
+                "rasterization": 4,
+                "rgbShift": 0,
+                "saturationColor": 0,
+                "screenCurvature": 0,
+                "screenRadius": 0,
+                "staticNoise": 0,
+                "windowOpacity": 1,
+                "margin": 0.1,
+                "blinkingCursor": false,
+                "frameSize": 0,
+                "frameColor": "#c0c0c0",
+                "frameShininess": 0
+            }'
+            builtin: true
+        }
+    }
+
+    function profileStringByName(name) {
+        var index = getProfileIndexByName(name)
+        if (index === -1)
+            index = getProfileIndexByName(defaultFocusProfileName)
+        return index !== -1 ? profilesList.get(index).obj_string : ""
+    }
+
+    // Switch between the usual profile and the focus one. The state being left is remembered,
+    // so changes made in either mode survive the switch even if they were not saved as a profile.
+    function toggleFocusMode() {
+        var current = composeProfileString()
+        if (focusMode) {
+            focusProfileState = current
+            focusMode = false
+            if (mainProfileState)
+                loadProfileString(mainProfileState)
+        } else {
+            mainProfileState = current
+            focusMode = true
+            loadProfileString(focusProfileState || profileStringByName(focusProfileName))
+        }
+    }
+
+    function setFocusProfile(name) {
+        if (focusProfileName === name)
+            return
+        focusProfileName = name
+        focusProfileState = ""
+        if (focusMode)
+            loadProfileString(profileStringByName(name))
     }
 
     function getProfileIndexByName(name) {

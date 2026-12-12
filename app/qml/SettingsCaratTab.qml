@@ -51,44 +51,10 @@ ScrollView {
                     text: qsTr("Show / hide the terminal")
                 }
                 RowLayout {
-                    Button {
-                        id: shortcutButton
-                        property bool recording: false
-
-                        Layout.minimumWidth: 180
-                        text: recording ? qsTr("Press a key...")
-                                        : (appSettings.toggleShortcut !== "" ? appSettings.toggleShortcut : qsTr("None"))
-                        onClicked: {
-                            recording = true
-                            forceActiveFocus()
-                        }
-                        onRecordingChanged: appRoot.recordingShortcut = recording
-                        onActiveFocusChanged: if (!activeFocus) recording = false
-                        Component.onDestruction: if (recording) appRoot.recordingShortcut = false
-
-                        Keys.onPressed: (event) => {
-                            if (!recording)
-                                return
-                            event.accepted = true
-
-                            if (event.modifiers === Qt.NoModifier) {
-                                if (event.key === Qt.Key_Escape) {
-                                    recording = false
-                                    return
-                                }
-                                if (event.key === Qt.Key_Backspace) {
-                                    appSettings.toggleShortcut = ""
-                                    recording = false
-                                    return
-                                }
-                            }
-
-                            var sequence = appRoot.globalShortcut.sequenceFromKeyEvent(event.key, event.modifiers)
-                            if (sequence === "")
-                                return // only modifiers so far: wait for the key itself
-                            appSettings.toggleShortcut = sequence
-                            recording = false
-                        }
+                    ShortcutButton {
+                        id: toggleShortcutButton
+                        sequence: appSettings.toggleShortcut
+                        onRecorded: (sequence) => appSettings.toggleShortcut = sequence
                     }
                     Button {
                         text: qsTr("Reset")
@@ -97,13 +63,29 @@ ScrollView {
                 }
 
                 Label {
+                    text: qsTr("Focus profile on / off")
+                }
+                RowLayout {
+                    ShortcutButton {
+                        id: focusShortcutButton
+                        sequence: appSettings.focusShortcut
+                        onRecorded: (sequence) => appSettings.focusShortcut = sequence
+                    }
+                    Button {
+                        text: qsTr("Reset")
+                        onClicked: appSettings.focusShortcut = appSettings.defaultFocusShortcut
+                    }
+                }
+
+                Label {
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.7
-                    text: shortcutButton.recording
+                    text: toggleShortcutButton.recording || focusShortcutButton.recording
                           ? qsTr("Press the new hotkey. Esc cancels, Backspace removes the hotkey.")
-                          : qsTr("Works in any application. While the terminal has focus, the hotkey hides it.")
+                          : qsTr("Show / hide works in any application; while the terminal has focus, it hides it. "
+                                 + "Focus profile on / off works in the terminal window.")
                 }
                 Label {
                     Layout.columnSpan: 2
@@ -179,6 +161,37 @@ ScrollView {
 
             ColumnLayout {
                 anchors.fill: parent
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        text: qsTr("Focus profile")
+                    }
+                    ComboBox {
+                        Layout.fillWidth: true
+                        model: appSettings.profilesList
+                        textRole: "text"
+                        currentIndex: appSettings.getProfileIndexByName(appSettings.focusProfileName)
+                        onActivated: (index) => appSettings.setFocusProfile(appSettings.profilesList.get(index).text)
+                    }
+                }
+                CheckBox {
+                    text: qsTr("Focus profile is on")
+                    checked: appSettings.focusMode
+                    onToggled: {
+                        if (checked !== appSettings.focusMode)
+                            appSettings.toggleFocusMode()
+                        // A click breaks the binding; keep following the hotkey as well.
+                        checked = Qt.binding(() => appSettings.focusMode)
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("A second profile to switch to with the hotkey, for when you need to focus. "
+                               + "\"Plain\" is an ordinary terminal: no CRT effects, standard colors, no "
+                               + "transparency. Both profiles keep your changes while you switch back and forth.")
+                }
                 CheckBox {
                     text: qsTr("Use system theme")
                     checked: appSettings.useSystemTheme
