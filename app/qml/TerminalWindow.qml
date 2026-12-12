@@ -97,16 +97,10 @@ ApplicationWindow {
         checked: fullscreen
     }
     Action {
-        id: newWindowAction
-        text: qsTr("New Window")
-        shortcut: appSettings.isMacOS ? "Meta+N" : "Ctrl+Shift+N"
-        onTriggered: appRoot.createWindow()
-    }
-    Action {
         id: quitAction
         text: qsTr("Quit")
         shortcut: appSettings.isMacOS ? StandardKey.Close : "Ctrl+Shift+Q"
-        onTriggered: terminalWindow.close()
+        onTriggered: appRoot.quit()
     }
     Action {
         id: showsettingsAction
