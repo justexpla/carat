@@ -26,26 +26,84 @@ Item {
     id: tabsRoot
 
     readonly property int innerPadding: 6
-    readonly property string currentTitle: tabLabel(tabsModel.count > currentIndex ? tabsModel.get(currentIndex).title : "")
+    readonly property string currentTitle: tabsModel.count > currentIndex
+                                           ? tabName(tabsModel.get(currentIndex).customTitle, tabsModel.get(currentIndex).dir)
+                                           : "carat"
     property int currentIndex: 0
     readonly property int count: tabsModel.count
     property size terminalSize: Qt.size(0, 0)
 
-    function normalizeTitle(rawTitle) {
-        if (rawTitle === undefined || rawTitle === null) {
-            return ""
-        }
-        return String(rawTitle).trim()
+    // Tab model roles:
+    //   customTitle  name given by the user; empty means "name it after the folder"
+    //   dir          current folder of the tab, refreshed by refreshDirs()
+    //   workDir      folder the tab's shell started in
+    function newTabEntry(dir, customTitle) {
+        return { "customTitle": customTitle || "", "dir": dir || "", "workDir": dir || "" }
     }
 
-    // What a tab shows: its title, or a placeholder while the shell has not set one.
-    function tabLabel(title) {
-        return title ? title : qsTr("Terminal")
+    // What a tab shows: the user's name, else the last part of its folder.
+    function tabName(customTitle, dir) {
+        if (customTitle)
+            return customTitle
+        if (dir) {
+            var trimmed = dir.replace(/\/+$/, "")
+            return trimmed === "" ? "/" : trimmed.substring(trimmed.lastIndexOf("/") + 1)
+        }
+        return qsTr("Terminal")
     }
 
     function addTab() {
-        tabsModel.append({ title: "" })
-        currentIndex = tabsModel.count - 1
+        var dir = ""
+        if (appSettings.newTabDirectory === "home") {
+            dir = homeDir
+        } else {
+            var current = terminalsRepeater.itemAt(currentIndex)
+            dir = current ? current.currentDir() : ""
+        }
+        var position = appSettings.newTabPosition === "afterCurrent" && tabsModel.count > 0
+                ? currentIndex + 1 : tabsModel.count
+        tabsModel.insert(position, newTabEntry(dir))
+        currentIndex = position
+        appRoot.scheduleSessionSave()
+    }
+
+    function renameTab(index) {
+        if (index < 0 || index >= tabsModel.count)
+            return
+        renameDialog.tabIndex = index
+        renameField.text = tabName(tabsModel.get(index).customTitle, tabsModel.get(index).dir)
+        renameDialog.open()
+    }
+
+    function setCustomTitle(index, title) {
+        if (index < 0 || index >= tabsModel.count)
+            return
+        tabsModel.setProperty(index, "customTitle", title.trim())
+        appRoot.scheduleSessionSave()
+    }
+
+    // Folders change with every `cd`: there is no signal for it, so they are polled.
+    function refreshDirs() {
+        var changed = false
+        for (var i = 0; i < tabsModel.count; i++) {
+            var terminal = terminalsRepeater.itemAt(i)
+            var dir = terminal ? terminal.currentDir() : ""
+            if (dir && dir !== tabsModel.get(i).dir) {
+                tabsModel.setProperty(i, "dir", dir)
+                changed = true
+            }
+        }
+        if (changed)
+            appRoot.scheduleSessionSave()
+    }
+
+    function sessionData() {
+        var tabs = []
+        for (var i = 0; i < tabsModel.count; i++) {
+            var tab = tabsModel.get(i)
+            tabs.push({ "title": tab.customTitle, "dir": tab.dir || tab.workDir })
+        }
+        return { "currentIndex": currentIndex, "tabs": tabs }
     }
 
     function closeTab(index) {
@@ -58,21 +116,100 @@ Item {
         tabsModel.remove(index)
         // Keep the same tab selected when a tab before it goes away.
         currentIndex = index < current ? current - 1 : Math.min(current, tabsModel.count - 1)
+        appRoot.scheduleSessionSave()
     }
 
     function focusCurrentTerminal() {
+        if (renameDialog.visible)
+            return
         var terminal = terminalsRepeater.itemAt(currentIndex)
         if (terminal)
             terminal.activate()
     }
 
-    onCurrentIndexChanged: Qt.callLater(tabList.showCurrentTab)
+    onCurrentIndexChanged: {
+        Qt.callLater(tabList.showCurrentTab)
+        appRoot.scheduleSessionSave()
+    }
 
     ListModel {
         id: tabsModel
     }
 
-    Component.onCompleted: addTab()
+    Component.onCompleted: {
+        var session = terminalWindow.initialSession
+        if (session && session.tabs && session.tabs.length > 0) {
+            for (var i = 0; i < session.tabs.length; i++)
+                tabsModel.append(newTabEntry(session.tabs[i].dir, session.tabs[i].title))
+            currentIndex = Math.max(0, Math.min(session.currentIndex || 0, tabsModel.count - 1))
+        } else {
+            // The first tab starts where carat was started.
+            tabsModel.append(newTabEntry(""))
+            currentIndex = 0
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: tabsRoot.refreshDirs()
+    }
+
+    // Right click on a tab.
+    Menu {
+        id: tabMenu
+        property int tabIndex: -1
+
+        MenuItem {
+            text: qsTr("New Tab")
+            onTriggered: tabsRoot.addTab()
+        }
+        MenuItem {
+            text: qsTr("Rename...")
+            onTriggered: tabsRoot.renameTab(tabMenu.tabIndex)
+        }
+        MenuSeparator { }
+        MenuItem {
+            text: qsTr("Close Tab")
+            onTriggered: tabsRoot.closeTab(tabMenu.tabIndex)
+        }
+        onClosed: tabsRoot.focusCurrentTerminal()
+    }
+
+    // A dialog inside the terminal window: a separate window would end up under the terminal.
+    Dialog {
+        id: renameDialog
+        property int tabIndex: -1
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("Rename tab")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        ColumnLayout {
+            anchors.fill: parent
+            TextField {
+                id: renameField
+                Layout.preferredWidth: 320
+                Layout.fillWidth: true
+                placeholderText: qsTr("Folder name")
+                onAccepted: renameDialog.accept()
+            }
+            Label {
+                text: qsTr("Leave empty to name the tab after its folder.")
+                opacity: 0.7
+            }
+        }
+
+        onOpened: {
+            renameField.forceActiveFocus()
+            renameField.selectAll()
+        }
+        onAccepted: tabsRoot.setCustomTitle(tabIndex, renameField.text)
+        onClosed: tabsRoot.focusCurrentTerminal()
+    }
 
     FontMetrics {
         id: tabFont
@@ -174,7 +311,7 @@ Item {
                         Instantiator {
                             model: tabsModel
                             delegate: MenuItem {
-                                text: tabsRoot.tabLabel(model.title)
+                                text: tabsRoot.tabName(model.customTitle, model.dir)
                                 font.bold: index === tabsRoot.currentIndex
                                 onTriggered: tabsRoot.currentIndex = index
                             }
@@ -210,7 +347,9 @@ Item {
                             activate()
                         }
                     }
-                    onTitleChanged: tabsModel.setProperty(index, "title", normalizeTitle(title))
+                    initialWorkDir: model.workDir
+                    // The shell sets the title at every prompt: a good moment to look at the folder.
+                    onTitleChanged: Qt.callLater(tabsRoot.refreshDirs)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onSessionFinished: tabsRoot.closeTab(index)
@@ -246,10 +385,11 @@ Item {
 
             readonly property bool isCurrent: index === tabsRoot.currentIndex
             // The limit is set in characters, like in Guake.
+            readonly property real closeButtonWidth: closeButton.visible ? closeButton.width : innerPadding
             readonly property real maxWidth: tabFont.averageCharacterWidth * appSettings.tabMaxWidth
-                                             + closeButton.width + 3 * innerPadding
+                                             + closeButtonWidth + 3 * innerPadding
 
-            width: Math.max(80, Math.min(label.implicitWidth + closeButton.width + 3 * innerPadding, maxWidth))
+            width: Math.max(80, Math.min(label.implicitWidth + closeButtonWidth + 3 * innerPadding, maxWidth))
             height: ListView.view.height
             color: isCurrent ? palette.base
                              : (mouseArea.containsMouse ? Qt.darker(palette.window, 1.06) : palette.window)
@@ -258,12 +398,21 @@ Item {
                 id: mouseArea
                 anchors.fill: parent
                 hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                 onClicked: (mouse) => {
-                    if (mouse.button === Qt.MiddleButton)
-                        tabsRoot.closeTab(index)
-                    else
+                    if (mouse.button === Qt.MiddleButton) {
+                        if (appSettings.showTabCloseButtons)
+                            tabsRoot.closeTab(index)
+                    } else if (mouse.button === Qt.RightButton) {
+                        tabMenu.tabIndex = index
+                        tabMenu.popup()
+                    } else {
                         tabsRoot.currentIndex = index
+                    }
+                }
+                onDoubleClicked: (mouse) => {
+                    if (mouse.button === Qt.LeftButton)
+                        tabsRoot.renameTab(index)
                 }
             }
 
@@ -275,7 +424,7 @@ Item {
 
                 Label {
                     id: label
-                    text: tabsRoot.tabLabel(model.title)
+                    text: tabsRoot.tabName(model.customTitle, model.dir)
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
@@ -283,6 +432,7 @@ Item {
 
                 ToolButton {
                     id: closeButton
+                    visible: appSettings.showTabCloseButtons
                     text: "×"
                     focusPolicy: Qt.NoFocus
                     flat: true

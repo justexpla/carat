@@ -60,6 +60,14 @@ QtObject {
     // Maximum width of a tab, in characters (like in Guake).
     property int tabMaxWidth: 55
     property bool hideSingleTabBar: false
+    // Close buttons and middle click on tabs; without them tabs close only from the context menu.
+    property bool showTabCloseButtons: true
+    // "end" or "afterCurrent"
+    property string newTabPosition: "end"
+    // "current" (folder of the current tab) or "home"
+    property string newTabDirectory: "current"
+    // Remember the tabs on exit and reopen them on startup.
+    property bool saveSession: true
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
@@ -178,7 +186,11 @@ QtObject {
             "customCommand": customCommand,
             "toggleShortcut": toggleShortcut,
             "tabMaxWidth": tabMaxWidth,
-            "hideSingleTabBar": hideSingleTabBar
+            "hideSingleTabBar": hideSingleTabBar,
+            "showTabCloseButtons": showTabCloseButtons,
+            "newTabPosition": newTabPosition,
+            "newTabDirectory": newTabDirectory,
+            "saveSession": saveSession
         }
         return stringify(settings)
     }
@@ -278,6 +290,12 @@ QtObject {
         tabMaxWidth = settings.tabMaxWidth !== undefined ? settings.tabMaxWidth : tabMaxWidth
         hideSingleTabBar = settings.hideSingleTabBar
                 !== undefined ? settings.hideSingleTabBar : hideSingleTabBar
+        showTabCloseButtons = settings.showTabCloseButtons
+                !== undefined ? settings.showTabCloseButtons : showTabCloseButtons
+        newTabPosition = settings.newTabPosition !== undefined ? settings.newTabPosition : newTabPosition
+        newTabDirectory = settings.newTabDirectory
+                !== undefined ? settings.newTabDirectory : newTabDirectory
+        saveSession = settings.saveSession !== undefined ? settings.saveSession : saveSession
     }
 
     function loadProfileString(profileString) {

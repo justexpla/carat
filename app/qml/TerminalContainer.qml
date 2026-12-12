@@ -24,6 +24,7 @@ import "utils.js" as Utils
 
 ShaderTerminal {
     property alias title: terminal.title
+    property alias initialWorkDir: terminal.initialWorkDir
     property alias terminalSize: terminal.terminalSize
     property bool isActive: false
     signal sessionFinished()
@@ -51,6 +52,10 @@ ShaderTerminal {
 
     function activate() {
         terminal.mainTerminal.forceActiveFocus()
+    }
+
+    function currentDir() {
+        return terminal.currentDir()
     }
 
     //  EFFECTS  ////////////////////////////////////////////////////////////////

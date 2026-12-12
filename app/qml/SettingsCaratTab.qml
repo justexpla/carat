@@ -102,11 +102,59 @@ ColumnLayout {
                 onValueModified: appSettings.tabMaxWidth = value
             }
 
+            Label {
+                text: qsTr("Open new tabs")
+            }
+            ComboBox {
+                Layout.fillWidth: true
+                model: [qsTr("At the end"), qsTr("After the current tab")]
+                currentIndex: appSettings.newTabPosition === "afterCurrent" ? 1 : 0
+                onActivated: (index) => appSettings.newTabPosition = index === 1 ? "afterCurrent" : "end"
+            }
+
+            Label {
+                text: qsTr("New tab folder")
+            }
+            ComboBox {
+                Layout.fillWidth: true
+                model: [qsTr("Same as the current tab"), qsTr("Home folder")]
+                currentIndex: appSettings.newTabDirectory === "home" ? 1 : 0
+                onActivated: (index) => appSettings.newTabDirectory = index === 1 ? "home" : "current"
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
+                text: qsTr("Close buttons on tabs (and closing with the middle mouse button)")
+                checked: appSettings.showTabCloseButtons
+                onToggled: appSettings.showTabCloseButtons = checked
+            }
+
             CheckBox {
                 Layout.columnSpan: 2
                 text: qsTr("Hide the tab bar when there is only one tab")
                 checked: appSettings.hideSingleTabBar
                 onToggled: appSettings.hideSingleTabBar = checked
+            }
+        }
+    }
+
+    GroupBox {
+        Layout.fillWidth: true
+        title: qsTr("Session")
+        padding: appSettings.defaultMargin
+
+        ColumnLayout {
+            anchors.fill: parent
+            CheckBox {
+                text: qsTr("Restore tabs on startup")
+                checked: appSettings.saveSession
+                onToggled: appSettings.saveSession = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("Tab names, folders and order are restored; programs running in the tabs are not.")
             }
         }
     }

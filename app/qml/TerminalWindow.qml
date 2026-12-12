@@ -69,6 +69,13 @@ ApplicationWindow {
         dialog.raise()
     }
 
+    // Tabs to open instead of a single new one (see appRoot.restoreSession()).
+    property var initialSession: null
+
+    function sessionData() {
+        return terminalTabs.sessionData()
+    }
+
     property bool fullscreen: false
     onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
 
