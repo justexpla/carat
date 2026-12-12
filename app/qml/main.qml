@@ -57,6 +57,11 @@ QtObject {
         onActivated: appRoot.toggleWindows()
     }
 
+    function hideWindows() {
+        for (var i = 0; i < windowsModel.count; i++)
+            windowsModel.get(i).window.hide()
+    }
+
     // Like Guake: hide the terminal if it has focus, otherwise bring it to the front.
     function toggleWindows() {
         var hasFocus = false
