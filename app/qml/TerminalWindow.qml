@@ -57,6 +57,12 @@ ApplicationWindow {
     // Like Guake: the terminal steps aside for a dialog, the hotkey brings it back.
     // Otherwise the dialog would end up under the always-on-top terminal.
     function showDialog(dialog) {
+        if (!dialog.visible) {
+            // Center on the screen of the terminal (without it the window manager puts it in a corner).
+            dialog.screen = terminalWindow.screen
+            dialog.x = screen.virtualX + Math.round((screen.width - dialog.width) / 2)
+            dialog.y = screen.virtualY + Math.round((screen.height - dialog.height) / 2)
+        }
         appRoot.hideWindows()
         dialog.show()
         dialog.requestActivate()
