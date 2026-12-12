@@ -29,32 +29,11 @@ Menu {
         action: pasteAction
     }
     MenuItem {
-        action: showsettingsAction
+        action: newTabAction
     }
 
-    Menu {
-        title: qsTr("File")
-        MenuItem {
-            action: newTabAction
-        }
-        MenuSeparator {}
-        MenuItem {
-            action: quitAction
-        }
-    }
-    Menu {
-        title: qsTr("Edit")
-        MenuItem {
-            action: copyAction
-        }
-        MenuItem {
-            action: pasteAction
-        }
-        MenuSeparator {}
-        MenuItem {
-            action: showsettingsAction
-        }
-    }
+    MenuSeparator {}
+
     Menu {
         title: qsTr("View")
         MenuItem {
@@ -80,13 +59,19 @@ Menu {
                 }
             }
             onObjectAdded: function(index, object) { profilesMenu.insertItem(index, object) }
-            onObjectRemoved: function(object) { profilesMenu.removeItem(object) }
+            onObjectRemoved: function(index, object) { profilesMenu.removeItem(object) }
         }
     }
-    Menu {
-        title: qsTr("Help")
-        MenuItem {
-            action: showAboutAction
-        }
+    MenuItem {
+        action: showsettingsAction
+    }
+    MenuItem {
+        action: showAboutAction
+    }
+
+    MenuSeparator {}
+
+    MenuItem {
+        action: quitAction
     }
 }
