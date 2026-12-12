@@ -147,6 +147,12 @@ ApplicationWindow {
         onTriggered: terminalTabs.closeTab(terminalTabs.currentIndex)
     }
     Shortcut {
+        sequence: appSettings.focusShortcut
+        enabled: appSettings.focusShortcut !== ""
+        context: Qt.WindowShortcut
+        onActivated: appSettings.toggleFocusMode()
+    }
+    Shortcut {
         sequence: appSettings.isMacOS ? "Meta+1" : "Alt+1"
         context: Qt.WindowShortcut
         onActivated: if (terminalTabs.count > 0) terminalTabs.currentIndex = 0
