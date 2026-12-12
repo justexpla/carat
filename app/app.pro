@@ -18,12 +18,14 @@ DEFINES += KDSINGLEAPPLICATION_STATIC_BUILD
 DESTDIR = $$OUT_PWD/../
 
 HEADERS += \
+    apptheme.h \
     fileio.h \
     globalshortcut.h \
     fontmanager.h \
     fontlistmodel.h
 
 SOURCES += main.cpp \
+    apptheme.cpp \
     fileio.cpp \
     globalshortcut.cpp \
     fontmanager.cpp \

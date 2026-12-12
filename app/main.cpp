@@ -21,6 +21,7 @@
 #include <fileio.h>
 #include <fontlistmodel.h>
 #include <fontmanager.h>
+#include <apptheme.h>
 #include <globalshortcut.h>
 
 #if defined(Q_OS_MAC)
@@ -107,6 +108,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
     qmlRegisterType<GlobalShortcut>("CoolRetroTerm", 1, 0, "GlobalShortcut");
+    qmlRegisterType<AppTheme>("CoolRetroTerm", 1, 0, "AppTheme");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
 #if !defined(Q_OS_MAC)

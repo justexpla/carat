@@ -66,6 +66,8 @@ QtObject {
     property string newTabPosition: "end"
     // "current" (folder of the current tab) or "home"
     property string newTabDirectory: "current"
+    // Colors of the tab bar and dialogs: from the desktop theme, or Qt's built-in ones.
+    property bool useSystemTheme: true
     // Remember the tabs on exit and reopen them on startup.
     property bool saveSession: true
 
@@ -190,7 +192,8 @@ QtObject {
             "showTabCloseButtons": showTabCloseButtons,
             "newTabPosition": newTabPosition,
             "newTabDirectory": newTabDirectory,
-            "saveSession": saveSession
+            "saveSession": saveSession,
+            "useSystemTheme": useSystemTheme
         }
         return stringify(settings)
     }
@@ -296,6 +299,8 @@ QtObject {
         newTabDirectory = settings.newTabDirectory
                 !== undefined ? settings.newTabDirectory : newTabDirectory
         saveSession = settings.saveSession !== undefined ? settings.saveSession : saveSession
+        useSystemTheme = settings.useSystemTheme
+                !== undefined ? settings.useSystemTheme : useSystemTheme
     }
 
     function loadProfileString(profileString) {
