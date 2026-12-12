@@ -208,6 +208,40 @@ ScrollView {
 
         GroupBox {
             Layout.fillWidth: true
+            title: qsTr("Tray and taskbar")
+            padding: appSettings.defaultMargin
+
+            ColumnLayout {
+                anchors.fill: parent
+                CheckBox {
+                    text: qsTr("Show an icon in the system tray")
+                    checked: appSettings.showTrayIcon
+                    onToggled: appSettings.showTrayIcon = checked
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: appRoot.trayIcon.available
+                          ? qsTr("Left click shows or hides the terminal, right click opens a menu.")
+                          : qsTr("No system tray was found on this desktop.")
+                }
+                CheckBox {
+                    text: qsTr("Show the terminal in the taskbar")
+                    checked: appSettings.showInTaskbar
+                    onToggled: appSettings.showInTaskbar = checked
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("Off: the terminal is in neither the taskbar nor Alt+Tab, like Guake.")
+                }
+            }
+        }
+
+        GroupBox {
+            Layout.fillWidth: true
             title: qsTr("Startup")
             padding: appSettings.defaultMargin
             visible: appRoot.autostart.supported
