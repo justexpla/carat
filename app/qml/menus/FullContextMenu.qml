@@ -35,9 +35,6 @@ Menu {
     Menu {
         title: qsTr("File")
         MenuItem {
-            action: newWindowAction
-        }
-        MenuItem {
             action: newTabAction
         }
         MenuSeparator {}

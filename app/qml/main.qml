@@ -75,26 +75,39 @@ QtObject {
                 hasFocus = true
         }
 
-        for (var j = 0; j < windowsModel.count; j++) {
-            var w = windowsModel.get(j).window
-            if (hasFocus) {
-                w.hide()
-            } else {
-                if (w.visibility === Window.Minimized)
-                    w.showNormal()
-                else
-                    w.show()
-                w.raise()
-            }
-        }
+        if (hasFocus)
+            hideWindows()
+        else
+            showWindows()
+    }
 
-        if (!hasFocus && windowsModel.count > 0)
+    function showWindows() {
+        for (var i = 0; i < windowsModel.count; i++) {
+            var window = windowsModel.get(i).window
+            if (window.visibility === Window.Minimized)
+                window.showNormal()
+            else
+                window.show()
+            window.raise()
+        }
+        if (windowsModel.count > 0)
             windowsModel.get(windowsModel.count - 1).window.requestActivate()
     }
 
-    // Called without arguments from C++ as well (a second `carat` launch asks for a new window).
+    // Like Guake, carat has a single window. Also called from C++ when `carat` is launched while
+    // already running: then the existing window is shown instead of opening a second one.
     function createWindow() {
-        createWindowWithSession(null)
+        if (windowsModel.count > 0)
+            showWindows()
+        else
+            createWindowWithSession(null)
+    }
+
+    // Quit closes the whole application, not only the window it was chosen from.
+    function quit() {
+        sessionSaveTimer.stop()
+        saveSession()
+        appSettings.close()
     }
 
     function createWindowWithSession(session) {
@@ -159,13 +172,20 @@ QtObject {
                 && Qt.application.arguments.indexOf("--default-settings") === -1
         if (useStored) {
             try {
+                // Sessions saved when carat had several windows: all their tabs go to one window.
                 var session = JSON.parse(appSettings.storage.getSetting(sessionKey))
+                var merged = { "currentIndex": 0, "tabs": [] }
                 for (var i = 0; i < session.windows.length; i++) {
                     var windowSession = session.windows[i]
-                    if (windowSession.tabs && windowSession.tabs.length > 0) {
-                        createWindowWithSession(windowSession)
-                        restored = true
-                    }
+                    if (!windowSession.tabs)
+                        continue
+                    if (i === 0)
+                        merged.currentIndex = windowSession.currentIndex || 0
+                    merged.tabs = merged.tabs.concat(windowSession.tabs)
+                }
+                if (merged.tabs.length > 0) {
+                    createWindowWithSession(merged)
+                    restored = true
                 }
             } catch (error) {
                 // No session saved yet, or it is unreadable: start with a single tab.
