@@ -1,5 +1,5 @@
 QT += qml quick widgets sql quickcontrols2
-TARGET = cool-retro-term
+TARGET = carat
 APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
 DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
