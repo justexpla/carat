@@ -79,6 +79,10 @@ QtObject {
     property bool useSystemTheme: true
     // Remember the tabs on exit and reopen them on startup.
     property bool saveSession: true
+    // Icon in the system tray (left click shows / hides, right click opens a menu).
+    property bool showTrayIcon: true
+    // Like Guake, the terminal is not in the taskbar by default.
+    property bool showInTaskbar: false
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
@@ -204,6 +208,8 @@ QtObject {
             "saveSession": saveSession,
             "useSystemTheme": useSystemTheme,
             "focusShortcut": focusShortcut,
+            "showTrayIcon": showTrayIcon,
+            "showInTaskbar": showInTaskbar,
             "focusProfileName": focusProfileName,
             "focusMode": focusMode,
             "mainProfileState": mainProfileState,
@@ -316,6 +322,8 @@ QtObject {
         useSystemTheme = settings.useSystemTheme
                 !== undefined ? settings.useSystemTheme : useSystemTheme
         focusShortcut = settings.focusShortcut !== undefined ? settings.focusShortcut : focusShortcut
+        showTrayIcon = settings.showTrayIcon !== undefined ? settings.showTrayIcon : showTrayIcon
+        showInTaskbar = settings.showInTaskbar !== undefined ? settings.showInTaskbar : showInTaskbar
         focusProfileName = settings.focusProfileName
                 !== undefined ? settings.focusProfileName : focusProfileName
         focusMode = settings.focusMode !== undefined ? settings.focusMode : focusMode

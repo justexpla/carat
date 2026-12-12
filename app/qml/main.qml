@@ -57,6 +57,14 @@ QtObject {
 
     property Autostart autostart: Autostart { }
 
+    property TrayIcon trayIcon: TrayIcon {
+        visible: appSettings.showTrayIcon
+        onToggleRequested: appRoot.toggleFromTray()
+        onSettingsRequested: appRoot.showDialog(settingsWindow)
+        onAboutRequested: appRoot.showDialog(aboutDialog)
+        onQuitRequested: appRoot.quit()
+    }
+
     // --hidden: start in the background (this is how autostart launches carat).
     readonly property bool startHidden: Qt.application.arguments.indexOf("--hidden") !== -1
 
@@ -84,6 +92,25 @@ QtObject {
             hideWindows()
         else
             showWindows()
+    }
+
+    // A click on the tray icon takes the focus away from the terminal, so "has focus" cannot
+    // be the test there: a visible terminal is hidden, a hidden one shown.
+    function toggleFromTray() {
+        var visible = false
+        for (var i = 0; i < windowsModel.count; i++) {
+            if (windowsModel.get(i).window.visible)
+                visible = true
+        }
+        if (visible)
+            hideWindows()
+        else
+            showWindows()
+    }
+
+    function showDialog(dialog) {
+        if (windowsModel.count > 0)
+            windowsModel.get(0).window.showDialog(dialog)
     }
 
     function showWindows() {

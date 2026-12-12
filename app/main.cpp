@@ -24,6 +24,7 @@
 #include <apptheme.h>
 #include <autostart.h>
 #include <globalshortcut.h>
+#include <trayicon.h>
 
 #if defined(Q_OS_MAC)
 #include <CoreFoundation/CoreFoundation.h>
@@ -112,6 +113,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<GlobalShortcut>("CoolRetroTerm", 1, 0, "GlobalShortcut");
     qmlRegisterType<AppTheme>("CoolRetroTerm", 1, 0, "AppTheme");
     qmlRegisterType<Autostart>("CoolRetroTerm", 1, 0, "Autostart");
+    qmlRegisterType<TrayIcon>("CoolRetroTerm", 1, 0, "TrayIcon");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
 #if !defined(Q_OS_MAC)

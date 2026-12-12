@@ -55,8 +55,9 @@ ApplicationWindow {
     visible: false
 
     // No title bar or borders from the window manager: closing is done from the context menu.
-    // Like Guake, the terminal stays above other windows.
-    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    // Like Guake, the terminal stays above other windows. Out of the taskbar it is a tool window:
+    // desktops (Cinnamon, GNOME, KDE) leave those out of the taskbar and of Alt+Tab.
+    flags: (appSettings.showInTaskbar ? Qt.Window : Qt.Tool) | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
 
     // Like Guake: the terminal steps aside for a dialog, the hotkey brings it back.
     // Otherwise the dialog would end up under the always-on-top terminal.
