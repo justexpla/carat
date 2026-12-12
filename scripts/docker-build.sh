@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(readlink -f "$(dirname "$0")/..")"
-IMAGE="cool-retro-term-build"
+IMAGE="carat-build"
 
 if [ ! -e "$REPO_ROOT/qmltermwidget/qmltermwidget.pro" ] || [ ! -e "$REPO_ROOT/KDSingleApplication/src" ]; then
     echo "Submodules are missing, run: git submodule update --init --recursive" >&2

@@ -34,7 +34,7 @@ ApplicationWindow {
         spacing: 15
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "cool-retro-term"
+            text: "carat"
             color: palette.text
             font {
                 bold: true
@@ -101,9 +101,9 @@ ApplicationWindow {
                 horizontalAlignment: Text.AlignHCenter
                 color: palette.text
                 text: appSettings.version + "\n" + qsTr(
-                          "Author: ") + "Filippo Scognamiglio\n" + qsTr(
-                          "Email: ") + "flscogna@gmail.com\n" + qsTr(
-                          "Source: ") + "https://github.com/Swordfish90/cool-retro-term\n"
+                          "Source: ") + "https://github.com/justexpla/carat\n\n" + qsTr(
+                          "Based on cool-retro-term by ") + "Filippo Scognamiglio\n"
+                          + "https://github.com/Swordfish90/cool-retro-term\n"
             }
         }
     }
@@ -116,7 +116,8 @@ ApplicationWindow {
                 readOnly: true
                 wrapMode: TextEdit.Wrap
                 color: palette.text
-                text: "Copyright (c) 2013-2025 Filippo Scognamiglio <flscogna@gmail.com>\n\n"
+                text: "carat is a fork of cool-retro-term.\n\n"
+                      + "Copyright (c) 2013-2025 Filippo Scognamiglio <flscogna@gmail.com>\n\n"
                       + "https://github.com/Swordfish90/cool-retro-term\n\n" +
                       "cool-retro-term is free software: you can redistribute it and/or modify "
                       + "it under the terms of the GNU General Public License as published by "

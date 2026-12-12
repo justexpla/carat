@@ -62,6 +62,9 @@ fi
 
 export QML_SOURCES_PATHS="$REPO_ROOT/app"
 
+# linuxdeploy wants the icon file named after the Icon= key of the desktop file.
+cp "$REPO_ROOT/app/icons/256x256/cool-retro-term.png" "$BUILD_DIR/carat.png"
+
 pushd "$BUILD_DIR"
 
 export EXTRA_PLATFORM_PLUGINS="libqwayland.so;"
@@ -71,13 +74,13 @@ export LINUXDEPLOY_EXCLUDED_LIBRARIES="libmysqlclient.so;libqsqlmimer.so;libqsql
 
 "$LINUXDEPLOY" \
     --appdir "$APPDIR" \
-    -e "$APPDIR/usr/bin/cool-retro-term" \
-    -i "$REPO_ROOT/app/icons/256x256/cool-retro-term.png" \
-    -d "$REPO_ROOT/cool-retro-term.desktop" \
+    -e "$APPDIR/usr/bin/carat" \
+    -i "$BUILD_DIR/carat.png" \
+    -d "$REPO_ROOT/carat.desktop" \
     --plugin qt \
     --output appimage
 
 APPIMAGE_PATH="$(ls -1 ./*.AppImage | head -n 1)"
-APPIMAGE_OUT="cool-retro-term-${VERSION}.AppImage"
+APPIMAGE_OUT="carat-${VERSION}.AppImage"
 mv "$APPIMAGE_PATH" "$OLD_CWD/$APPIMAGE_OUT"
 popd
