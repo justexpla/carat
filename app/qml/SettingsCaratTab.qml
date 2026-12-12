@@ -82,6 +82,35 @@ ColumnLayout {
         }
     }
 
+    GroupBox {
+        Layout.fillWidth: true
+        title: qsTr("Tabs")
+        padding: appSettings.defaultMargin
+
+        GridLayout {
+            anchors.fill: parent
+            columns: 2
+
+            Label {
+                text: qsTr("Maximum tab width, characters")
+            }
+            SpinBox {
+                from: 10
+                to: 200
+                editable: true
+                value: appSettings.tabMaxWidth
+                onValueModified: appSettings.tabMaxWidth = value
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
+                text: qsTr("Hide the tab bar when there is only one tab")
+                checked: appSettings.hideSingleTabBar
+                onToggled: appSettings.hideSingleTabBar = checked
+            }
+        }
+    }
+
     Item {
         Layout.fillHeight: true
     }
