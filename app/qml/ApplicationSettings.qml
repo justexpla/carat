@@ -174,9 +174,30 @@ QtObject {
     }
 
     function close() {
+        autoSaveTimer.stop()
         storeSettings()
         storeCustomProfiles()
         Qt.quit()
+    }
+
+    // AUTOSAVE ///////////////////////////////////////////////////////////////
+    // carat runs for days and is usually ended by logout or shutdown, not by Quit, so the
+    // settings are saved shortly after every change instead of only on exit. The snapshot is a
+    // binding over everything that gets stored: any change re-evaluates it and restarts the timer.
+    property bool _autoSaveReady: false
+    readonly property string _storedStateSnapshot: composeSettingsString() + composeProfileString()
+                                                   + composeCustomProfilesString()
+    on_StoredStateSnapshotChanged: {
+        if (_autoSaveReady)
+            autoSaveTimer.restart()
+    }
+
+    property Timer autoSaveTimer: Timer {
+        interval: 1000
+        onTriggered: {
+            storeSettings()
+            storeCustomProfiles()
+        }
     }
 
     property Storage storage: Storage {}
@@ -1010,6 +1031,8 @@ QtObject {
             }
         }
 
+        // Only now: the values loaded above must not be overwritten by the defaults.
+        _autoSaveReady = true
         initializedSettings()
     }
 
