@@ -55,6 +55,11 @@ QtObject {
         useSystemTheme: appSettings.useSystemTheme
     }
 
+    property Autostart autostart: Autostart { }
+
+    // --hidden: start in the background (this is how autostart launches carat).
+    readonly property bool startHidden: Qt.application.arguments.indexOf("--hidden") !== -1
+
     property GlobalShortcut globalShortcut: GlobalShortcut {
         sequence: appSettings.toggleShortcut
         enabled: !appRoot.recordingShortcut
@@ -110,14 +115,16 @@ QtObject {
         appSettings.close()
     }
 
-    function createWindowWithSession(session) {
-        var window = windowComponent.createObject(null, { initialSession: session })
+    function createWindowWithSession(session, hidden) {
+        var window = windowComponent.createObject(null, { initialSession: session, startHidden: !!hidden })
         if (!window)
             return
 
         windowsModel.append({ window: window })
-        window.show()
-        window.requestActivate()
+        if (!hidden) {
+            window.show()
+            window.requestActivate()
+        }
     }
 
     function closeWindow(window) {
@@ -184,7 +191,7 @@ QtObject {
                     merged.tabs = merged.tabs.concat(windowSession.tabs)
                 }
                 if (merged.tabs.length > 0) {
-                    createWindowWithSession(merged)
+                    createWindowWithSession(merged, startHidden)
                     restored = true
                 }
             } catch (error) {
@@ -192,6 +199,6 @@ QtObject {
             }
         }
         if (!restored)
-            createWindow()
+            createWindowWithSession(null, startHidden)
     }
 }
