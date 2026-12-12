@@ -27,7 +27,7 @@ QtObject {
     id: appRoot
 
     property ApplicationSettings appSettings: ApplicationSettings {
-        onInitializedSettings: appRoot.createWindow()
+        onInitializedSettings: appRoot.restoreSession()
     }
 
     property TimeManager timeManager: TimeManager {
@@ -88,8 +88,13 @@ QtObject {
             windowsModel.get(windowsModel.count - 1).window.requestActivate()
     }
 
+    // Called without arguments from C++ as well (a second `carat` launch asks for a new window).
     function createWindow() {
-        var window = windowComponent.createObject(null)
+        createWindowWithSession(null)
+    }
+
+    function createWindowWithSession(session) {
+        var window = windowComponent.createObject(null, { initialSession: session })
         if (!window)
             return
 
@@ -99,6 +104,12 @@ QtObject {
     }
 
     function closeWindow(window) {
+        // Quitting: keep the tabs of the last window as the session to restore.
+        if (windowsModel.count === 1) {
+            sessionSaveTimer.stop()
+            saveSession()
+        }
+
         for (var i = 0; i < windowsModel.count; i++) {
             if (windowsModel.get(i).window === window) {
                 windowsModel.remove(i)
@@ -110,6 +121,53 @@ QtObject {
 
         if (windowsModel.count === 0) {
             appSettings.close()
+        } else {
+            scheduleSessionSave()
         }
+    }
+
+    // SESSION ////////////////////////////////////////////////////////////////
+    // The tabs of all windows are saved shortly after every change, so they survive a crash too.
+    readonly property string sessionKey: "_CARAT_SESSION"
+
+    property Timer sessionSaveTimer: Timer {
+        interval: 500
+        onTriggered: appRoot.saveSession()
+    }
+
+    function scheduleSessionSave() {
+        if (appSettings.saveSession)
+            sessionSaveTimer.restart()
+    }
+
+    function saveSession() {
+        if (!appSettings.saveSession || windowsModel.count === 0)
+            return
+        var windows = []
+        for (var i = 0; i < windowsModel.count; i++)
+            windows.push(windowsModel.get(i).window.sessionData())
+        appSettings.storage.setSetting(sessionKey, JSON.stringify({ "version": 1, "windows": windows }))
+    }
+
+    function restoreSession() {
+        var restored = false
+        var useStored = appSettings.saveSession
+                && Qt.application.arguments.indexOf("--default-settings") === -1
+        if (useStored) {
+            try {
+                var session = JSON.parse(appSettings.storage.getSetting(sessionKey))
+                for (var i = 0; i < session.windows.length; i++) {
+                    var windowSession = session.windows[i]
+                    if (windowSession.tabs && windowSession.tabs.length > 0) {
+                        createWindowWithSession(windowSession)
+                        restored = true
+                    }
+                }
+            } catch (error) {
+                // No session saved yet, or it is unreadable: start with a single tab.
+            }
+        }
+        if (!restored)
+            createWindow()
     }
 }

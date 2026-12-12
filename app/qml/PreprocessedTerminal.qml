@@ -39,6 +39,13 @@ Item{
     property real screenScaling: 1.0
     property real scaleTexture: 1.0
     property alias title: ksession.title
+    // Folder the shell starts in; empty means the folder carat was started from.
+    property string initialWorkDir: ""
+
+    // Folder of the program in the foreground (usually the shell); empty if unknown.
+    function currentDir() {
+        return ksession.currentDir
+    }
     property alias kterminal: kterminal
     property bool isActive: false
 
@@ -180,8 +187,9 @@ Item{
                 ksession.setArgs(["-i", "-l"]);
             }
 
-            if (workdir)
-                ksession.initialWorkingDirectory = workdir;
+            var startDir = terminalContainer.initialWorkDir || workdir
+            if (startDir)
+                ksession.initialWorkingDirectory = startDir;
 
             ksession.startShellProgram();
             forceActiveFocus();
