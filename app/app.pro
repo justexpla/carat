@@ -19,15 +19,20 @@ DESTDIR = $$OUT_PWD/../
 
 HEADERS += \
     fileio.h \
+    globalshortcut.h \
     fontmanager.h \
     fontlistmodel.h
 
 SOURCES += main.cpp \
     fileio.cpp \
+    globalshortcut.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp
 
 macx:ICON = icons/crt.icns
+
+# Global hotkey (globalshortcut.cpp) talks to X11 directly.
+unix:!macx: LIBS += -lxcb
 
 RESOURCES += qml/resources.qrc
 

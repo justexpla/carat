@@ -29,8 +29,19 @@ ApplicationWindow {
     width: 1024
     height: 768
 
+    // Like Guake: stick to the top edge of the screen, full width and half of the height.
+    readonly property real dropDownHeightRatio: 0.5
+
+    function placeAtTop() {
+        x = screen.virtualX
+        y = screen.virtualY
+        width = screen.width
+        height = Math.round(screen.height * dropDownHeightRatio)
+    }
+
     // Show the window once it is ready.
     Component.onCompleted: {
+        placeAtTop()
         visible = true
     }
 

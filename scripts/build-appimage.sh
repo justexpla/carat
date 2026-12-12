@@ -24,7 +24,10 @@ mkdir -p "$BUILD_DIR"
 rm -rf "$APPDIR"
 pushd "$BUILD_DIR"
 
-qmake "$REPO_ROOT/cool-retro-term.pro"
+# -r regenerates the Makefiles of the subprojects too, so that APP_VERSION is up to date.
+qmake -r "$REPO_ROOT/cool-retro-term.pro"
+# APP_VERSION is baked into main.o, and make does not rebuild it when only the define changes.
+rm -f app/main.o
 make -j"$(nproc)"
 
 # Install targets from subprojects (the top-level install only installs the desktop file).

@@ -53,6 +53,11 @@ QtObject {
 
     property bool blinkingCursor: false
 
+    // CARAT SETTINGS /////////////////////////////////////////////////////////
+    readonly property string defaultToggleShortcut: "F10"
+    // Global hotkey that shows and hides the terminal; empty means no hotkey.
+    property string toggleShortcut: defaultToggleShortcut
+
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
     property real windowOpacity: 1.0
@@ -167,7 +172,8 @@ QtObject {
             "bloomQuality": bloomQuality,
             "burnInQuality": burnInQuality,
             "useCustomCommand": useCustomCommand,
-            "customCommand": customCommand
+            "customCommand": customCommand,
+            "toggleShortcut": toggleShortcut
         }
         return stringify(settings)
     }
@@ -261,6 +267,9 @@ QtObject {
                 !== undefined ? settings.useCustomCommand : useCustomCommand
         customCommand = settings.customCommand
                 !== undefined ? settings.customCommand : customCommand
+
+        toggleShortcut = settings.toggleShortcut
+                !== undefined ? settings.toggleShortcut : toggleShortcut
     }
 
     function loadProfileString(profileString) {
