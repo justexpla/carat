@@ -51,7 +51,17 @@ ApplicationWindow {
     visible: false
 
     // No title bar or borders from the window manager: closing is done from the context menu.
-    flags: Qt.Window | Qt.FramelessWindowHint
+    // Like Guake, the terminal stays above other windows.
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+
+    // Like Guake: the terminal steps aside for a dialog, the hotkey brings it back.
+    // Otherwise the dialog would end up under the always-on-top terminal.
+    function showDialog(dialog) {
+        appRoot.hideWindows()
+        dialog.show()
+        dialog.requestActivate()
+        dialog.raise()
+    }
 
     property bool fullscreen: false
     onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
@@ -88,11 +98,7 @@ ApplicationWindow {
     Action {
         id: showsettingsAction
         text: qsTr("Settings")
-        onTriggered: {
-            settingsWindow.show()
-            settingsWindow.requestActivate()
-            settingsWindow.raise()
-        }
+        onTriggered: showDialog(settingsWindow)
     }
     Action {
         id: copyAction
@@ -119,11 +125,7 @@ ApplicationWindow {
     Action {
         id: showAboutAction
         text: qsTr("About")
-        onTriggered: {
-            aboutDialog.show()
-            aboutDialog.requestActivate()
-            aboutDialog.raise()
-        }
+        onTriggered: showDialog(aboutDialog)
     }
     Action {
         id: newTabAction

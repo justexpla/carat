@@ -90,6 +90,9 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("carat"));
     app.setOrganizationDomain(QStringLiteral("carat"));
     app.setApplicationVersion(appVersion);
+    // Terminal windows may be hidden by the hotkey: closing Settings must not quit the app then.
+    // The app quits by itself when its last terminal window is closed (ApplicationSettings.close()).
+    app.setQuitOnLastWindowClosed(false);
 
     KDSingleApplication singleApp(QStringLiteral("carat"));
 
