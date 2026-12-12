@@ -39,6 +39,9 @@ ApplicationWindow {
 
     visible: false
 
+    // No title bar or borders from the window manager: closing is done from the context menu.
+    flags: Qt.Window | Qt.FramelessWindowHint
+
     property bool fullscreen: false
     onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
 
