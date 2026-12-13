@@ -17,38 +17,47 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
-import QtQuick 2.2
-import QtQuick.Window 2.0
-import QtQuick.Controls 2.0
-import QtQuick.Layouts 1.1
-import QtQuick.Dialogs
+import QtQuick
+import QtQuick.Window
+import QtQuick.Controls
+import QtQuick.Layouts
 
-Window {
+// An ApplicationWindow, not a plain Window: only it paints its background from the palette,
+// so the dialog follows the light or dark theme like the settings window.
+ApplicationWindow {
     id: insertnamedialog
     width: 400
-    height: 100
+    height: 110
+    minimumWidth: 300
+    minimumHeight: 110
     modality: Qt.ApplicationModal
     title: qsTr("Save new profile")
 
     property alias profileName: namefield.text
     signal nameSelected(string name)
 
-    MessageDialog {
-        id: errorDialog
-        title: qsTr("Error")
-        visible: false
-
-        function showError(message) {
-            text = message
-            open()
+    // Centered over the window it was opened from (the window manager would put it in a corner).
+    onVisibleChanged: {
+        if (!visible)
+            return
+        if (transientParent) {
+            x = transientParent.x + Math.round((transientParent.width - width) / 2)
+            y = transientParent.y + Math.round((transientParent.height - height) / 2)
         }
+        namefield.forceActiveFocus()
     }
 
-    function validateName(name) {
-        var profile_list = appSettings.profilesList
+    function accept() {
+        var name = namefield.text.trim()
         if (name === "")
-            return 1
-        return 0
+            return
+        nameSelected(name)
+        close()
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        onActivated: insertnamedialog.close()
     }
 
     ColumnLayout {
@@ -61,32 +70,20 @@ Window {
             TextField {
                 id: namefield
                 Layout.fillWidth: true
-                Component.onCompleted: forceActiveFocus()
-                onAccepted: okbutton.clickAction()
+                onAccepted: insertnamedialog.accept()
             }
         }
         RowLayout {
             Layout.alignment: Qt.AlignBottom | Qt.AlignRight
             Button {
-                id: okbutton
                 text: qsTr("OK")
-                onClicked: clickAction()
-                function clickAction() {
-                    var name = namefield.text
-                    switch (validateName(name)) {
-                    case 1:
-                        errorDialog.showError(
-                                    qsTr("The name you inserted is empty. Please choose a different one."))
-                        break
-                    default:
-                        nameSelected(name)
-                        close()
-                    }
-                }
+                // An empty name cannot be saved: the button is off instead of an error popup.
+                enabled: namefield.text.trim() !== ""
+                onClicked: insertnamedialog.accept()
             }
             Button {
                 text: qsTr("Cancel")
-                onClicked: close()
+                onClicked: insertnamedialog.close()
             }
         }
     }
