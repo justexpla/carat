@@ -118,13 +118,18 @@ int main(int argc, char *argv[])
     qmlRegisterType<TaskbarHint>("CoolRetroTerm", 1, 0, "TaskbarHint");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
+    // Window, taskbar and tray icon (for now the one of cool-retro-term), in all its sizes so that
+    // each place picks the sharpest one. An icon named "carat" in the desktop theme wins.
+    QIcon appIcon;
+    for (int size : {32, 64, 128, 256})
+        appIcon.addFile(QStringLiteral(":/icons/carat-%1.png").arg(size), QSize(size, size));
 #if !defined(Q_OS_MAC)
-    app.setWindowIcon(QIcon::fromTheme("carat", QIcon(":../icons/32x32/cool-retro-term.png")));
+    app.setWindowIcon(QIcon::fromTheme("carat", appIcon));
 #if defined(Q_OS_LINUX)
     QGuiApplication::setDesktopFileName(QStringLiteral("carat"));
 #endif
 #else
-    app.setWindowIcon(QIcon(":../icons/32x32/cool-retro-term.png"));
+    app.setWindowIcon(appIcon);
 #endif
 
     // Manage command line arguments from the cpp side
