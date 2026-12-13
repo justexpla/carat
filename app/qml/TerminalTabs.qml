@@ -122,12 +122,43 @@ Item {
     function focusCurrentTerminal() {
         if (renameDialog.visible)
             return
+        if (findBar.visible) {
+            findBar.focusField()
+            return
+        }
         var terminal = terminalsRepeater.itemAt(currentIndex)
         if (terminal)
             terminal.activate()
     }
 
+    // SEARCH //////////////////////////////////////////////////////////////////
+    // The terminal the find bar searched last: its match is cleared when another one is searched.
+    property var findTerminal: null
+
+    function openFind() {
+        findBar.open()
+    }
+
+    function findInCurrentTerminal(text, direction) {
+        var terminal = terminalsRepeater.itemAt(currentIndex)
+        if (findTerminal && findTerminal !== terminal)
+            findTerminal.clearFind()
+        findTerminal = terminal
+        if (terminal)
+            terminal.find(text, direction)
+    }
+
+    function closeFind() {
+        if (findTerminal)
+            findTerminal.clearFind()
+        findTerminal = null
+        focusCurrentTerminal()
+    }
+
     onCurrentIndexChanged: {
+        // The open find bar follows the tab switched to.
+        if (findBar.visible && findBar.text !== "")
+            Qt.callLater(function() { tabsRoot.findInCurrentTerminal(findBar.text, 0) })
         Qt.callLater(tabList.showCurrentTab)
         appRoot.scheduleSessionSave()
     }
@@ -340,12 +371,21 @@ Item {
                 id: terminalsRepeater
                 model: tabsModel
                 TerminalContainer {
+                    id: terminalDelegate
                     property bool shouldHaveFocus: terminalWindow.active && StackLayout.isCurrentItem
                     isActive: StackLayout.isCurrentItem
                     onShouldHaveFocusChanged: {
                         if (shouldHaveFocus) {
-                            activate()
+                            tabsRoot.focusCurrentTerminal()
                         }
+                    }
+                    onFindFinished: (found, index, total) => {
+                        if (isActive)
+                            findBar.setResult(found, index, total)
+                    }
+                    Component.onDestruction: {
+                        if (tabsRoot.findTerminal === terminalDelegate)
+                            tabsRoot.findTerminal = null
                     }
                     initialWorkDir: model.workDir
                     // The shell sets the title at every prompt: a good moment to look at the folder.
@@ -364,6 +404,19 @@ Item {
                 }
             }
         }
+    }
+
+    // Over the terminals, at the right; under the tab bar or at the bottom (see the Carat settings).
+    FindBar {
+        id: findBar
+        z: 10
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        y: appSettings.findBarPosition === "top"
+           ? stack.y + 8
+           : stack.y + stack.height - height - 8
+        onSearch: (text, direction) => tabsRoot.findInCurrentTerminal(text, direction)
+        onClosed: tabsRoot.closeFind()
     }
 
     // A square button of the tab bar; it never takes the keyboard focus away from the terminal.

@@ -194,6 +194,12 @@ ApplicationWindow {
         shortcut: appSettings.isMacOS ? StandardKey.Paste : "Ctrl+Shift+V"
     }
     Action {
+        id: findAction
+        text: qsTr("Find...")
+        shortcut: appSettings.isMacOS ? StandardKey.Find : "Ctrl+Shift+F"
+        onTriggered: terminalTabs.openFind()
+    }
+    Action {
         id: zoomIn
         text: qsTr("Zoom In")
         shortcut: StandardKey.ZoomIn

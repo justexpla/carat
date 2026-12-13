@@ -49,6 +49,46 @@ Item{
     property alias kterminal: kterminal
     property bool isActive: false
 
+    // SEARCH (find bar) ///////////////////////////////////////////////////////
+    // The current match, in lines from the top of the history; null when there is none.
+    property var findMatch: null
+    property string findHighlightPattern: ""
+    // index: number of the match counted from the bottom (1 = the lowest); total: all matches.
+    signal findFinished(bool found, int index, int total)
+
+    // Plain text, case-insensitive. direction: -1 up (older), 1 down, 0 refine the current match.
+    function find(text, direction) {
+        if (text === "") {
+            clearFind()
+            return
+        }
+        var pattern = "(?i)" + text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        if (pattern !== findHighlightPattern) {
+            findHighlightPattern = pattern
+            kterminal.setFindHighlight(pattern)
+        }
+
+        var column, line, forwards
+        if (findMatch && direction === 1) {
+            column = findMatch.endColumn + 1; line = findMatch.endLine; forwards = true
+        } else if (findMatch && direction === -1) {
+            column = findMatch.startColumn; line = findMatch.startLine; forwards = false
+        } else if (findMatch) {
+            // Searching up from just after the start keeps the current match if it still fits.
+            column = findMatch.startColumn + 1; line = findMatch.startLine; forwards = false
+        } else {
+            var start = kterminal.findStartPosition()
+            column = start.x; line = start.y; forwards = direction === 1
+        }
+        ksession.search(pattern, line, column, forwards)
+    }
+
+    function clearFind() {
+        findMatch = null
+        findHighlightPattern = ""
+        kterminal.clearFindMatch()
+    }
+
     property size terminalSize: kterminal.terminalSize
     property size fontMetrics: kterminal.fontMetrics
 
@@ -131,6 +171,18 @@ Item{
 
             onFinished: {
                 terminalContainer.sessionFinished()
+            }
+
+            onMatchFound: function(startColumn, startLine, endColumn, endLine) {
+                terminalContainer.findMatch = { startColumn: startColumn, startLine: startLine,
+                                                endColumn: endColumn, endLine: endLine }
+                kterminal.showFindMatch(startColumn, startLine, endColumn, endLine)
+                var count = kterminal.findMatchCount(terminalContainer.findHighlightPattern, startColumn, startLine)
+                terminalContainer.findFinished(true, count.x, count.y)
+            }
+            onNoMatchFound: {
+                terminalContainer.clearFind()
+                terminalContainer.findFinished(false, 0, 0)
             }
         }
 

@@ -29,6 +29,9 @@ Menu {
         action: pasteAction
     }
     MenuItem {
+        action: findAction
+    }
+    MenuItem {
         action: newTabAction
     }
 
