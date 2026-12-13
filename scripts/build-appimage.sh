@@ -52,6 +52,9 @@ if [ -d "$QML_ROOT" ]; then
     done
 fi
 
+# carat's own palettes (profile setting colorScheme) next to the ones qmltermwidget ships.
+cp "$REPO_ROOT"/app/color-schemes/*.colorscheme "$APPDIR/usr/qml/QMLTermWidget/color-schemes/"
+
 
 # Build AppImage using linuxdeploy and linuxdeploy-plugin-qt.
 mkdir -p "$TOOLS_DIR"
