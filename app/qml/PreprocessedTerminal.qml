@@ -164,7 +164,7 @@ Item{
         fullCursorHeight: true
         blinkingCursor: appSettings.blinkingCursor
 
-        colorScheme: "cool-retro-term"
+        colorScheme: appSettings.colorScheme
 
         session: QMLTermSession {
             id: ksession

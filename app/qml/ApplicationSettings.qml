@@ -90,6 +90,9 @@ QtObject {
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
+    // The 16 terminal colors: a .colorscheme file of qmltermwidget (app/color-schemes holds ours).
+    readonly property string defaultColorScheme: "cool-retro-term"
+    property string colorScheme: defaultColorScheme
     property real windowOpacity: 1.0
     property real ambientLight: 0.2
     property real contrast: 0.80
@@ -274,7 +277,8 @@ QtObject {
             "frameSize": _frameSize,
             "screenRadius": _screenRadius,
             "frameColor": _frameColor,
-            "frameShininess": _frameShininess
+            "frameShininess": _frameShininess,
+            "colorScheme": colorScheme
         }
         return profile
     }
@@ -409,6 +413,8 @@ QtObject {
         _frameShininess = settings.frameShininess !== undefined ? settings.frameShininess : _frameShininess
 
         blinkingCursor = settings.blinkingCursor !== undefined ? settings.blinkingCursor : blinkingCursor
+        // Profiles from before the palette setting use the original one, not the previous profile's.
+        colorScheme = settings.colorScheme !== undefined ? settings.colorScheme : defaultColorScheme
     }
 
     function storeCustomProfiles() {
@@ -940,10 +946,47 @@ QtObject {
             }'
             builtin: true
         }
-        // carat: the default focus profile, a plain terminal. White on black with full chroma
-        // and contrast shows the terminal's own colors as they are.
+        // carat: the default focus profile, a plain terminal like Guake's default look: the
+        // Thayer Bright palette, #f8f8f8 on #1b1d1e, the system monospace font. Full chroma and
+        // contrast show the palette's colors as they are.
         ListElement {
             text: "Plain"
+            obj_string: '{
+                "ambientLight": 0,
+                "backgroundColor": "#1b1d1e",
+                "bloom": 0,
+                "brightness": 0.5,
+                "burnIn": 0,
+                "chromaColor": 1,
+                "contrast": 1,
+                "flickering": 0,
+                "fontColor": "#f8f8f8",
+                "fontName": "DejaVu Sans Mono",
+                "fontSource": 1,
+                "fontWidth": 1,
+                "lineSpacing": 0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
+                "rasterization": 4,
+                "rgbShift": 0,
+                "saturationColor": 0,
+                "screenCurvature": 0,
+                "screenRadius": 0,
+                "staticNoise": 0,
+                "windowOpacity": 1,
+                "margin": 0.1,
+                "blinkingCursor": false,
+                "frameSize": 0,
+                "frameColor": "#c0c0c0",
+                "frameShininess": 0,
+                "colorScheme": "ThayerBright"
+            }'
+            builtin: true
+        }
+        // carat: the first plain profile, white on pure black with the original saturated palette.
+        ListElement {
+            text: "Plain 2"
             obj_string: '{
                 "ambientLight": 0,
                 "backgroundColor": "#000000",

@@ -119,6 +119,23 @@ Item {
         appRoot.scheduleSessionSave()
     }
 
+    // Drag and drop of tabs. The terminals are moved too, not recreated: Repeater keeps its items
+    // on a model move and StackLayout follows the new order, so the shells keep running.
+    function moveTab(from, to) {
+        if (from === to || from < 0 || to < 0 || from >= tabsModel.count || to >= tabsModel.count)
+            return
+        var current = currentIndex
+        tabsModel.move(from, to, 1)
+        // The same tab stays current.
+        if (current === from)
+            currentIndex = to
+        else if (from < current && to >= current)
+            currentIndex = current - 1
+        else if (from > current && to <= current)
+            currentIndex = current + 1
+        appRoot.scheduleSessionSave()
+    }
+
     function focusCurrentTerminal() {
         if (renameDialog.visible)
             return
@@ -304,6 +321,40 @@ Item {
                             positionViewAtIndex(tabsRoot.currentIndex, ListView.Contain)
                     }
 
+                    // DRAG AND DROP of tabs. The dragged tab follows the pointer (a Translate over
+                    // its place in the list); it takes a neighbour's place once its edge passes
+                    // the middle of that neighbour, which then slides aside (moveDisplaced).
+                    property real dragPointerX: 0  // pointer, in content coordinates
+
+                    moveDisplaced: Transition {
+                        NumberAnimation { property: "x"; duration: 150; easing.type: Easing.OutCubic }
+                    }
+
+                    // Left edge of the dragged tab as drawn, kept inside the tab bar.
+                    function dragLeft(item) {
+                        var left = dragPointerX - item.dragPressX
+                        return Math.max(originX, Math.min(left, originX + contentWidth - item.width))
+                    }
+
+                    function dragStep(item, from) {
+                        // Past an edge, the tabs scroll so that hidden ones can be reached.
+                        var pointerInView = dragPointerX - contentX
+                        if (pointerInView < 0)
+                            scrollBy(-20)
+                        else if (pointerInView > width)
+                            scrollBy(20)
+
+                        var left = dragLeft(item)
+                        var next = itemAtIndex(from + 1)
+                        if (next && left > item.x + next.width / 2) {
+                            tabsRoot.moveTab(from, from + 1)
+                            return
+                        }
+                        var previous = itemAtIndex(from - 1)
+                        if (previous && left < item.x - previous.width / 2)
+                            tabsRoot.moveTab(from, from - 1)
+                    }
+
                     WheelHandler {
                         onWheel: (event) => {
                             var delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
@@ -437,6 +488,20 @@ Item {
             id: tab
 
             readonly property bool isCurrent: index === tabsRoot.currentIndex
+            // Where the tab was grabbed, from its left edge (see dragging below).
+            readonly property real dragPressX: mouseArea.pressX
+
+            // Dragged: drawn under the pointer and above its neighbours; dropped: slides into place.
+            z: mouseArea.dragging ? 1 : 0
+            transform: Translate {
+                x: mouseArea.dragging ? tabList.dragLeft(tab) - tab.x : 0
+                Behavior on x {
+                    enabled: !mouseArea.dragging
+                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                }
+            }
+            // Once the list has laid the tab out at its new place, it may have to move on.
+            onXChanged: if (mouseArea.dragging) Qt.callLater(tabList.dragStep, tab, index)
             // The limit is set in characters, like in Guake.
             readonly property real closeButtonWidth: closeButton.visible ? closeButton.width : innerPadding
             readonly property real maxWidth: tabFont.averageCharacterWidth * appSettings.tabMaxWidth
@@ -452,6 +517,29 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+
+                // Drag to reorder: the tab moves once the pointer went past the drag distance.
+                property real pressX: 0
+                property bool dragging: false
+
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.LeftButton) {
+                        pressX = mouse.x
+                        dragging = false
+                        tabsRoot.currentIndex = index
+                    }
+                }
+                onPositionChanged: (mouse) => {
+                    if (!(mouse.buttons & Qt.LeftButton))
+                        return
+                    if (!dragging && Math.abs(mouse.x - pressX) < Qt.styleHints.startDragDistance)
+                        return
+                    dragging = true
+                    tabList.dragPointerX = mapToItem(tabList.contentItem, mouse.x, mouse.y).x
+                    tabList.dragStep(tab, index)
+                }
+                onReleased: dragging = false
+                onCanceled: dragging = false
                 onClicked: (mouse) => {
                     if (mouse.button === Qt.MiddleButton) {
                         if (appSettings.showTabCloseButtons)
