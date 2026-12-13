@@ -28,6 +28,7 @@ ShaderTerminal {
     property alias terminalSize: terminal.terminalSize
     property bool isActive: false
     signal sessionFinished()
+    signal findFinished(bool found, int index, int total)
 
     property bool loadBloomEffect: appSettings.bloom > 0 || appSettings._frameShininess > 0
 
@@ -48,6 +49,16 @@ ShaderTerminal {
         anchors.fill: parent
         isActive: mainShader.isActive
         onSessionFinished: mainShader.sessionFinished()
+        onFindFinished: (found, index, total) => mainShader.findFinished(found, index, total)
+    }
+
+    // See PreprocessedTerminal.find().
+    function find(text, direction) {
+        terminal.find(text, direction)
+    }
+
+    function clearFind() {
+        terminal.clearFind()
     }
 
     function activate() {

@@ -73,6 +73,8 @@ QtObject {
     property bool showTabCloseButtons: true
     // "end" or "afterCurrent"
     property string newTabPosition: "end"
+    // Where the find bar (Ctrl+Shift+F) shows: "bottom" or "top" (under the tab bar).
+    property string findBarPosition: "bottom"
     // "current" (folder of the current tab) or "home"
     property string newTabDirectory: "current"
     // Colors of the tab bar and dialogs: from the desktop theme, or Qt's built-in ones.
@@ -227,6 +229,7 @@ QtObject {
             "hideSingleTabBar": hideSingleTabBar,
             "showTabCloseButtons": showTabCloseButtons,
             "newTabPosition": newTabPosition,
+            "findBarPosition": findBarPosition,
             "newTabDirectory": newTabDirectory,
             "saveSession": saveSession,
             "useSystemTheme": useSystemTheme,
@@ -340,6 +343,7 @@ QtObject {
         showTabCloseButtons = settings.showTabCloseButtons
                 !== undefined ? settings.showTabCloseButtons : showTabCloseButtons
         newTabPosition = settings.newTabPosition !== undefined ? settings.newTabPosition : newTabPosition
+        findBarPosition = settings.findBarPosition !== undefined ? settings.findBarPosition : findBarPosition
         newTabDirectory = settings.newTabDirectory
                 !== undefined ? settings.newTabDirectory : newTabDirectory
         saveSession = settings.saveSession !== undefined ? settings.saveSession : saveSession

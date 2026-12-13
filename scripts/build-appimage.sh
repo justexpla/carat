@@ -20,6 +20,9 @@ QT_INSTALL_QML="$(qmake -query QT_INSTALL_QML)"
 
 APPDIR="$BUILD_DIR/AppDir"
 
+# carat's changes to qmltermwidget (a submodule of the upstream project).
+"$REPO_ROOT/scripts/apply-patches.sh"
+
 mkdir -p "$BUILD_DIR"
 rm -rf "$APPDIR"
 pushd "$BUILD_DIR"

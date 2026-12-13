@@ -22,6 +22,7 @@
         <file>SettingsAdvancedTab.qml</file>
         <file>SettingsCaratTab.qml</file>
         <file>ShortcutButton.qml</file>
+        <file>FindBar.qml</file>
         <file>TerminalContainer.qml</file>
         <file>TerminalTabs.qml</file>
         <file>images/crt256.png</file>

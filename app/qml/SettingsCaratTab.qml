@@ -149,6 +149,16 @@ ScrollView {
                     onActivated: (index) => appSettings.newTabDirectory = index === 1 ? "home" : "current"
                 }
 
+                Label {
+                    text: qsTr("Find bar (Ctrl+Shift+F)")
+                }
+                ComboBox {
+                    Layout.fillWidth: true
+                    model: [qsTr("At the bottom"), qsTr("At the top, under the tabs")]
+                    currentIndex: appSettings.findBarPosition === "top" ? 1 : 0
+                    onActivated: (index) => appSettings.findBarPosition = index === 1 ? "top" : "bottom"
+                }
+
                 CheckBox {
                     Layout.columnSpan: 2
                     text: qsTr("Close buttons on tabs (and closing with the middle mouse button)")
