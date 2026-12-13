@@ -20,6 +20,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
+import CoolRetroTerm 1.0
 
 import "menus"
 
@@ -55,9 +56,15 @@ ApplicationWindow {
     visible: false
 
     // No title bar or borders from the window manager: closing is done from the context menu.
-    // Like Guake, the terminal stays above other windows. Out of the taskbar it is a tool window:
-    // desktops (Cinnamon, GNOME, KDE) leave those out of the taskbar and of Alt+Tab.
-    flags: (appSettings.showInTaskbar ? Qt.Window : Qt.Tool) | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    // Like Guake, the terminal stays above other windows.
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+
+    // Out of the taskbar with the EWMH "skip taskbar" state; a tool window (Qt.Tool) would do it
+    // too, but window managers do not let tool windows go fullscreen.
+    TaskbarHint {
+        window: terminalWindow
+        skipTaskbar: !appSettings.showInTaskbar
+    }
 
     // Like Guake: the terminal steps aside for a dialog, the hotkey brings it back.
     // Otherwise the dialog would end up under the always-on-top terminal.
@@ -82,7 +89,71 @@ ApplicationWindow {
     }
 
     property bool fullscreen: false
-    onFullscreenChanged: visibility = (fullscreen ? Window.FullScreen : Window.Windowed)
+    onFullscreenChanged: {
+        if (!visible)
+            return
+        if (fullscreen) {
+            showFullScreen()
+        } else {
+            showNormal()
+            placeAtTop()
+            restartKeepingPlacement()
+        }
+    }
+
+    // Shows the window the way it was left: fullscreen, or at the top of the screen.
+    function showDropDown() {
+        if (fullscreen) {
+            showFullScreen()
+        } else {
+            placeAtTop()
+            showNormal()
+            restartKeepingPlacement()
+        }
+    }
+
+    // The window manager can leave fullscreen on its own: keep the flag (tab bar, menu) in step.
+    onVisibilityChanged: function(state) {
+        if (state === Window.FullScreen && !fullscreen)
+            fullscreen = true
+        else if (state === Window.Windowed && fullscreen)
+            fullscreen = false
+    }
+
+    // Leaving fullscreen, the window manager restores the size it remembers, sometimes late and
+    // sometimes the fullscreen one. The window has no borders to resize it by hand, so out of
+    // fullscreen any other geometry than the drop-down one is put back.
+    function isPlacedAtTop() {
+        return x === screen.virtualX && y === screen.virtualY && width === screen.width
+                && height === Math.round(screen.height * dropDownHeightRatio)
+    }
+
+    // A few attempts after each show or fullscreen exit, so as not to fight a window manager
+    // that insists on its own geometry.
+    property int placementAttempts: 0
+
+    function restartKeepingPlacement() {
+        placementAttempts = 0
+        keepPlacementTimer.restart()
+    }
+
+    Timer {
+        id: keepPlacementTimer
+        interval: 200
+        onTriggered: {
+            if (!terminalWindow.visible || terminalWindow.fullscreen || terminalWindow.isPlacedAtTop())
+                return
+            if (terminalWindow.placementAttempts >= 5)
+                return
+            terminalWindow.placementAttempts++
+            terminalWindow.placeAtTop()
+        }
+    }
+
+    onXChanged: if (visible && !fullscreen) keepPlacementTimer.restart()
+    onYChanged: if (visible && !fullscreen) keepPlacementTimer.restart()
+    onWidthChanged: if (visible && !fullscreen) keepPlacementTimer.restart()
+    onHeightChanged: if (visible && !fullscreen) keepPlacementTimer.restart()
 
     menuBar: WindowMenu { }
 

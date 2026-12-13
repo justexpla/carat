@@ -83,6 +83,8 @@ QtObject {
     property bool showTrayIcon: true
     // Like Guake, the terminal is not in the taskbar by default.
     property bool showInTaskbar: false
+    // Mouse wheel step = this many lines; touchpad scrolling follows proportionally.
+    property int scrollLinesPerWheelStep: 3
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
@@ -231,6 +233,7 @@ QtObject {
             "focusShortcut": focusShortcut,
             "showTrayIcon": showTrayIcon,
             "showInTaskbar": showInTaskbar,
+            "scrollLinesPerWheelStep": scrollLinesPerWheelStep,
             "focusProfileName": focusProfileName,
             "focusMode": focusMode,
             "mainProfileState": mainProfileState,
@@ -345,6 +348,8 @@ QtObject {
         focusShortcut = settings.focusShortcut !== undefined ? settings.focusShortcut : focusShortcut
         showTrayIcon = settings.showTrayIcon !== undefined ? settings.showTrayIcon : showTrayIcon
         showInTaskbar = settings.showInTaskbar !== undefined ? settings.showInTaskbar : showInTaskbar
+        scrollLinesPerWheelStep = settings.scrollLinesPerWheelStep
+                !== undefined ? settings.scrollLinesPerWheelStep : scrollLinesPerWheelStep
         focusProfileName = settings.focusProfileName
                 !== undefined ? settings.focusProfileName : focusProfileName
         focusMode = settings.focusMode !== undefined ? settings.focusMode : focusMode

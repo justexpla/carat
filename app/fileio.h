@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QTextStream>
 #include <QUrl>
+#include <QFileInfo>
 
 class FileIO : public QObject
 {
@@ -16,6 +17,7 @@ public:
 public slots:
     bool write(const QString& sourceUrl, const QString& data);
     QString read(const QString& sourceUrl);
+    bool dirExists(const QString& path);
 };
 
 #endif // FILEIO_H

@@ -35,3 +35,9 @@ QString FileIO::read(const QString& sourceUrl) {
 
     return result;
 }
+
+bool FileIO::dirExists(const QString& path) {
+    if (path.isEmpty())
+        return false;
+    return QFileInfo(path).isDir();
+}

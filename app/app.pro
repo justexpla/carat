@@ -22,6 +22,7 @@ HEADERS += \
     autostart.h \
     fileio.h \
     globalshortcut.h \
+    taskbarhint.h \
     trayicon.h \
     fontmanager.h \
     fontlistmodel.h
@@ -31,6 +32,7 @@ SOURCES += main.cpp \
     autostart.cpp \
     fileio.cpp \
     globalshortcut.cpp \
+    taskbarhint.cpp \
     trayicon.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp
