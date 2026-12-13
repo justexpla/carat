@@ -116,10 +116,7 @@ QtObject {
     function showWindows() {
         for (var i = 0; i < windowsModel.count; i++) {
             var window = windowsModel.get(i).window
-            if (window.visibility === Window.Minimized)
-                window.showNormal()
-            else
-                window.show()
+            window.showDropDown()
             window.raise()
         }
         if (windowsModel.count > 0)

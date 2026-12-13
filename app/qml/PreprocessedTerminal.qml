@@ -187,9 +187,15 @@ Item{
                 ksession.setArgs(["-i", "-l"]);
             }
 
-            var startDir = terminalContainer.initialWorkDir || workdir
-            if (startDir)
-                ksession.initialWorkingDirectory = startDir;
+            // A shell does not start in a folder that is gone (e.g. a restored tab of a deleted
+            // or renamed folder): fall back to the start folder, then to home.
+            var candidates = [terminalContainer.initialWorkDir, workdir, homeDir]
+            for (var i = 0; i < candidates.length; i++) {
+                if (fileIO.dirExists(candidates[i])) {
+                    ksession.initialWorkingDirectory = candidates[i];
+                    break;
+                }
+            }
 
             ksession.startShellProgram();
             forceActiveFocus();
@@ -227,12 +233,46 @@ Item{
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         anchors.fill: parent
         cursorShape: kterminal.terminalUsesMouse ? Qt.ArrowCursor : Qt.IBeamCursor
+        // carat: scrolling proportional to the movement, for mouse wheels and touchpads alike.
+        // A touchpad sends many tiny deltas (1-2 units, where a wheel step is 120), and the
+        // terminal widget turned each of them into at least one whole line. Here every delta
+        // becomes a fraction of lines (lines per wheel step / 120 per unit, as in VTE), the
+        // fractions add up, and the widget only gets whole lines, in the units it understands.
+        property real pendingScrollLines: 0
+
         onWheel: function(wheel) {
             if (wheel.modifiers & Qt.ControlModifier) {
                wheel.angleDelta.y > 0 ? zoomIn.trigger() : zoomOut.trigger();
+                return;
+            }
+
+            var lines = wheel.angleDelta.y / 120 * appSettings.scrollLinesPerWheelStep;
+            if (lines === 0)
+                return;
+            // A change of direction drops what was left over from the other one.
+            if (pendingScrollLines !== 0 && (lines > 0) !== (pendingScrollLines > 0))
+                pendingScrollLines = 0;
+            pendingScrollLines += lines;
+
+            // Programs that handle the mouse themselves get one wheel event per wheel step.
+            var usesMouse = kterminal.terminalUsesMouse;
+            var unit = usesMouse ? appSettings.scrollLinesPerWheelStep : 1;
+            var steps = Math.trunc(pendingScrollLines / unit);
+            if (steps === 0)
+                return;
+            pendingScrollLines -= steps * unit;
+
+            var coord = correctDistortion(wheel.x, wheel.y);
+            var direction = steps > 0 ? 1 : -1;
+            if (usesMouse) {
+                for (var i = 0; i < Math.abs(steps); i++)
+                    kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 120 * direction));
+            } else if (kterminal.scrollbarMaximum > 0) {
+                // Scrollback: the widget scrolls one line per 120.
+                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 120 * steps));
             } else {
-                var coord = correctDistortion(wheel.x, wheel.y);
-                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, wheel.angleDelta);
+                // Programs like less: the widget sends one arrow key per 40.
+                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 40 * steps));
             }
         }
         onDoubleClicked: function(mouse) {

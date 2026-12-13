@@ -119,6 +119,17 @@ ScrollView {
                 }
 
                 Label {
+                    text: qsTr("Lines per mouse wheel step")
+                }
+                SpinBox {
+                    from: 1
+                    to: 20
+                    editable: true
+                    value: appSettings.scrollLinesPerWheelStep
+                    onValueModified: appSettings.scrollLinesPerWheelStep = value
+                }
+
+                Label {
                     text: qsTr("Open new tabs")
                 }
                 ComboBox {
@@ -235,7 +246,7 @@ ScrollView {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.7
-                    text: qsTr("Off: the terminal is in neither the taskbar nor Alt+Tab, like Guake.")
+                    text: qsTr("Off: the terminal is not shown in the taskbar, like Guake.")
                 }
             }
         }
