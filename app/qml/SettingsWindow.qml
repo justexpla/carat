@@ -29,8 +29,34 @@ ApplicationWindow {
 
     id: settings_window
     title: qsTr("Settings")
-    width: 640
-    height: 520
+    // carat: over the always-on-top terminal (which stays in view to show profile changes), and
+    // modal, so that the terminal does not react while the settings are open.
+    // A normal window, not Qt.Dialog: Cinnamon attaches modal dialogs and leaves them without the
+    // close button. Modal all the same (Qt blocks the other windows of carat).
+    flags: Qt.Window | Qt.WindowStaysOnTopHint
+    modality: Qt.ApplicationModal
+    // Smaller on small screens (see showSettingsOver).
+    readonly property int preferredWidth: 880
+    readonly property int preferredHeight: 560
+
+    // Unsaved changes of the profile: the window asks first (see SettingsProfilesTab).
+    property bool _closeConfirmed: false
+    onClosing: (close) => {
+        if (_closeConfirmed || !appSettings.activeProfileModified) {
+            _closeConfirmed = false
+            return
+        }
+        close.accepted = false
+        bar.currentIndex = 0
+        profilesTab.whenSaved(function() {
+            settings_window._closeConfirmed = true
+            settings_window.close()
+        })
+    }
+    width: preferredWidth
+    height: preferredHeight
+    minimumWidth: 640
+    minimumHeight: 320
 
     Item {
         anchors { fill: parent; }
@@ -38,25 +64,19 @@ ApplicationWindow {
         TabBar {
             id: bar
             anchors { left: parent.left; right: parent.right; top: parent.top; }
+            // carat: everything of a profile is on the Profiles tab (it replaces General, Terminal
+            // and Effects); Carat and Advanced hold the application settings.
             TabButton {
                 padding: tabButtonPadding
-                text: qsTr("General")
-            }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Terminal")
-            }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Effects")
-            }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Advanced")
+                text: qsTr("Profiles")
             }
             TabButton {
                 padding: tabButtonPadding
                 text: qsTr("Carat")
+            }
+            TabButton {
+                padding: tabButtonPadding
+                text: qsTr("Advanced")
             }
         }
 
@@ -71,11 +91,9 @@ ApplicationWindow {
 
             currentIndex: bar.currentIndex
 
-            SettingsGeneralTab { }
-            SettingsTerminalTab { }
-            SettingsEffectsTab { }
-            SettingsAdvancedTab { }
+            SettingsProfilesTab { id: profilesTab }
             SettingsCaratTab { }
+            SettingsAdvancedTab { }
         }
     }
 }

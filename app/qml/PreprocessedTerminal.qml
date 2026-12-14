@@ -253,6 +253,12 @@ Item{
             forceActiveFocus();
         }
         Component.onCompleted: {
+            if (appSettings.availableColorSchemes.length === 0) {
+                var schemes = []
+                for (var i = 0; i < kterminal.availableColorSchemes.length; i++)
+                    schemes.push(kterminal.availableColorSchemes[i])
+                appSettings.availableColorSchemes = schemes.sort()
+            }
             appSettings.fontManager.terminalFontChanged.connect(handleFontChanged);
             appSettings.fontManager.refresh()
             startSession();

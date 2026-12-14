@@ -57,15 +57,6 @@ QtObject {
     readonly property string defaultToggleShortcut: "F10"
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
     property string toggleShortcut: defaultToggleShortcut
-    // FOCUS MODE: a second profile to switch to with a hotkey, by default a plain terminal.
-    // The usual profile and the focus one each remember their state, changes included.
-    readonly property string defaultFocusShortcut: "Ctrl+F10"
-    property string focusShortcut: defaultFocusShortcut
-    readonly property string defaultFocusProfileName: "Plain"
-    property string focusProfileName: defaultFocusProfileName
-    property bool focusMode: false
-    property string mainProfileState: ""
-    property string focusProfileState: ""
     // Maximum width of a tab, in characters (like in Guake).
     property int tabMaxWidth: 55
     property bool hideSingleTabBar: false
@@ -93,6 +84,8 @@ QtObject {
     // The 16 terminal colors: a .colorscheme file of qmltermwidget (app/color-schemes holds ours).
     readonly property string defaultColorScheme: "cool-retro-term"
     property string colorScheme: defaultColorScheme
+    // Filled in by the first terminal (qmltermwidget knows the palettes), for the settings.
+    property var availableColorSchemes: []
     property real windowOpacity: 1.0
     property real ambientLight: 0.2
     property real contrast: 0.80
@@ -218,13 +211,9 @@ QtObject {
 
     function composeSettingsString() {
         var settings = {
-            "effectsFrameSkip": effectsFrameSkip,
-            "windowScaling": windowScaling,
+            "activeProfileName": activeProfileName,
             "showTerminalSize": showTerminalSize,
-            "fontScaling": fontScaling,
             "showMenubar": showMenubar,
-            "bloomQuality": bloomQuality,
-            "burnInQuality": burnInQuality,
             "useCustomCommand": useCustomCommand,
             "customCommand": customCommand,
             "toggleShortcut": toggleShortcut,
@@ -236,14 +225,10 @@ QtObject {
             "newTabDirectory": newTabDirectory,
             "saveSession": saveSession,
             "useSystemTheme": useSystemTheme,
-            "focusShortcut": focusShortcut,
             "showTrayIcon": showTrayIcon,
             "showInTaskbar": showInTaskbar,
             "scrollLinesPerWheelStep": scrollLinesPerWheelStep,
-            "focusProfileName": focusProfileName,
-            "focusMode": focusMode,
-            "mainProfileState": mainProfileState,
-            "focusProfileState": focusProfileState
+            "profileShortcuts": profileShortcuts
         }
         return stringify(settings)
     }
@@ -278,7 +263,12 @@ QtObject {
             "screenRadius": _screenRadius,
             "frameColor": _frameColor,
             "frameShininess": _frameShininess,
-            "colorScheme": colorScheme
+            "colorScheme": colorScheme,
+            "fontScaling": fontScaling,
+            "effectsFrameSkip": effectsFrameSkip,
+            "windowScaling": windowScaling,
+            "bloomQuality": bloomQuality,
+            "burnInQuality": burnInQuality
         }
         return profile
     }
@@ -291,7 +281,13 @@ QtObject {
     function loadSettings() {
         var data = storage.readJson(storage.settingsPath)
         if (!data || !data.settings || !data.profile)
-            return
+            return false
+
+        // Settings files from before the font size and performance were part of profiles.
+        for (var key in profileDefaults) {
+            if (data.profile[key] === undefined && data.settings[key] !== undefined)
+                data.profile[key] = data.settings[key]
+        }
 
         var settingsString = JSON.stringify(data.settings)
         var profileString = JSON.stringify(data.profile)
@@ -300,6 +296,7 @@ QtObject {
 
         if (verbose)
             console.log("Loading settings: " + settingsString + profileString)
+        return true
     }
 
     function storeSettings() {
@@ -354,18 +351,18 @@ QtObject {
         saveSession = settings.saveSession !== undefined ? settings.saveSession : saveSession
         useSystemTheme = settings.useSystemTheme
                 !== undefined ? settings.useSystemTheme : useSystemTheme
-        focusShortcut = settings.focusShortcut !== undefined ? settings.focusShortcut : focusShortcut
         showTrayIcon = settings.showTrayIcon !== undefined ? settings.showTrayIcon : showTrayIcon
         showInTaskbar = settings.showInTaskbar !== undefined ? settings.showInTaskbar : showInTaskbar
         scrollLinesPerWheelStep = settings.scrollLinesPerWheelStep
                 !== undefined ? settings.scrollLinesPerWheelStep : scrollLinesPerWheelStep
-        focusProfileName = settings.focusProfileName
-                !== undefined ? settings.focusProfileName : focusProfileName
-        focusMode = settings.focusMode !== undefined ? settings.focusMode : focusMode
-        mainProfileState = settings.mainProfileState
-                !== undefined ? settings.mainProfileState : mainProfileState
-        focusProfileState = settings.focusProfileState
-                !== undefined ? settings.focusProfileState : focusProfileState
+        activeProfileName = settings.activeProfileName
+                !== undefined ? settings.activeProfileName : activeProfileName
+        if (Array.isArray(settings.profileShortcuts)) {
+            profileShortcuts = settings.profileShortcuts
+        } else if (settings.focusShortcut && settings.focusProfileName) {
+            // The focus mode of earlier versions becomes the hotkey of its profile.
+            profileShortcuts = [{ "name": settings.focusProfileName, "sequence": settings.focusShortcut }]
+        }
     }
 
     function loadProfileString(profileString) {
@@ -416,6 +413,13 @@ QtObject {
         blinkingCursor = settings.blinkingCursor !== undefined ? settings.blinkingCursor : blinkingCursor
         // Profiles from before the palette setting use the original one, not the previous profile's.
         colorScheme = settings.colorScheme !== undefined ? settings.colorScheme : defaultColorScheme
+
+        // Not part of the built-in profiles: their defaults, not the previous profile's values.
+        fontScaling = settings.fontScaling !== undefined ? settings.fontScaling : profileDefaults.fontScaling
+        effectsFrameSkip = settings.effectsFrameSkip !== undefined ? settings.effectsFrameSkip : profileDefaults.effectsFrameSkip
+        windowScaling = settings.windowScaling !== undefined ? settings.windowScaling : profileDefaults.windowScaling
+        bloomQuality = settings.bloomQuality !== undefined ? settings.bloomQuality : profileDefaults.bloomQuality
+        burnInQuality = settings.burnInQuality !== undefined ? settings.burnInQuality : profileDefaults.burnInQuality
     }
 
     // One file per custom profile in ~/.config/carat/profiles (see Storage.qml).
@@ -423,7 +427,8 @@ QtObject {
         var customProfiles = JSON.parse(composeCustomProfilesString())
         var profiles = []
         for (var i = 0; i < customProfiles.length; i++)
-            profiles.push({ "name": customProfiles[i].text, "profile": JSON.parse(customProfiles[i].obj_string) })
+            profiles.push({ "name": customProfiles[i].text, "created": customProfiles[i].created,
+                            "profile": JSON.parse(customProfiles[i].obj_string) })
         storage.writeProfiles(profiles)
     }
 
@@ -431,7 +436,8 @@ QtObject {
         var profiles = storage.readProfiles()
         var customProfiles = []
         for (var i = 0; i < profiles.length; i++)
-            customProfiles.push({ "text": profiles[i].name, "obj_string": JSON.stringify(profiles[i].profile), "builtin": false })
+            customProfiles.push({ "text": profiles[i].name, "obj_string": JSON.stringify(profiles[i].profile),
+                                  "builtin": false, "created": profiles[i].created })
         loadCustomProfilesString(JSON.stringify(customProfiles))
     }
 
@@ -456,23 +462,330 @@ QtObject {
             customProfiles.push({
                                     "text": profile.text,
                                     "obj_string": profile.obj_string,
-                                    "builtin": false
+                                    "builtin": false,
+                                    "created": profile.created || ""
                                 })
         }
         return stringify(customProfiles)
     }
 
     function loadProfile(index) {
-        var profile = profilesList.get(index)
-        loadProfileString(profile.obj_string)
+        activateProfile(profilesList.get(index).text)
     }
 
+    // created: when the profile was made (ISO date), to list the newest custom profiles first.
     function appendCustomProfile(name, profileString) {
         profilesList.append({
                                 "text": name,
                                 "obj_string": profileString,
-                                "builtin": false
+                                "builtin": false,
+                                "created": new Date().toISOString()
                             })
+    }
+
+    // ACTIVE PROFILE ///////////////////////////////////////////////////////////
+    // There is always an active profile. Changes to the look are not saved by themselves: the
+    // profile shows as modified, and Save / Save as copy / Revert decide (the settings window
+    // asks before closing or switching). Built-in profiles can be tried out too, but only saved
+    // as a copy. Unsaved changes are not kept: switching or restarting loads the saved profile.
+    property string activeProfileName: ""
+    // The profile active before, for the profile hotkeys: pressing the active one's goes back.
+    property string previousProfileName: ""
+    // Bumped whenever a stored profile changes, so that bindings reading the list follow.
+    property int _profilesRevision: 0
+
+    readonly property int activeProfileIndex: _profileIndexOf(activeProfileName, profilesList.count)
+    readonly property bool activeProfileBuiltin: activeProfileIndex >= 0
+                                                 && profilesList.get(activeProfileIndex).builtin
+    readonly property bool activeProfileModified: _differsFromStored(_liveProfileString, activeProfileIndex,
+                                                                      _profilesRevision)
+
+    // Built-in profiles made for carat; the other built-in ones come from cool-retro-term.
+    readonly property var caratProfileNames: ["Plain", "Plain 2"]
+
+    // Values of the settings that were not part of profiles at first: a profile without them
+    // gets these (so switching does not carry the font size over from the previous profile).
+    readonly property var profileDefaults: ({
+        "colorScheme": defaultColorScheme,
+        "fontScaling": 1.0,
+        "effectsFrameSkip": 3,
+        "windowScaling": 1.0,
+        "bloomQuality": 0.5,
+        "burnInQuality": 0.5
+    })
+
+    // Profiles in display order, for the Profiles tab and the menus: custom ones newest first,
+    // then carat's and cool-retro-term's built-in ones in their own order. [{ name, group }],
+    // kept in step with profilesList (only replaced when names or order change).
+    property var orderedProfiles: []
+    readonly property var profileGroups: ["custom", "carat", "cool-retro-term"]
+
+    function profileGroupTitle(group) {
+        if (group === "custom")
+            return qsTr("My profiles")
+        if (group === "carat")
+            return qsTr("carat")
+        return qsTr("cool-retro-term")
+    }
+
+    function _refreshOrderedProfiles() {
+        var groups = { "custom": [], "carat": [], "cool-retro-term": [] }
+        for (var i = 0; i < profilesList.count; i++)
+            groups[profileGroup(i)].push({ "name": profilesList.get(i).text, "created": profilesList.get(i).created || "" })
+        // ISO dates sort as text; profiles without a date (made before) go last.
+        groups["custom"].sort(function(a, b) { return b.created.localeCompare(a.created) })
+        var list = []
+        for (var g = 0; g < profileGroups.length; g++) {
+            var entries = groups[profileGroups[g]]
+            for (var n = 0; n < entries.length; n++)
+                list.push({ "name": entries[n].name, "group": profileGroups[g] })
+        }
+        if (JSON.stringify(list) !== JSON.stringify(orderedProfiles))
+            orderedProfiles = list
+    }
+
+    property Connections _profilesListConnections: Connections {
+        target: profilesList
+        function onCountChanged() { _refreshOrderedProfiles() }
+        function onDataChanged() { _refreshOrderedProfiles() }
+    }
+
+    function profileGroup(index) {
+        var profile = profilesList.get(index)
+        if (!profile.builtin)
+            return "custom"
+        return caratProfileNames.indexOf(profile.text) !== -1 ? "carat" : "cool-retro-term"
+    }
+
+    // count: only there so that bindings follow additions and removals.
+    function _profileIndexOf(name, count) {
+        return getProfileIndexByName(name)
+    }
+
+    readonly property string _liveProfileString: composeProfileString()
+
+    // The stored profile with the defaults for what it lacks.
+    function storedProfileObject(index) {
+        var stored = JSON.parse(profilesList.get(index).obj_string)
+        for (var key in profileDefaults) {
+            if (stored[key] === undefined)
+                stored[key] = profileDefaults[key]
+        }
+        return stored
+    }
+
+    // revision: only there so that the binding follows saves.
+    function _differsFromStored(liveString, index, revision) {
+        if (index < 0)
+            return false
+        return !_sameProfile(storedProfileObject(index), JSON.parse(liveString))
+    }
+
+    // Loads the saved profile; unsaved changes of the active one are dropped.
+    function activateProfile(name) {
+        var index = getProfileIndexByName(name)
+        if (index < 0)
+            return false
+        if (name !== activeProfileName)
+            previousProfileName = activeProfileName
+        loadProfileString(profilesList.get(index).obj_string)
+        activeProfileName = name
+        return true
+    }
+
+    // A profile hotkey: switches to the profile, or back to the previous one if it is active.
+    function toggleProfile(name) {
+        if (name === activeProfileName && previousProfileName !== ""
+                && getProfileIndexByName(previousProfileName) !== -1)
+            activateProfile(previousProfileName)
+        else
+            activateProfile(name)
+    }
+
+    function saveActiveProfile() {
+        if (activeProfileIndex < 0 || activeProfileBuiltin)
+            return
+        profilesList.setProperty(activeProfileIndex, "obj_string", _liveProfileString)
+        _profilesRevision++
+    }
+
+    // The current look goes into a new custom profile, which becomes active; the profile it
+    // came from goes back to what it was.
+    function saveActiveProfileAsCopy() {
+        var base = activeProfileName ? activeProfileName + " " + qsTr("(copy)") : qsTr("My profile")
+        var name = uniqueProfileName(base)
+        appendCustomProfile(name, _liveProfileString)
+        previousProfileName = activeProfileName
+        activeProfileName = name
+        _profilesRevision++
+        return name
+    }
+
+    function revertActiveProfile() {
+        if (activeProfileIndex < 0)
+            return
+        loadProfileString(profilesList.get(activeProfileIndex).obj_string)
+    }
+
+    // At startup the active profile is loaded as saved (its file may also have been edited
+    // outside carat). Settings from before active profiles get the custom profile that matches
+    // the current look, or a new one made from it.
+    function initActiveProfile(settingsLoaded) {
+        if (getProfileIndexByName(activeProfileName) >= 0) {
+            activateProfile(activeProfileName)
+            return
+        }
+        if (!settingsLoaded) {
+            activeProfileName = ""
+            activateProfile(profilesList.get(0).text)
+            return
+        }
+        var live = JSON.parse(_liveProfileString)
+        for (var i = 0; i < profilesList.count; i++) {
+            if (!profilesList.get(i).builtin && _sameProfile(storedProfileObject(i), live)) {
+                activeProfileName = profilesList.get(i).text
+                return
+            }
+        }
+        var name = uniqueProfileName(qsTr("My profile"))
+        appendCustomProfile(name, _liveProfileString)
+        activeProfileName = name
+    }
+
+    // Custom profiles made before some settings were part of profiles get the values those
+    // settings had then (the current ones), not the defaults.
+    function _completeCustomProfiles() {
+        var live = composeProfileObject()
+        for (var i = 0; i < profilesList.count; i++) {
+            if (profilesList.get(i).builtin)
+                continue
+            var stored = JSON.parse(profilesList.get(i).obj_string)
+            var changed = false
+            for (var key in profileDefaults) {
+                if (stored[key] === undefined) {
+                    stored[key] = live[key]
+                    changed = true
+                }
+            }
+            if (changed)
+                profilesList.setProperty(i, "obj_string", stringify(stored))
+        }
+    }
+
+    // Every value of the stored profile is the same in the other one.
+    function _sameProfile(stored, other) {
+        for (var key in stored) {
+            var a = stored[key], b = other[key]
+            if (b === undefined)
+                continue
+            if (typeof a === "number" && typeof b === "number") {
+                if (Math.abs(a - b) > 0.0005)
+                    return false
+            } else if (String(a).toLowerCase() !== String(b).toLowerCase()) {
+                return false
+            }
+        }
+        return true
+    }
+
+    function uniqueProfileName(base) {
+        var name = base
+        for (var n = 2; getProfileIndexByName(name) !== -1; n++)
+            name = base + " " + n
+        return name
+    }
+
+    // Returns an error message, or "" when renamed.
+    function renameProfile(oldName, newName) {
+        newName = String(newName).trim()
+        var index = getProfileIndexByName(oldName)
+        if (index < 0 || profilesList.get(index).builtin)
+            return qsTr("Built-in profiles cannot be renamed.")
+        if (newName === "")
+            return qsTr("The name cannot be empty.")
+        if (newName === oldName)
+            return ""
+        if (getProfileIndexByName(newName) !== -1)
+            return qsTr("There is already a profile with this name.")
+        profilesList.setProperty(index, "text", newName)
+        if (activeProfileName === oldName)
+            activeProfileName = newName
+        if (previousProfileName === oldName)
+            previousProfileName = newName
+        _renameProfileShortcut(oldName, newName)
+        return ""
+    }
+
+    // Deletes a custom profile (and its file); if it was active, the next one in the list is.
+    function deleteProfile(name) {
+        var index = getProfileIndexByName(name)
+        if (index < 0 || profilesList.get(index).builtin)
+            return
+        var wasActive = activeProfileName === name
+        profilesList.remove(index)
+        setProfileShortcut(name, "")
+        if (previousProfileName === name)
+            previousProfileName = ""
+        if (wasActive) {
+            activeProfileName = ""
+            activateProfile(profilesList.get(Math.min(index, profilesList.count - 1)).text)
+        }
+    }
+
+    // A profile file of carat, or one exported by cool-retro-term; returns an error message or "".
+    function importProfile(url) {
+        try {
+            var data = JSON.parse(fileIO.read(url))
+            if (!data || typeof data !== "object" || Array.isArray(data))
+                return qsTr("The file is not a profile.")
+            var fileName = decodeURIComponent(String(url).split("/").pop()).replace(/\.json$/i, "")
+            var name = uniqueProfileName(data.name ? String(data.name) : fileName)
+            delete data.name
+            delete data.version
+            delete data.created
+            appendCustomProfile(name, stringify(data))
+            activateProfile(name)
+            return ""
+        } catch (error) {
+            return qsTr("The file could not be read as a profile: ") + error
+        }
+    }
+
+    // PROFILE HOTKEYS ////////////////////////////////////////////////////////
+    // Profiles can have a hotkey that works in the terminal window:
+    // [{ "name": profile, "sequence": "Ctrl+F12" }].
+    property var profileShortcuts: []
+
+    function profileShortcut(name) {
+        for (var i = 0; i < profileShortcuts.length; i++) {
+            if (profileShortcuts[i].name === name)
+                return profileShortcuts[i].sequence
+        }
+        return ""
+    }
+
+    // An empty sequence removes the hotkey. A sequence taken by another profile moves to this
+    // one. Returns an error message, or "".
+    function setProfileShortcut(name, sequence) {
+        var list = []
+        for (var i = 0; i < profileShortcuts.length; i++) {
+            var entry = profileShortcuts[i]
+            if (entry.name !== name && entry.sequence !== sequence)
+                list.push({ "name": entry.name, "sequence": entry.sequence })
+        }
+        if (sequence !== "")
+            list.push({ "name": name, "sequence": sequence })
+        profileShortcuts = list
+        return ""
+    }
+
+    function _renameProfileShortcut(oldName, newName) {
+        var list = []
+        for (var i = 0; i < profileShortcuts.length; i++) {
+            var entry = profileShortcuts[i]
+            list.push({ "name": entry.name === oldName ? newName : entry.name, "sequence": entry.sequence })
+        }
+        profileShortcuts = list
     }
 
     // PROFILES ///////////////////////////////////////////////////////////////
@@ -953,7 +1266,7 @@ QtObject {
             }'
             builtin: true
         }
-        // carat: the default focus profile, a plain terminal like Guake's default look: the
+        // carat: a plain terminal like Guake's default look: the
         // Thayer Bright palette, #f8f8f8 on #1b1d1e, the system monospace font. Full chroma and
         // contrast show the palette's colors as they are.
         ListElement {
@@ -1028,38 +1341,6 @@ QtObject {
         }
     }
 
-    function profileStringByName(name) {
-        var index = getProfileIndexByName(name)
-        if (index === -1)
-            index = getProfileIndexByName(defaultFocusProfileName)
-        return index !== -1 ? profilesList.get(index).obj_string : ""
-    }
-
-    // Switch between the usual profile and the focus one. The state being left is remembered,
-    // so changes made in either mode survive the switch even if they were not saved as a profile.
-    function toggleFocusMode() {
-        var current = composeProfileString()
-        if (focusMode) {
-            focusProfileState = current
-            focusMode = false
-            if (mainProfileState)
-                loadProfileString(mainProfileState)
-        } else {
-            mainProfileState = current
-            focusMode = true
-            loadProfileString(focusProfileState || profileStringByName(focusProfileName))
-        }
-    }
-
-    function setFocusProfile(name) {
-        if (focusProfileName === name)
-            return
-        focusProfileName = name
-        focusProfileState = ""
-        if (focusMode)
-            loadProfileString(profileStringByName(name))
-    }
-
     function getProfileIndexByName(name) {
         for (var i = 0; i < profilesList.count; i++) {
             if (profilesList.get(i).text === name)
@@ -1074,24 +1355,27 @@ QtObject {
         if (args.indexOf("--verbose") !== -1) {
             verbose = true
         }
+        var settingsLoaded = false
         if (args.indexOf("--default-settings") === -1) {
-            loadSettings()
+            settingsLoaded = loadSettings()
         }
 
         loadCustomProfiles()
+        _completeCustomProfiles()
+        _refreshOrderedProfiles()
+        initActiveProfile(settingsLoaded)
 
         var profileArgPosition = args.indexOf("--profile")
         if (profileArgPosition !== -1) {
-            var profileIndex = getProfileIndexByName(args[profileArgPosition + 1])
-            if (profileIndex !== -1) {
-                loadProfile(profileIndex)
-            } else {
+            if (!activateProfile(args[profileArgPosition + 1]))
                 console.log("Warning: selected profile is not valid; ignoring it")
-            }
         }
 
         // Only now: the values loaded above must not be overwritten by the defaults.
         _autoSaveReady = true
+        // Settings migrated above (active profile chosen, values moved into the profile) are
+        // written at once, not at the first change.
+        autoSaveTimer.restart()
         initializedSettings()
     }
 

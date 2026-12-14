@@ -57,9 +57,9 @@ QtObject {
     }
 
     // PROFILES ///////////////////////////////////////////////////////////////
-    // A profile file: { "name": "My profile", ...the settings of the profile }.
+    // A profile file: { "name": "My profile", "created": ISO date, ...the settings of the profile }.
 
-    // [{ name, profile }] of the files in profilesDir.
+    // [{ name, created, profile }] of the files in profilesDir ("created" may be empty).
     function readProfiles() {
         var result = []
         var files = configFiles.listFiles(profilesDir, "*.json")
@@ -70,22 +70,24 @@ QtObject {
             var name = data.name ? String(data.name) : files[i].replace(/\.json$/, "")
             var profile = {}
             for (var key in data) {
-                if (key !== "name")
+                if (key !== "name" && key !== "created")
                     profile[key] = data[key]
             }
             _profileFiles[files[i]] = true
-            result.push({ "name": name, "profile": profile })
+            result.push({ "name": name, "created": data.created ? String(data.created) : "", "profile": profile })
         }
         return result
     }
 
-    // Writes [{ name, profile }], one file each, and deletes the files of removed profiles.
+    // Writes [{ name, created, profile }], one file each, and deletes the files of removed profiles.
     function writeProfiles(profiles) {
         var wanted = {}
         for (var i = 0; i < profiles.length; i++) {
             var file = fileNameFor(profiles[i].name, wanted)
             wanted[file] = true
             var data = { "name": profiles[i].name }
+            if (profiles[i].created)
+                data.created = profiles[i].created
             for (var key in profiles[i].profile)
                 data[key] = profiles[i].profile[key]
             writeJson(profilesDir + "/" + file, data)

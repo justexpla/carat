@@ -63,29 +63,14 @@ ScrollView {
                 }
 
                 Label {
-                    text: qsTr("Focus profile on / off")
-                }
-                RowLayout {
-                    ShortcutButton {
-                        id: focusShortcutButton
-                        sequence: appSettings.focusShortcut
-                        onRecorded: (sequence) => appSettings.focusShortcut = sequence
-                    }
-                    Button {
-                        text: qsTr("Reset")
-                        onClicked: appSettings.focusShortcut = appSettings.defaultFocusShortcut
-                    }
-                }
-
-                Label {
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.7
-                    text: toggleShortcutButton.recording || focusShortcutButton.recording
+                    text: toggleShortcutButton.recording
                           ? qsTr("Press the new hotkey. Esc cancels, Backspace removes the hotkey.")
                           : qsTr("Show / hide works in any application; while the terminal has focus, it hides it. "
-                                 + "Focus profile on / off works in the terminal window.")
+                                 + "Hotkeys of profiles are set on the Profiles tab.")
                 }
                 Label {
                     Layout.columnSpan: 2
@@ -182,37 +167,6 @@ ScrollView {
 
             ColumnLayout {
                 anchors.fill: parent
-                RowLayout {
-                    Layout.fillWidth: true
-                    Label {
-                        text: qsTr("Focus profile")
-                    }
-                    ComboBox {
-                        Layout.fillWidth: true
-                        model: appSettings.profilesList
-                        textRole: "text"
-                        currentIndex: appSettings.getProfileIndexByName(appSettings.focusProfileName)
-                        onActivated: (index) => appSettings.setFocusProfile(appSettings.profilesList.get(index).text)
-                    }
-                }
-                CheckBox {
-                    text: qsTr("Focus profile is on")
-                    checked: appSettings.focusMode
-                    onToggled: {
-                        if (checked !== appSettings.focusMode)
-                            appSettings.toggleFocusMode()
-                        // A click breaks the binding; keep following the hotkey as well.
-                        checked = Qt.binding(() => appSettings.focusMode)
-                    }
-                }
-                Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    opacity: 0.7
-                    text: qsTr("A second profile to switch to with the hotkey, for when you need to focus. "
-                               + "\"Plain\" is an ordinary terminal: no CRT effects, standard colors, no "
-                               + "transparency. Both profiles keep your changes while you switch back and forth.")
-                }
                 CheckBox {
                     text: qsTr("Use system theme")
                     checked: appSettings.useSystemTheme
