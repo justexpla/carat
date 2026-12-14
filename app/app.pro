@@ -1,4 +1,4 @@
-QT += qml quick widgets sql quickcontrols2
+QT += qml quick widgets quickcontrols2
 TARGET = carat
 APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
@@ -20,6 +20,7 @@ DESTDIR = $$OUT_PWD/../
 HEADERS += \
     apptheme.h \
     autostart.h \
+    configfiles.h \
     fileio.h \
     globalshortcut.h \
     taskbarhint.h \
@@ -30,6 +31,7 @@ HEADERS += \
 SOURCES += main.cpp \
     apptheme.cpp \
     autostart.cpp \
+    configfiles.cpp \
     fileio.cpp \
     globalshortcut.cpp \
     taskbarhint.cpp \

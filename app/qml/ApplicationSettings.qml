@@ -287,15 +287,14 @@ QtObject {
         return stringify(composeProfileObject())
     }
 
+    // settings.json: { "settings": application settings, "profile": the current look }.
     function loadSettings() {
-        var settingsString = storage.getSetting("_CURRENT_SETTINGS")
-        var profileString = storage.getSetting("_CURRENT_PROFILE")
-
-        if (!settingsString)
-            return
-        if (!profileString)
+        var data = storage.readJson(storage.settingsPath)
+        if (!data || !data.settings || !data.profile)
             return
 
+        var settingsString = JSON.stringify(data.settings)
+        var profileString = JSON.stringify(data.profile)
         loadSettingsString(settingsString)
         loadProfileString(profileString)
 
@@ -307,8 +306,10 @@ QtObject {
         var settingsString = composeSettingsString()
         var profileString = composeProfileString()
 
-        storage.setSetting("_CURRENT_SETTINGS", settingsString)
-        storage.setSetting("_CURRENT_PROFILE", profileString)
+        storage.writeJson(storage.settingsPath, {
+            "settings": JSON.parse(settingsString),
+            "profile": JSON.parse(profileString)
+        })
 
         if (verbose) {
             console.log("Storing settings: " + settingsString)
@@ -417,15 +418,21 @@ QtObject {
         colorScheme = settings.colorScheme !== undefined ? settings.colorScheme : defaultColorScheme
     }
 
+    // One file per custom profile in ~/.config/carat/profiles (see Storage.qml).
     function storeCustomProfiles() {
-        storage.setSetting("_CUSTOM_PROFILES", composeCustomProfilesString())
+        var customProfiles = JSON.parse(composeCustomProfilesString())
+        var profiles = []
+        for (var i = 0; i < customProfiles.length; i++)
+            profiles.push({ "name": customProfiles[i].text, "profile": JSON.parse(customProfiles[i].obj_string) })
+        storage.writeProfiles(profiles)
     }
 
     function loadCustomProfiles() {
-        var customProfileString = storage.getSetting("_CUSTOM_PROFILES")
-        if (customProfileString === undefined)
-            customProfileString = "[]"
-        loadCustomProfilesString(customProfileString)
+        var profiles = storage.readProfiles()
+        var customProfiles = []
+        for (var i = 0; i < profiles.length; i++)
+            customProfiles.push({ "text": profiles[i].name, "obj_string": JSON.stringify(profiles[i].profile), "builtin": false })
+        loadCustomProfilesString(JSON.stringify(customProfiles))
     }
 
     function loadCustomProfilesString(customProfilesString) {

@@ -176,7 +176,6 @@ QtObject {
 
     // SESSION ////////////////////////////////////////////////////////////////
     // The tabs of all windows are saved shortly after every change, so they survive a crash too.
-    readonly property string sessionKey: "_CARAT_SESSION"
 
     property Timer sessionSaveTimer: Timer {
         interval: 500
@@ -194,7 +193,7 @@ QtObject {
         var windows = []
         for (var i = 0; i < windowsModel.count; i++)
             windows.push(windowsModel.get(i).window.sessionData())
-        appSettings.storage.setSetting(sessionKey, JSON.stringify({ "version": 1, "windows": windows }))
+        appSettings.storage.writeJson(appSettings.storage.sessionPath, { "version": 1, "windows": windows })
     }
 
     function restoreSession() {
@@ -204,7 +203,7 @@ QtObject {
         if (useStored) {
             try {
                 // Sessions saved when carat had several windows: all their tabs go to one window.
-                var session = JSON.parse(appSettings.storage.getSetting(sessionKey))
+                var session = appSettings.storage.readJson(appSettings.storage.sessionPath)
                 var merged = { "currentIndex": 0, "tabs": [] }
                 for (var i = 0; i < session.windows.length; i++) {
                     var windowSession = session.windows[i]

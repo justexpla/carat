@@ -19,6 +19,7 @@
 #include <QLoggingCategory>
 
 #include <fileio.h>
+#include <configfiles.h>
 #include <fontlistmodel.h>
 #include <fontmanager.h>
 #include <apptheme.h>
@@ -107,8 +108,11 @@ int main(int argc, char *argv[])
         qWarning() << "KDSingleApplication: primary not reachable, continuing as independent instance.";
     }
 
-    QQmlApplicationEngine engine;
+    // Objects given to QML are created before the engine, so that they outlive it: QML bindings
+    // using them run until the engine is destroyed.
     FileIO fileIO;
+    ConfigFiles configFiles;
+    QQmlApplicationEngine engine;
 
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
     qmlRegisterType<GlobalShortcut>("CoolRetroTerm", 1, 0, "GlobalShortcut");
@@ -149,6 +153,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("workdir", getNamedArgument(args, "--workdir", QDir::currentPath()));
     engine.rootContext()->setContextProperty("homeDir", QDir::homePath());
     engine.rootContext()->setContextProperty("fileIO", &fileIO);
+    engine.rootContext()->setContextProperty("configFiles", &configFiles);
 
     // Manage import paths for Linux and OSX.
     QStringList importPathList = engine.importPathList();
