@@ -66,19 +66,22 @@ ApplicationWindow {
         skipTaskbar: !appSettings.showInTaskbar
     }
 
-    // Like Guake: the terminal steps aside for a dialog, the hotkey brings it back.
-    // Otherwise the dialog would end up under the always-on-top terminal.
+    // Dialogs (Settings, About) open centered over the terminal, which stays in view: changes to
+    // the profile show at once. They are modal and stay on top (see SettingsWindow.qml and
+    // AboutDialog.qml), so the always-on-top terminal neither covers them nor reacts meanwhile.
     function showDialog(dialog) {
-        if (!dialog.visible) {
-            // Center on the screen of the terminal (without it the window manager puts it in a corner).
-            dialog.screen = terminalWindow.screen
-            dialog.x = screen.virtualX + Math.round((screen.width - dialog.width) / 2)
-            dialog.y = screen.virtualY + Math.round((screen.height - dialog.height) / 2)
-        }
-        appRoot.hideWindows()
+        appRoot.showWindows()
+        dialog.screen = terminalWindow.screen
+        // Smaller than they would like on small screens.
+        if (dialog.preferredWidth !== undefined)
+            dialog.width = Math.min(dialog.preferredWidth, screen.width - 40)
+        if (dialog.preferredHeight !== undefined)
+            dialog.height = Math.min(dialog.preferredHeight, screen.height - 80)
+        dialog.x = screen.virtualX + Math.round((screen.width - dialog.width) / 2)
+        dialog.y = screen.virtualY + Math.round((screen.height - dialog.height) / 2)
         dialog.show()
-        dialog.requestActivate()
         dialog.raise()
+        dialog.requestActivate()
     }
 
     // Tabs to open instead of a single new one (see appRoot.restoreSession()).
@@ -228,11 +231,19 @@ ApplicationWindow {
         shortcut: appSettings.isMacOS ? "Meta+W" : "Ctrl+Shift+W"
         onTriggered: terminalTabs.closeTab(terminalTabs.currentIndex)
     }
-    Shortcut {
-        sequence: appSettings.focusShortcut
-        enabled: appSettings.focusShortcut !== ""
-        context: Qt.WindowShortcut
-        onActivated: appSettings.toggleFocusMode()
+    // Profile hotkeys (see appSettings.profileShortcuts), as many as there are. Each Shortcut sits
+    // in an item: that is how it finds its window (Instantiator objects have no item parent).
+    Repeater {
+        model: appSettings.profileShortcuts
+        delegate: Item {
+            required property var modelData
+            Shortcut {
+                sequence: modelData.sequence
+                enabled: modelData.sequence !== ""
+                context: Qt.WindowShortcut
+                onActivated: appSettings.toggleProfile(modelData.name)
+            }
+        }
     }
     Shortcut {
         sequence: appSettings.isMacOS ? "Meta+1" : "Alt+1"

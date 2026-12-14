@@ -27,6 +27,11 @@ ApplicationWindow {
     title: qsTr("About")
     width: 600
     height: 400
+    // carat: over the always-on-top terminal and modal, like the settings (see showDialog).
+    // A normal window, not Qt.Dialog: Cinnamon attaches modal dialogs and leaves them without the
+    // close button. Modal all the same (Qt blocks the other windows of carat).
+    flags: Qt.Window | Qt.WindowStaysOnTopHint
+    modality: Qt.ApplicationModal
 
     ColumnLayout {
         anchors.fill: parent

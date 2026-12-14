@@ -51,21 +51,7 @@ MenuBar {
         MenuItem { action: zoomIn }
         MenuItem { action: zoomOut }
     }
-    Menu {
-        id: profilesMenu
-        title: qsTr("Profiles")
-        Instantiator {
-            model: appSettings.profilesList
-            delegate: MenuItem {
-                text: model.text
-                onTriggered: {
-                    appSettings.loadProfileString(obj_string)
-                }
-            }
-            onObjectAdded: function(index, object) { profilesMenu.insertItem(index, object) }
-            onObjectRemoved: function(object) { profilesMenu.removeItem(object) }
-        }
-    }
+    ProfilesMenu { }
     Menu {
         title: qsTr("Help")
         MenuItem {

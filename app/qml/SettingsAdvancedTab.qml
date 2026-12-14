@@ -54,12 +54,6 @@ ColumnLayout {
                                            saveSetting)
             }
             CheckBox {
-                id: blinkingCursor
-                text: qsTr("Blinking Cursor")
-                checked: appSettings.blinkingCursor
-                onCheckedChanged: appSettings.blinkingCursor = checked
-            }
-            CheckBox {
                 id: showMenubar
                 text: qsTr("Show Menubar")
                 enabled: !appSettings.isMacOS
@@ -69,83 +63,6 @@ ColumnLayout {
         }
     }
 
-    GroupBox {
-        title: qsTr("Performance")
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        padding: appSettings.defaultMargin
-        GridLayout {
-            anchors.fill: parent
-            columns: 4
-
-            Label {
-                text: qsTr("Effects FPS")
-            }
-            Slider {
-                Layout.fillWidth: true
-                Layout.columnSpan: 2
-                id: effectsFpsSlider
-                onValueChanged: appSettings.effectsFrameSkip = Math.round(value)
-                stepSize: 1
-                enabled: true
-                from: 5
-                to: 1
-                value: appSettings.effectsFrameSkip
-            }
-
-            SizedLabel {
-                text: Math.round(100 / Math.max(1, Math.round(effectsFpsSlider.value))) + "%"
-            }
-            Label {
-                text: qsTr("Texture Quality")
-            }
-            Slider {
-                id: txtslider
-                Layout.fillWidth: true
-                Layout.columnSpan: 2
-                onValueChanged: appSettings.windowScaling = value
-                stepSize: 0.05
-                enabled: true
-                from: 0.25
-                value: appSettings.windowScaling
-            }
-            SizedLabel {
-                text: Math.round(txtslider.value * 100) + "%"
-            }
-
-            Label {
-                text: qsTr("Bloom Quality")
-            }
-            Slider {
-                Layout.fillWidth: true
-                Layout.columnSpan: 2
-                id: bloomSlider
-                onValueChanged: appSettings.bloomQuality = value
-                stepSize: 0.05
-                enabled: true
-                from: 0.25
-                value: appSettings.bloomQuality
-            }
-            SizedLabel {
-                text: Math.round(bloomSlider.value * 100) + "%"
-            }
-
-            Label {
-                text: qsTr("BurnIn Quality")
-            }
-            Slider {
-                Layout.fillWidth: true
-                id: burnInSlider
-                Layout.columnSpan: 2
-                onValueChanged: appSettings.burnInQuality = value
-                stepSize: 0.05
-                enabled: true
-                from: 0.25
-                value: appSettings.burnInQuality
-            }
-            SizedLabel {
-                text: Math.round(burnInSlider.value * 100) + "%"
-            }
-        }
-    }
+    // carat: blinking cursor and performance moved to the profile (Profiles tab).
+    Item { Layout.fillHeight: true }
 }
