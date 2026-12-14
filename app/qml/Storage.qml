@@ -18,72 +18,93 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
 
-import QtQuick 2.2
-import QtQuick.LocalStorage 2.0
+import QtQuick
 
+// carat: the configuration lives in JSON files (cool-retro-term kept it in an SQLite database):
+//   ~/.config/carat/settings.json        application settings and the current look ("profile")
+//   ~/.config/carat/profiles/*.json      custom profiles, one per file
+//   ~/.local/state/carat/session.json    open tabs
+// The files are indented, so they can be read, edited and shared outside carat.
 QtObject {
-    readonly property string dbMajorVersion: "2"
-    readonly property string dbMinorVersion: "1.0"
-    property bool initialized: false
+    readonly property string configDir: configFiles.configDir
+    readonly property string settingsPath: configDir + "/settings.json"
+    readonly property string profilesDir: configDir + "/profiles"
+    readonly property string sessionPath: configFiles.stateDir + "/session.json"
 
-    function getDatabase() {
-         return LocalStorage.openDatabaseSync("coolretroterm" + dbMajorVersion, dbMinorVersion, "StorageDatabase", 100000)
+    // Profile files read or written by carat. Only these are deleted when their profile is
+    // removed: a file carat could not read (a typo made by hand) is left alone.
+    property var _profileFiles: ({})
+
+    // The parsed file, or undefined if it is missing or not valid JSON.
+    function readJson(path) {
+        var text = configFiles.readText(path)
+        if (!text)
+            return undefined
+        try {
+            return JSON.parse(text)
+        } catch (error) {
+            console.warn("carat: " + path + " is not valid JSON (" + error + "), ignoring it")
+            return undefined
+        }
     }
 
-    function initialize() {
-        var db = getDatabase();
-        db.transaction(
-            function(tx) {
-                tx.executeSql('CREATE TABLE IF NOT EXISTS settings(setting TEXT UNIQUE, value TEXT)');
+    // Unchanged content is not written again: autosave calls this after every change.
+    function writeJson(path, value) {
+        var text = JSON.stringify(value, null, 2) + "\n"
+        if (configFiles.readText(path) === text)
+            return true
+        return configFiles.writeText(path, text)
+    }
+
+    // PROFILES ///////////////////////////////////////////////////////////////
+    // A profile file: { "name": "My profile", ...the settings of the profile }.
+
+    // [{ name, profile }] of the files in profilesDir.
+    function readProfiles() {
+        var result = []
+        var files = configFiles.listFiles(profilesDir, "*.json")
+        for (var i = 0; i < files.length; i++) {
+            var data = readJson(profilesDir + "/" + files[i])
+            if (!data || typeof data !== "object" || Array.isArray(data))
+                continue
+            var name = data.name ? String(data.name) : files[i].replace(/\.json$/, "")
+            var profile = {}
+            for (var key in data) {
+                if (key !== "name")
+                    profile[key] = data[key]
             }
-        )
-
-        initialized = true
+            _profileFiles[files[i]] = true
+            result.push({ "name": name, "profile": profile })
+        }
+        return result
     }
 
-    function setSetting(setting, value) {
-        if(!initialized) initialize();
-
-        var db = getDatabase();
-        var res = "";
-        db.transaction(
-            function(tx) {
-                var rs = tx.executeSql('INSERT OR REPLACE INTO settings VALUES (?,?);', [setting,value]);
-                //console.log(rs.rowsAffected)
-                if (rs.rowsAffected > 0) {
-                    res = "OK";
-                } else {
-                    res = "Error";
-                }
-           }
-      )
-      // The function returns “OK” if it was successful, or “Error” if it wasn't
-      return res
+    // Writes [{ name, profile }], one file each, and deletes the files of removed profiles.
+    function writeProfiles(profiles) {
+        var wanted = {}
+        for (var i = 0; i < profiles.length; i++) {
+            var file = fileNameFor(profiles[i].name, wanted)
+            wanted[file] = true
+            var data = { "name": profiles[i].name }
+            for (var key in profiles[i].profile)
+                data[key] = profiles[i].profile[key]
+            writeJson(profilesDir + "/" + file, data)
+        }
+        for (var known in _profileFiles) {
+            if (!wanted[known])
+                configFiles.removeFile(profilesDir + "/" + known)
+        }
+        _profileFiles = wanted
     }
 
-    function getSetting(setting) {
-        if(!initialized) initialize();
-        var db = getDatabase();
-        var res = "";
-        db.transaction(
-            function(tx) {
-                var rs = tx.executeSql('SELECT value FROM settings WHERE setting=?;', [setting]);
-                if (rs.rows.length > 0) {
-                res = rs.rows.item(0).value;
-                } else {
-                res = undefined;
-                }
-            }
-        )
-        return res
-    }
-
-    function dropSettings(){
-        var db = getDatabase();
-        db.transaction(
-            function(tx) {
-                tx.executeSql('DROP TABLE settings');
-            }
-        )
+    // "My Profile" -> "my-profile.json"; a number is added when two names give the same file.
+    function fileNameFor(name, taken) {
+        var base = String(name).toLowerCase().replace(/[^a-z0-9\u0400-\u04ff]+/g, "-").replace(/^-+|-+$/g, "")
+        if (!base)
+            base = "profile"
+        var file = base + ".json"
+        for (var n = 2; taken[file]; n++)
+            file = base + "-" + n + ".json"
+        return file
     }
 }

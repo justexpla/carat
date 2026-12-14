@@ -77,7 +77,7 @@ cp "$REPO_ROOT/app/icons/256x256/cool-retro-term.png" "$BUILD_DIR/carat.png"
 pushd "$BUILD_DIR"
 
 export EXTRA_PLATFORM_PLUGINS="libqwayland.so;"
-export EXTRA_QT_MODULES="sql;waylandcompositor;waylandclient"
+export EXTRA_QT_MODULES="waylandcompositor;waylandclient"
 export DEPLOY_PLATFORM_THEMES=true
 export LINUXDEPLOY_EXCLUDED_LIBRARIES="libmysqlclient.so;libqsqlmimer.so;libqsqlmysql.so;libqsqlodbc.so;libqsqlpsql.so;libqsqloci.so;libqsqlibase.so"
 
