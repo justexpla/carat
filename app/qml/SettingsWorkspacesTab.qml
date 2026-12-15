@@ -91,13 +91,19 @@ SettingsPage {
         modal: true
         title: qsTr("Turn off workspaces")
         standardButtons: Dialog.Ok | Dialog.Cancel
-
-        Label {
-            text: qsTr("Only the current workspace stays. %1 in %2 will be closed. Continue?")
-                  .arg(turnOffDialog.tabs === 1 ? qsTr("1 tab") : qsTr("%1 tabs").arg(turnOffDialog.tabs))
-                  .arg(turnOffDialog.workspaces === 1 ? qsTr("1 other workspace")
-                                                      : qsTr("%1 other workspaces").arg(turnOffDialog.workspaces))
-            wrapMode: Text.WordWrap
+        // Laid out like the rename dialog: with a width of its own, the text does not make the
+        // dialog's width depend on itself (a binding loop in the style's Dialog).
+        ColumnLayout {
+            anchors.fill: parent
+            Label {
+                Layout.preferredWidth: 420
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Only the current workspace stays. %1 in %2 will be closed. Continue?")
+                      .arg(turnOffDialog.tabs === 1 ? qsTr("1 tab") : qsTr("%1 tabs").arg(turnOffDialog.tabs))
+                      .arg(turnOffDialog.workspaces === 1 ? qsTr("1 other workspace")
+                                                          : qsTr("%1 other workspaces").arg(turnOffDialog.workspaces))
+            }
         }
 
         onAccepted: {

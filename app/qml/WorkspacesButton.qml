@@ -66,4 +66,11 @@ ToolButton {
     }
 
     readonly property alias popupOpened: popup.visible
+
+    // For a tab dragged onto the button (see TerminalTabs.tabDragMoved()).
+    function openPopup() { popup.open() }
+    function closePopup() { popup.close() }
+    function dropIndexAt(item, point) { return popup.rowAt(item, point) }
+    function overPopup(item, point) { return popup.containsPoint(item, point) }
+    function setDropIndex(index) { popup.dropIndex = index }
 }

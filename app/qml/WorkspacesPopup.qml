@@ -15,9 +15,30 @@ Popup {
     width: 300
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-    onClosed: if (!workspaceMenu.visible) tabs.focusCurrentTerminal()
+    onClosed: {
+        dropIndex = -1
+        if (!workspaceMenu.visible)
+            tabs.focusCurrentTerminal()
+    }
 
     readonly property real rowHeight: 44
+
+    // A tab dragged over the list: the row it would be dropped on, highlighted.
+    property int dropIndex: -1
+
+    // Row of the list under a point of another item, or -1.
+    function rowAt(item, point) {
+        var p = list.mapFromItem(item, point.x, point.y)
+        if (p.x < 0 || p.y < 0 || p.x >= list.width || p.y >= list.height)
+            return -1
+        return list.indexAt(p.x + list.contentX, p.y + list.contentY)
+    }
+
+    function containsPoint(item, point) {
+        var p = popup.contentItem.mapFromItem(item, point.x, point.y)
+        return p.x >= -popup.leftPadding && p.y >= -popup.topPadding
+                && p.x < popup.width - popup.leftPadding && p.y < popup.height - popup.topPadding
+    }
 
     contentItem: ColumnLayout {
         spacing: 6
@@ -45,7 +66,7 @@ Popup {
 
                 width: ListView.view.width
                 height: popup.rowHeight
-                highlighted: dragArea.pressed
+                highlighted: dragArea.pressed || index === popup.dropIndex
 
                 onClicked: {
                     popup.tabs.switchWorkspace(uid)
