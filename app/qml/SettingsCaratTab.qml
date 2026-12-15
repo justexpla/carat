@@ -99,6 +99,17 @@ ScrollView {
                     onActivated: (index) => appSettings.findBarPosition = index === 1 ? "top" : "bottom"
                 }
 
+                Label {
+                    text: qsTr("Menu button")
+                }
+                ComboBox {
+                    readonly property var positions: ["left", "right", "off"]
+                    Layout.fillWidth: true
+                    model: [qsTr("At the left edge of the tab bar"), qsTr("At the right edge of the tab bar"), qsTr("Hidden")]
+                    currentIndex: Math.max(0, positions.indexOf(appSettings.menuButtonPosition))
+                    onActivated: (index) => appSettings.menuButtonPosition = positions[index]
+                }
+
                 CheckBox {
                     Layout.columnSpan: 2
                     text: qsTr("Close buttons on tabs (and closing with the middle mouse button)")

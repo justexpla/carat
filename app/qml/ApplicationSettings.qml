@@ -78,6 +78,8 @@ QtObject {
     property bool showInTaskbar: false
     // Mouse wheel step = this many lines; touchpad scrolling follows proportionally.
     property int scrollLinesPerWheelStep: 3
+    // Button with the context menu at the very edge of the tab bar: "left", "right" or "off".
+    property string menuButtonPosition: "left"
     // Workspaces: named sets of tabs, switched from a button in the tab bar (like in Vivaldi).
     property bool workspacesEnabled: false
     // "left" or "right" of the tabs
@@ -238,6 +240,7 @@ QtObject {
             "showTrayIcon": showTrayIcon,
             "showInTaskbar": showInTaskbar,
             "scrollLinesPerWheelStep": scrollLinesPerWheelStep,
+            "menuButtonPosition": menuButtonPosition,
             "workspacesEnabled": workspacesEnabled,
             "workspacesButtonPosition": workspacesButtonPosition,
             "workspacesButtonStyle": workspacesButtonStyle,
@@ -370,6 +373,8 @@ QtObject {
         showInTaskbar = settings.showInTaskbar !== undefined ? settings.showInTaskbar : showInTaskbar
         scrollLinesPerWheelStep = settings.scrollLinesPerWheelStep
                 !== undefined ? settings.scrollLinesPerWheelStep : scrollLinesPerWheelStep
+        menuButtonPosition = settings.menuButtonPosition
+                !== undefined ? settings.menuButtonPosition : menuButtonPosition
         workspacesEnabled = settings.workspacesEnabled !== undefined ? settings.workspacesEnabled : workspacesEnabled
         workspacesButtonPosition = settings.workspacesButtonPosition
                 !== undefined ? settings.workspacesButtonPosition : workspacesButtonPosition
