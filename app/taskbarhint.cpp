@@ -1,26 +1,16 @@
 #include "taskbarhint.h"
+#include "x11connection.h"
 
 #include <QEvent>
-#include <QGuiApplication>
 
-#if defined(Q_OS_LINUX) && QT_CONFIG(xcb)
-#define CARAT_HAVE_XCB 1
-#include <xcb/xcb.h>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
-#endif
 
 namespace {
 
 #ifdef CARAT_HAVE_XCB
-xcb_connection_t *x11Connection()
-{
-    auto *x11 = qGuiApp ? qGuiApp->nativeInterface<QNativeInterface::QX11Application>() : nullptr;
-    return x11 ? x11->connection() : nullptr;
-}
-
 xcb_atom_t internAtom(xcb_connection_t *connection, const char *name)
 {
     xcb_intern_atom_reply_t *reply = xcb_intern_atom_reply(
@@ -76,8 +66,7 @@ void requestState(xcb_connection_t *connection, xcb_window_t window, xcb_atom_t 
     event.data.data32[2] = second;
     event.data.data32[3] = 1; // request from a normal application
 
-    const xcb_window_t root = xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
-    xcb_send_event(connection, 0, root,
+    xcb_send_event(connection, 0, x11RootWindow(connection),
                    XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
                    reinterpret_cast<const char *>(&event));
 }

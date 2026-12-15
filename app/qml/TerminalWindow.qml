@@ -70,7 +70,7 @@ ApplicationWindow {
     // the profile show at once. They are modal and stay on top (see SettingsWindow.qml and
     // AboutDialog.qml), so the always-on-top terminal neither covers them nor reacts meanwhile.
     function showDialog(dialog) {
-        appRoot.showWindows()
+        appRoot.showWindow()
         dialog.screen = terminalWindow.screen
         // Smaller than they would like on small screens.
         if (dialog.preferredWidth !== undefined)
@@ -284,15 +284,12 @@ ApplicationWindow {
         width: parent.width
         height: (parent.height + Math.abs(y))
     }
-    Loader {
+    SizeOverlay {
         anchors.centerIn: parent
-        active: appSettings.showTerminalSize
-        sourceComponent: SizeOverlay {
-            z: 3
-            terminalSize: terminalTabs.terminalSize
-        }
+        z: 3
+        terminalSize: terminalTabs.terminalSize
     }
     onClosing: {
-        appRoot.closeWindow(terminalWindow)
+        appRoot.closeWindow()
     }
 }

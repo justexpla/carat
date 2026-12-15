@@ -17,11 +17,10 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
-import QtQuick 2.2
+import QtQuick
 
 Rectangle {
     property size terminalSize
-    property real topOpacity: 0.5
 
     width: textSize.width * 2
     height: textSize.height * 2

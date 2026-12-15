@@ -21,10 +21,10 @@ HEADERS += \
     apptheme.h \
     autostart.h \
     configfiles.h \
-    fileio.h \
     globalshortcut.h \
     taskbarhint.h \
     trayicon.h \
+    x11connection.h \
     fontmanager.h \
     fontlistmodel.h
 
@@ -32,7 +32,6 @@ SOURCES += main.cpp \
     apptheme.cpp \
     autostart.cpp \
     configfiles.cpp \
-    fileio.cpp \
     globalshortcut.cpp \
     taskbarhint.cpp \
     trayicon.cpp \
@@ -54,7 +53,6 @@ SHADERS_DIR = $${_PRO_FILE_PWD_}/shaders
 SHADERS += $$files($$SHADERS_DIR/*.frag) $$files($$SHADERS_DIR/*.vert)
 SHADERS -= $$SHADERS_DIR/terminal_dynamic.frag
 SHADERS -= $$SHADERS_DIR/terminal_static.frag
-SHADERS -= $$SHADERS_DIR/passthrough.vert
 
 qsb.input = SHADERS
 qsb.output = ../../app/shaders/${QMAKE_FILE_NAME}.qsb
@@ -119,13 +117,13 @@ INSTALLS += target
 
 # Install icons
 unix {
-    icon32.files = icons/32x32/cool-retro-term.png
+    icon32.files = icons/32x32/carat.png
     icon32.path = /usr/share/icons/hicolor/32x32/apps
-    icon64.files = icons/64x64/cool-retro-term.png
+    icon64.files = icons/64x64/carat.png
     icon64.path = /usr/share/icons/hicolor/64x64/apps
-    icon128.files = icons/128x128/cool-retro-term.png
+    icon128.files = icons/128x128/carat.png
     icon128.path = /usr/share/icons/hicolor/128x128/apps
-    icon256.files = icons/256x256/cool-retro-term.png
+    icon256.files = icons/256x256/carat.png
     icon256.path = /usr/share/icons/hicolor/256x256/apps
 
     INSTALLS += icon32 icon64 icon128 icon256

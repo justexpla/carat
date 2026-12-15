@@ -72,7 +72,7 @@ fi
 export QML_SOURCES_PATHS="$REPO_ROOT/app"
 
 # linuxdeploy wants the icon file named after the Icon= key of the desktop file.
-cp "$REPO_ROOT/app/icons/256x256/cool-retro-term.png" "$BUILD_DIR/carat.png"
+cp "$REPO_ROOT/app/icons/256x256/carat.png" "$BUILD_DIR/carat.png"
 
 pushd "$BUILD_DIR"
 

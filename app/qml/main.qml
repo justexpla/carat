@@ -17,8 +17,8 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
-import QtQuick 2.2
-import QtQuick.Window 2.2
+import QtQuick
+import QtQuick.Window
 import CoolRetroTerm 1.0
 
 import "menus"
@@ -31,7 +31,7 @@ QtObject {
     }
 
     property TimeManager timeManager: TimeManager {
-        enableTimer: windowsModel.count > 0
+        enableTimer: window !== null
     }
 
     property SettingsWindow settingsWindow: SettingsWindow {
@@ -46,7 +46,8 @@ QtObject {
         TerminalWindow { }
     }
 
-    property ListModel windowsModel: ListModel { }
+    // Like Guake, carat has a single window (null while starting and quitting).
+    property var window: null
 
     // True while the settings record a new hotkey: the old one must not fire meanwhile.
     property bool recordingShortcut: false
@@ -71,111 +72,69 @@ QtObject {
     property GlobalShortcut globalShortcut: GlobalShortcut {
         sequence: appSettings.toggleShortcut
         enabled: !appRoot.recordingShortcut
-        onActivated: appRoot.toggleWindows()
-    }
-
-    function hideWindows() {
-        for (var i = 0; i < windowsModel.count; i++)
-            windowsModel.get(i).window.hide()
+        onActivated: appRoot.toggleWindow()
     }
 
     // Like Guake: hide the terminal if it has focus, otherwise bring it to the front.
-    function toggleWindows() {
-        var hasFocus = false
-        for (var i = 0; i < windowsModel.count; i++) {
-            var window = windowsModel.get(i).window
-            if (window.visible && window.active)
-                hasFocus = true
-        }
-
-        if (hasFocus)
-            hideWindows()
+    function toggleWindow() {
+        if (window && window.visible && window.active)
+            window.hide()
         else
-            showWindows()
+            showWindow()
     }
 
     // A click on the tray icon takes the focus away from the terminal, so "has focus" cannot
     // be the test there: a visible terminal is hidden, a hidden one shown.
     function toggleFromTray() {
-        var visible = false
-        for (var i = 0; i < windowsModel.count; i++) {
-            if (windowsModel.get(i).window.visible)
-                visible = true
-        }
-        if (visible)
-            hideWindows()
+        if (window && window.visible)
+            window.hide()
         else
-            showWindows()
+            showWindow()
     }
 
     function showDialog(dialog) {
-        if (windowsModel.count > 0)
-            windowsModel.get(0).window.showDialog(dialog)
+        if (window)
+            window.showDialog(dialog)
     }
 
-    function showWindows() {
-        for (var i = 0; i < windowsModel.count; i++) {
-            var window = windowsModel.get(i).window
-            window.showDropDown()
-            window.raise()
-        }
-        if (windowsModel.count > 0)
-            windowsModel.get(windowsModel.count - 1).window.requestActivate()
+    // Also called from C++ when `carat` is launched while already running.
+    function showWindow() {
+        if (!window)
+            return
+        window.showDropDown()
+        window.raise()
+        window.requestActivate()
     }
 
-    // Like Guake, carat has a single window. Also called from C++ when `carat` is launched while
-    // already running: then the existing window is shown instead of opening a second one.
-    function createWindow() {
-        if (windowsModel.count > 0)
-            showWindows()
-        else
-            createWindowWithSession(null)
-    }
-
-    // Quit closes the whole application, not only the window it was chosen from.
+    // Quit closes the whole application, not only the window.
     function quit() {
         sessionSaveTimer.stop()
         saveSession()
         appSettings.close()
     }
 
-    function createWindowWithSession(session, hidden) {
-        var window = windowComponent.createObject(null, { initialSession: session, startHidden: !!hidden })
-        if (!window)
-            return
-
-        windowsModel.append({ window: window })
-        if (!hidden) {
+    // session: the tabs to open (see TerminalTabs.sessionData()), or null for a single new one.
+    function createWindow(session) {
+        window = windowComponent.createObject(null, { initialSession: session, startHidden: startHidden })
+        if (window && !startHidden) {
             window.show()
             window.requestActivate()
         }
     }
 
-    function closeWindow(window) {
-        // Quitting: keep the tabs of the last window as the session to restore.
-        if (windowsModel.count === 1) {
-            sessionSaveTimer.stop()
-            saveSession()
-        }
-
-        for (var i = 0; i < windowsModel.count; i++) {
-            if (windowsModel.get(i).window === window) {
-                windowsModel.remove(i)
-                break
-            }
-        }
-
-        window.destroy()
-
-        if (windowsModel.count === 0) {
-            appSettings.close()
-        } else {
-            scheduleSessionSave()
-        }
+    // The window is closed, e.g. with its last tab: carat quits, keeping the tabs of the window as
+    // the session to restore.
+    function closeWindow() {
+        sessionSaveTimer.stop()
+        saveSession()
+        var closing = window
+        window = null
+        closing.destroy()
+        appSettings.close()
     }
 
     // SESSION ////////////////////////////////////////////////////////////////
-    // The tabs of all windows are saved shortly after every change, so they survive a crash too.
+    // The tabs are saved shortly after every change, so they survive a crash too.
 
     property Timer sessionSaveTimer: Timer {
         interval: 500
@@ -188,46 +147,20 @@ QtObject {
     }
 
     function saveSession() {
-        if (!appSettings.saveSession || windowsModel.count === 0)
+        if (!appSettings.saveSession || appSettings.defaultSettingsOnly || !window)
             return
-        var windows = []
-        for (var i = 0; i < windowsModel.count; i++)
-            windows.push(windowsModel.get(i).window.sessionData())
-        appSettings.storage.writeJson(appSettings.storage.sessionPath, { "version": 2, "windows": windows })
+        appSettings.storage.writeJson(appSettings.storage.sessionPath,
+                                      { "version": 2, "windows": [window.sessionData()] })
     }
 
+    // The saved tabs, or a single new one if there are none (or the file is unreadable).
     function restoreSession() {
-        var restored = false
-        var useStored = appSettings.saveSession
-                && Qt.application.arguments.indexOf("--default-settings") === -1
-        if (useStored) {
-            try {
-                // Sessions saved when carat had several windows: all their workspaces go to one
-                // window. Older sessions have plain tabs: they become one workspace.
-                var session = appSettings.storage.readJson(appSettings.storage.sessionPath)
-                var merged = { "currentWorkspace": 0, "workspaces": [] }
-                var tabCount = 0
-                for (var i = 0; i < session.windows.length; i++) {
-                    var windowSession = session.windows[i]
-                    var workspaces = Array.isArray(windowSession.workspaces)
-                            ? windowSession.workspaces
-                            : (windowSession.tabs ? [{ "name": "", "currentIndex": windowSession.currentIndex || 0,
-                                                       "tabs": windowSession.tabs }] : [])
-                    if (i === 0)
-                        merged.currentWorkspace = windowSession.currentWorkspace || 0
-                    for (var w = 0; w < workspaces.length; w++)
-                        tabCount += (workspaces[w].tabs || []).length
-                    merged.workspaces = merged.workspaces.concat(workspaces)
-                }
-                if (tabCount > 0) {
-                    createWindowWithSession(merged, startHidden)
-                    restored = true
-                }
-            } catch (error) {
-                // No session saved yet, or it is unreadable: start with a single tab.
-            }
+        var session = null
+        if (appSettings.saveSession && !appSettings.defaultSettingsOnly) {
+            var stored = appSettings.storage.readJson(appSettings.storage.sessionPath)
+            if (stored && stored.windows && stored.windows.length > 0)
+                session = stored.windows[0]
         }
-        if (!restored)
-            createWindowWithSession(null, startHidden)
+        createWindow(session)
     }
 }

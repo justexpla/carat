@@ -1,14 +1,10 @@
 #include "globalshortcut.h"
+#include "x11connection.h"
 
-#include <QGuiApplication>
 #include <QKeySequence>
 #include <QMetaObject>
 
-#if defined(Q_OS_LINUX) && QT_CONFIG(xcb)
-#define CARAT_HAVE_XCB 1
-#include <xcb/xcb.h>
 #include <cstdlib>
-#endif
 
 namespace {
 
@@ -19,17 +15,6 @@ constexpr quint16 kRelevantModifiers = XCB_MOD_MASK_SHIFT | XCB_MOD_MASK_CONTROL
 constexpr quint16 kIgnoredModifierCombinations[] = {
     0, XCB_MOD_MASK_LOCK, XCB_MOD_MASK_2, XCB_MOD_MASK_LOCK | XCB_MOD_MASK_2
 };
-
-xcb_connection_t *x11Connection()
-{
-    auto *x11 = qGuiApp ? qGuiApp->nativeInterface<QNativeInterface::QX11Application>() : nullptr;
-    return x11 ? x11->connection() : nullptr;
-}
-
-xcb_window_t rootWindow(xcb_connection_t *connection)
-{
-    return xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
-}
 
 // X11 keysym for a Qt key, or 0 if the key is not supported as a hotkey.
 quint32 keysymForQtKey(int key)
@@ -211,7 +196,7 @@ void GlobalShortcut::ungrab()
 #ifdef CARAT_HAVE_XCB
     xcb_connection_t *connection = x11Connection();
     if (connection && m_keycode) {
-        const xcb_window_t root = rootWindow(connection);
+        const xcb_window_t root = x11RootWindow(connection);
         for (quint16 extra : kIgnoredModifierCombinations)
             xcb_ungrab_key(connection, m_keycode, root, m_modifiers | extra);
         xcb_flush(connection);
@@ -252,7 +237,7 @@ void GlobalShortcut::updateGrab()
     }
 
     const quint16 modifiers = x11Modifiers(combination.keyboardModifiers());
-    const xcb_window_t root = rootWindow(connection);
+    const xcb_window_t root = x11RootWindow(connection);
     bool taken = false;
     for (quint16 extra : kIgnoredModifierCombinations) {
         // owner_events = 0: the press is always reported on the root window, never to a terminal,

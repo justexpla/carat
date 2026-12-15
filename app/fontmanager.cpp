@@ -14,12 +14,10 @@ constexpr int kSystemFontPixelSize = 32;
 
 FontManager::FontManager(QObject *parent)
     : QObject(parent)
-    , m_fontListModel(this)
     , m_filteredFontListModel(this)
 {
     populateBundledFonts();
     populateSystemFonts();
-    m_fontListModel.setFonts(m_allFonts);
     updateFilteredFonts();
     updateComputedFont();
 }
@@ -45,11 +43,6 @@ void FontManager::refresh()
 {
     updateFilteredFonts();
     updateComputedFont();
-}
-
-FontListModel *FontManager::fontList()
-{
-    return &m_fontListModel;
 }
 
 FontListModel *FontManager::filteredFontList()
@@ -183,15 +176,6 @@ void FontManager::setFontSubstitutions(const QString &family, const QStringList 
     }
 
     QFont::insertSubstitutions(family, substitutes);
-}
-
-void FontManager::removeFontSubstitution(const QString &family)
-{
-    if (family.isEmpty()) {
-        return;
-    }
-
-    QFont::removeSubstitutions(family);
 }
 
 void FontManager::populateBundledFonts()

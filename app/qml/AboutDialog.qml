@@ -17,10 +17,10 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
-import QtQuick 2.2
-import QtQuick.Controls 2.2
-import QtQuick.Layouts 1.1
-import QtQuick.Window 2.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Window
 
 ApplicationWindow {
     id: dialogwindow
@@ -48,26 +48,10 @@ ApplicationWindow {
         }
         Loader {
             id: mainContent
+            property bool showLicense: false
             Layout.fillHeight: true
             Layout.fillWidth: true
-
-            states: [
-                State {
-                    name: "Default"
-                    PropertyChanges {
-                        target: mainContent
-                        sourceComponent: defaultComponent
-                    }
-                },
-                State {
-                    name: "License"
-                    PropertyChanges {
-                        target: mainContent
-                        sourceComponent: licenseComponent
-                    }
-                }
-            ]
-            Component.onCompleted: mainContent.state = "Default"
+            sourceComponent: showLicense ? licenseComponent : defaultComponent
         }
         Item {
             Layout.fillWidth: true
@@ -75,10 +59,7 @@ ApplicationWindow {
             Button {
                 anchors.left: parent.left
                 text: qsTr("License")
-                onClicked: {
-                    mainContent.state == "Default" ? mainContent.state
-                                                     = "License" : mainContent.state = "Default"
-                }
+                onClicked: mainContent.showLicense = !mainContent.showLicense
             }
             Button {
                 anchors.right: parent.right

@@ -18,10 +18,10 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
 
-import QtQuick 2.2
-import QtQuick.Controls 2.1
-import QtQuick.Window 2.1
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Window
+import QtQuick.Layouts
 import QtQuick.Dialogs
 
 ApplicationWindow {
@@ -35,7 +35,7 @@ ApplicationWindow {
     // close button. Modal all the same (Qt blocks the other windows of carat).
     flags: Qt.Window | Qt.WindowStaysOnTopHint
     modality: Qt.ApplicationModal
-    // Smaller on small screens (see showSettingsOver).
+    // Smaller on small screens (see TerminalWindow.showDialog).
     readonly property int preferredWidth: 880
     readonly property int preferredHeight: 560
 
