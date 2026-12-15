@@ -40,8 +40,6 @@ QtObject {
     property bool isMacOS: Qt.platform.os === "osx"
 
     // GENERAL SETTINGS ///////////////////////////////////////////////////////
-    property bool showMenubar: false
-
     property bool showTerminalSize: true
     property real windowScaling: 1.0
 
@@ -225,7 +223,6 @@ QtObject {
         var settings = {
             "activeProfileName": activeProfileName,
             "showTerminalSize": showTerminalSize,
-            "showMenubar": showMenubar,
             "useCustomCommand": useCustomCommand,
             "customCommand": customCommand,
             "toggleShortcut": toggleShortcut,
@@ -343,8 +340,6 @@ QtObject {
                 !== undefined ? settings.windowScaling : windowScaling
 
         fontScaling = settings.fontScaling !== undefined ? settings.fontScaling : fontScaling
-
-        showMenubar = settings.showMenubar !== undefined ? settings.showMenubar : showMenubar
 
         bloomQuality = settings.bloomQuality !== undefined ? settings.bloomQuality : bloomQuality
         burnInQuality = settings.burnInQuality

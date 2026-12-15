@@ -27,7 +27,6 @@ import "Components"
 ColumnLayout {
     GroupBox {
         Layout.fillWidth: true
-        Layout.fillHeight: true
         title: qsTr("Miscellaneous")
         padding: appSettings.defaultMargin
 
@@ -52,13 +51,6 @@ ColumnLayout {
                 }
                 Component.onCompleted: settings_window.closing.connect(
                                            saveSetting)
-            }
-            CheckBox {
-                id: showMenubar
-                text: qsTr("Show Menubar")
-                enabled: !appSettings.isMacOS
-                checked: appSettings.showMenubar
-                onCheckedChanged: appSettings.showMenubar = checked
             }
         }
     }

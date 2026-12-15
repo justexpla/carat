@@ -22,7 +22,8 @@ import QtQuick.Controls 2.3
 
 MenuBar {
     id: defaultMenuBar
-    visible: appSettings.isMacOS || appSettings.showMenubar
+    // carat: only for the system menu bar of macOS; elsewhere there is the menu button of the tab bar.
+    visible: appSettings.isMacOS
 
     Menu {
         title: qsTr("File")
