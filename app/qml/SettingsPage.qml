@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// carat: a scrollable page of the settings window, the same as the Carat tab: its children go
-// into a column.
+// carat: a scrollable page of the settings window: its children go into a column.
 ScrollView {
     default property alias content: column.data
     id: scrollView

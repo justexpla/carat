@@ -11,7 +11,6 @@
 class FontManager : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(FontListModel *fontList READ fontList CONSTANT)
     Q_PROPERTY(FontListModel *filteredFontList READ filteredFontList NOTIFY filteredFontListChanged)
     Q_PROPERTY(int fontSource READ fontSource WRITE setFontSource NOTIFY fontSourceChanged)
     Q_PROPERTY(int rasterization READ rasterization WRITE setRasterization NOTIFY rasterizationChanged)
@@ -27,7 +26,6 @@ public:
 
     Q_INVOKABLE void refresh();
 
-    FontListModel *fontList();
     FontListModel *filteredFontList();
 
     int fontSource() const;
@@ -84,14 +82,12 @@ private:
                         bool lowResolutionFont,
                         const QString &fallbackName = QString());
     void setFontSubstitutions(const QString &family, const QStringList &substitutes);
-    void removeFontSubstitution(const QString &family);
     void updateFilteredFonts();
     void updateComputedFont();
     const FontEntry *findFontByName(const QString &name) const;
     QString resolveFontFamily(const QString &sourcePath);
     qreal computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth) const;
 
-    FontListModel m_fontListModel;
     FontListModel m_filteredFontListModel;
     QVector<FontEntry> m_allFonts;
 

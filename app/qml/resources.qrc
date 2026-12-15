@@ -4,18 +4,15 @@
         <file>ShaderTerminal.qml</file>
         <file>CheckableSlider.qml</file>
         <file>ApplicationSettings.qml</file>
+        <file>BuiltinProfiles.qml</file>
         <file>SettingsWindow.qml</file>
         <file>TerminalWindow.qml</file>
-        <file>SettingsGeneralTab.qml</file>
         <file>PreprocessedTerminal.qml</file>
         <file>TimeManager.qml</file>
         <file>SimpleSlider.qml</file>
         <file>ColorButton.qml</file>
         <file>AboutDialog.qml</file>
-        <file>InsertNameDialog.qml</file>
-        <file>SettingsEffectsTab.qml</file>
         <file>main.qml</file>
-        <file>SettingsTerminalTab.qml</file>
         <file>fonts/apple2/PrintChar21.ttf</file>
         <file>fonts/ibm-3278/3270NerdFontMono-Regular.ttf</file>
         <file>Storage.qml</file>
@@ -27,6 +24,7 @@
         <file>TerminalContainer.qml</file>
         <file>TerminalTabs.qml</file>
         <file>TabTerminal.qml</file>
+        <file>TabsBar.qml</file>
         <file>MenuButton.qml</file>
         <file>WorkspacesButton.qml</file>
         <file>WorkspacesPopup.qml</file>
@@ -47,10 +45,10 @@
         <file>fonts/bigblue-terminal/BigBlueTerm437NerdFontMono-Regular.ttf</file>
         <file>fonts/iosevka/IosevkaTermNerdFontMono-Regular.ttf</file>
         <file>fonts/jetbrains-mono/JetBrainsMonoNerdFontMono-Regular.ttf</file>
-        <file alias="icons/carat-32.png">../icons/32x32/cool-retro-term.png</file>
-        <file alias="icons/carat-64.png">../icons/64x64/cool-retro-term.png</file>
-        <file alias="icons/carat-128.png">../icons/128x128/cool-retro-term.png</file>
-        <file alias="icons/carat-256.png">../icons/256x256/cool-retro-term.png</file>
+        <file alias="icons/carat-32.png">../icons/32x32/carat.png</file>
+        <file alias="icons/carat-64.png">../icons/64x64/carat.png</file>
+        <file alias="icons/carat-128.png">../icons/128x128/carat.png</file>
+        <file alias="icons/carat-256.png">../icons/256x256/carat.png</file>
         <file>Components/SizedLabel.qml</file>
         <file>fonts/atari-400-800/AtariClassic-Regular.ttf</file>
         <file>fonts/pet-me/PetMe64.ttf</file>
@@ -131,7 +129,6 @@
         <file>fonts/unscii/unscii-16-full.ttf</file>
         <file>fonts/unscii/unscii-8.ttf</file>
         <file>fonts/oldschool-pc-fonts/PxPlus_IBM_EGA_8x8.ttf</file>
-        <file>fonts/oldschool-pc-fonts/PxPlus_IBM_VGA8.ttf</file>
         <file>fonts/oldschool-pc-fonts/PxPlus_IBM_VGA_8x16.ttf</file>
     </qresource>
 </RCC>

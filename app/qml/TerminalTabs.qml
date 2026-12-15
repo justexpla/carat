@@ -25,14 +25,12 @@ import QtQml.Models
 Item {
     id: tabsRoot
 
-    readonly property int innerPadding: 6
     readonly property string currentTitle: currentIndex >= 0 && tabsModel.count > currentIndex
                                            ? tabName(tabsModel.get(currentIndex).customTitle, tabsModel.get(currentIndex).dir)
                                            : "carat"
     // Index of the current tab in tabsModel (all tabs of all workspaces). -1 while the tabs are
     // being created, so that none of them starts before the current one is known.
     property int currentIndex: -1
-    readonly property int count: tabsModel.count
     property size terminalSize: Qt.size(0, 0)
 
     // TABS AND WORKSPACES ///////////////////////////////////////////////////////
@@ -49,6 +47,7 @@ Item {
     //   started      its terminal exists: tabs start when first shown (see TabTerminal.qml)
     // Workspace roles: uid, name, lastTab (uid of the tab that was current there).
     // Without workspaces (see the settings) there is just one, and nothing shows it.
+    readonly property alias tabsModel: tabsModel
     readonly property alias workspacesModel: workspacesModel
     property int currentWorkspace: -1
     readonly property int workspaceCount: workspacesModel.count
@@ -119,19 +118,42 @@ Item {
         return i >= 0 ? workspacesModel.get(i).name : ""
     }
 
-    function newWorkspaceName() {
-        return qsTr("Workspace %1").arg(workspacesModel.count + 1)
+    // Adds a workspace (still without tabs) and returns its uid.
+    function appendWorkspace(name) {
+        var uid = nextWorkspaceUid
+        nextWorkspaceUid = uid + 1
+        workspacesModel.append({ "uid": uid, "name": name || qsTr("Workspace %1").arg(workspacesModel.count + 1),
+                                 "lastTab": -1 })
+        workspacesRevision++
+        return uid
     }
 
-    // Folder for a new tab: home, or that of the current tab (see the Carat settings).
-    function newTabDir() {
+    // Folder for a tab opened from the tab at index: home, or that tab's own (see the Carat settings).
+    function newTabDir(index) {
         if (appSettings.newTabDirectory === "home")
             return homeDir
-        if (currentIndex < 0 || currentIndex >= tabsModel.count)
+        if (index < 0 || index >= tabsModel.count)
             return ""
-        var current = terminalsRepeater.itemAt(currentIndex)
-        var dir = current ? current.currentDir() : ""
-        return dir || tabsModel.get(currentIndex).dir
+        var terminal = terminalsRepeater.itemAt(index)
+        return (terminal ? terminal.currentDir() : "") || tabsModel.get(index).dir
+    }
+
+    // The tab at index is about to leave its workspace (closed or moved). Returns the uid of the
+    // tab that is current afterwards: the same one, or if it is the one leaving, its neighbour. A
+    // workspace never stays empty: its last tab is replaced by a new one.
+    function prepareToLeave(index) {
+        var uid = tabsModel.get(index).uid
+        var workspace = tabsModel.get(index).workspace
+        var currentUid = currentIndex >= 0 && currentIndex < tabsModel.count ? tabsModel.get(currentIndex).uid : -1
+
+        if (tabsOf(workspace).length <= 1)
+            tabsModel.insert(index + 1, newTabEntry(newTabDir(index), "", workspace))
+        if (uid !== currentUid)
+            return currentUid
+
+        var siblings = tabsOf(workspace)
+        var position = siblings.indexOf(index)
+        return tabsModel.get(position + 1 < siblings.length ? siblings[position + 1] : siblings[position - 1]).uid
     }
 
     // The current tab has changed (or another tab took its index): start it, and remember it as
@@ -149,7 +171,7 @@ Item {
     }
 
     function addTab() {
-        var dir = newTabDir()
+        var dir = newTabDir(currentIndex)
         var siblings = tabsOf(currentWorkspace)
         var position = appSettings.newTabPosition === "afterCurrent" && currentIndex >= 0 && currentIndex < tabsModel.count
                 ? currentIndex + 1
@@ -219,31 +241,13 @@ Item {
     function closeTab(index) {
         if (index < 0 || index >= tabsModel.count)
             return
-        var currentUid = tabsModel.get(currentIndex).uid
+        // The last tab of the only workspace: the window closes, and carat with it.
+        if (tabsModel.count <= 1 && workspacesModel.count <= 1) {
+            terminalWindow.close()
+            return
+        }
         var closedUid = tabsModel.get(index).uid
-        var workspace = tabsModel.get(index).workspace
-        var siblings = tabsOf(workspace)
-
-        if (siblings.length <= 1) {
-            if (workspacesModel.count <= 1) {
-                terminalWindow.close()
-                return
-            }
-            // The last tab of a workspace: the workspace stays, with a new tab instead.
-            var closing = terminalsRepeater.itemAt(index)
-            var dir = appSettings.newTabDirectory === "home"
-                    ? homeDir : ((closing ? closing.currentDir() : "") || tabsModel.get(index).dir)
-            tabsModel.insert(index + 1, newTabEntry(dir, "", workspace))
-            siblings = tabsOf(workspace)
-        }
-
-        // Closing the current tab selects its neighbour in the same workspace.
-        var nextUid = currentUid
-        if (closedUid === currentUid) {
-            var position = siblings.indexOf(indexOfTab(closedUid))
-            var neighbour = position + 1 < siblings.length ? siblings[position + 1] : siblings[position - 1]
-            nextUid = tabsModel.get(neighbour).uid
-        }
+        var nextUid = prepareToLeave(index)
         tabsModel.remove(indexOfTab(closedUid))
         currentIndex = indexOfTab(nextUid)
         tabActivated(currentIndex)
@@ -291,7 +295,7 @@ Item {
             target = list.length > 0 ? list[0] : -1
         }
         if (target < 0) {
-            tabsModel.append(newTabEntry(newTabDir(), "", uid))
+            tabsModel.append(newTabEntry(newTabDir(currentIndex), "", uid))
             target = tabsModel.count - 1
         }
         currentIndex = target
@@ -311,13 +315,9 @@ Item {
     // A new workspace, current at once; then its name is asked. It gets a new tab, or the tab
     // at tabIndex if given (moved there from its workspace).
     function createWorkspace(tabIndex) {
-        var uid = nextWorkspaceUid
-        nextWorkspaceUid = uid + 1
-        var moving = tabIndex !== undefined && tabIndex >= 0 && tabIndex < tabsModel.count
-        var dir = newTabDir()
-        workspacesModel.append({ "uid": uid, "name": newWorkspaceName(), "lastTab": -1 })
-        workspacesRevision++
-        if (moving) {
+        var dir = newTabDir(currentIndex)
+        var uid = appendWorkspace()
+        if (tabIndex !== undefined && tabIndex >= 0 && tabIndex < tabsModel.count) {
             var movedUid = tabsModel.get(tabIndex).uid
             moveTabToWorkspace(tabIndex, uid)
             currentIndex = indexOfTab(movedUid)
@@ -336,28 +336,10 @@ Item {
     function moveTabToWorkspace(index, workspace) {
         if (index < 0 || index >= tabsModel.count || workspaceIndex(workspace) < 0)
             return
-        var tab = tabsModel.get(index)
-        var source = tab.workspace
-        if (source === workspace)
+        if (tabsModel.get(index).workspace === workspace)
             return
-        var movedUid = tab.uid
-        var currentUid = currentIndex >= 0 && currentIndex < tabsModel.count ? tabsModel.get(currentIndex).uid : -1
-        var siblings = tabsOf(source)
-
-        if (siblings.length <= 1) {
-            var terminal = terminalsRepeater.itemAt(index)
-            var dir = appSettings.newTabDirectory === "home"
-                    ? homeDir : ((terminal ? terminal.currentDir() : "") || tab.dir)
-            tabsModel.insert(index + 1, newTabEntry(dir, "", source))
-            siblings = tabsOf(source)
-        }
-
-        var nextUid = currentUid
-        if (movedUid === currentUid) {
-            var position = siblings.indexOf(indexOfTab(movedUid))
-            var neighbour = position + 1 < siblings.length ? siblings[position + 1] : siblings[position - 1]
-            nextUid = tabsModel.get(neighbour).uid
-        }
+        var movedUid = tabsModel.get(index).uid
+        var nextUid = prepareToLeave(index)
 
         // After the last tab of the target workspace.
         var from = indexOfTab(movedUid)
@@ -444,61 +426,6 @@ Item {
         return tabsModel.count - tabCount(currentWorkspace, tabsRevision)
     }
 
-    // DRAGGING A TAB ONTO THE WORKSPACES BUTTON: held there, the list opens; dropped on a
-    // workspace of the list, the tab moves there.
-    readonly property var workspacesButton: appSettings.workspacesButtonPosition === "right"
-                                            ? rightWorkspacesButton : leftWorkspacesButton
-    // The tab is over the button or its list: it does not reorder meanwhile.
-    property bool tabDragOverWorkspaces: false
-
-    function overItem(item, point) {
-        if (!item || !item.visible)
-            return false
-        var p = item.mapFromItem(tabsRoot, point.x, point.y)
-        return p.x >= 0 && p.y >= 0 && p.x < item.width && p.y < item.height
-    }
-
-    // point: the pointer, in tabsRoot coordinates.
-    function tabDragMoved(point) {
-        if (!appSettings.workspacesEnabled) {
-            tabDragOverWorkspaces = false
-            return
-        }
-        var overButton = overItem(workspacesButton, point)
-        var dropIndex = workspacesButton.popupOpened ? workspacesButton.dropIndexAt(tabsRoot, point) : -1
-        tabDragOverWorkspaces = overButton || dropIndex >= 0
-                || (workspacesButton.popupOpened && workspacesButton.overPopup(tabsRoot, point))
-        workspacesButton.setDropIndex(dropIndex)
-        if (overButton && !workspacesButton.popupOpened) {
-            if (!dragOpenTimer.running)
-                dragOpenTimer.restart()
-        } else {
-            dragOpenTimer.stop()
-        }
-    }
-
-    // Returns true if the tab was dropped on a workspace.
-    function tabDragEnded(index, point) {
-        dragOpenTimer.stop()
-        var wasOver = tabDragOverWorkspaces
-        tabDragOverWorkspaces = false
-        if (!appSettings.workspacesEnabled || !workspacesButton.popupOpened)
-            return false
-        var dropIndex = workspacesButton.dropIndexAt(tabsRoot, point)
-        workspacesButton.setDropIndex(-1)
-        workspacesButton.closePopup()
-        if (dropIndex < 0)
-            return wasOver
-        moveTabToWorkspace(index, workspacesModel.get(dropIndex).uid)
-        return true
-    }
-
-    Timer {
-        id: dragOpenTimer
-        interval: 500
-        onTriggered: tabsRoot.workspacesButton.openPopup()
-    }
-
     function focusCurrentTerminal() {
         if (renameDialog.visible || closeWorkspaceDialog.visible)
             return
@@ -540,7 +467,7 @@ Item {
         // The open find bar follows the tab switched to.
         if (findBar.visible && findBar.text !== "")
             Qt.callLater(function() { tabsRoot.findInCurrentTerminal(findBar.text, 0) })
-        Qt.callLater(tabList.showCurrentTab)
+        Qt.callLater(tabBar.showCurrentTab)
         flashTabBar()
         appRoot.scheduleSessionSave()
     }
@@ -577,9 +504,7 @@ Item {
         }
 
         for (var w = 0; w < workspaces.length; w++) {
-            var uid = nextWorkspaceUid
-            nextWorkspaceUid = uid + 1
-            workspacesModel.append({ "uid": uid, "name": workspaces[w].name || newWorkspaceName(), "lastTab": -1 })
+            var uid = appendWorkspace(workspaces[w].name)
             var tabs = workspaces[w].tabs || []
             if (tabs.length === 0)
                 tabs = [{ "title": "", "dir": "" }]
@@ -593,9 +518,7 @@ Item {
 
         if (workspacesModel.count === 0) {
             // The first tab starts where carat was started.
-            workspacesModel.append({ "uid": nextWorkspaceUid, "name": newWorkspaceName(), "lastTab": -1 })
-            nextWorkspaceUid++
-            tabsModel.append(newTabEntry("", "", workspacesModel.get(0).uid))
+            tabsModel.append(newTabEntry("", "", appendWorkspace()))
         }
 
         var current = workspacesModel.get(Math.max(0, Math.min(currentWorkspaceIndex, workspacesModel.count - 1)))
@@ -611,54 +534,6 @@ Item {
         running: true
         repeat: true
         onTriggered: tabsRoot.refreshDirs()
-    }
-
-    // Right click on a tab.
-    Menu {
-        id: tabMenu
-        property int tabIndex: -1
-
-        MenuItem {
-            text: qsTr("New Tab")
-            onTriggered: tabsRoot.addTab()
-        }
-        MenuItem {
-            text: qsTr("Rename...")
-            onTriggered: tabsRoot.renameTab(tabMenu.tabIndex)
-        }
-        // "Move to workspace", only with workspaces on (a submenu cannot simply be hidden).
-        Instantiator {
-            model: appSettings.workspacesEnabled ? 1 : 0
-            delegate: Menu {
-                id: moveMenu
-                title: qsTr("Move to workspace")
-
-                Instantiator {
-                    model: workspacesModel
-                    delegate: MenuItem {
-                        text: model.name
-                        enabled: tabMenu.tabIndex >= 0 && tabMenu.tabIndex < tabsModel.count
-                                 && model.uid !== tabsModel.get(tabMenu.tabIndex).workspace
-                        onTriggered: tabsRoot.moveTabToWorkspace(tabMenu.tabIndex, model.uid)
-                    }
-                    onObjectAdded: (index, object) => moveMenu.insertItem(index, object)
-                    onObjectRemoved: (index, object) => moveMenu.removeItem(object)
-                }
-                MenuSeparator { }
-                MenuItem {
-                    text: qsTr("New workspace...")
-                    onTriggered: tabsRoot.createWorkspace(tabMenu.tabIndex)
-                }
-            }
-            onObjectAdded: (index, object) => tabMenu.insertMenu(2, object)
-            onObjectRemoved: (index, object) => tabMenu.removeMenu(object)
-        }
-        MenuSeparator { }
-        MenuItem {
-            text: qsTr("Close Tab")
-            onTriggered: tabsRoot.closeTab(tabMenu.tabIndex)
-        }
-        onClosed: tabsRoot.focusCurrentTerminal()
     }
 
     // A dialog inside the terminal window: a separate window would end up under the terminal.
@@ -736,10 +611,6 @@ Item {
         onClosed: tabsRoot.focusCurrentTerminal()
     }
 
-    FontMetrics {
-        id: tabFont
-    }
-
     // TAB BAR VISIBILITY //////////////////////////////////////////////////////////
     // Normally the tab bar sits above the terminals. In fullscreen it is hidden and can slide out
     // over them (without moving them): when the pointer stays at the top edge, and for a moment
@@ -753,15 +624,13 @@ Item {
     // use the mouse on the first line (htop, mc) are clicked lower, so a short delay is enough.
     readonly property int tabBarRevealDelay: 300
     property bool hoverRevealed: false
-    readonly property bool tabBarPopupsOpen: tabMenu.visible || tabsMenu.visible || renameDialog.visible
+    readonly property bool tabBarPopupsOpen: tabBar.popupsOpen || renameDialog.visible
                                              || closeWorkspaceDialog.visible
-                                             || leftWorkspacesButton.popupOpened || rightWorkspacesButton.popupOpened
-                                             || leftMenuButton.popupOpened || rightMenuButton.popupOpened
 
     // Not when the bar is already out for the pointer (a tab clicked on it): it would then stay
     // longer than the pointer needs it.
     function flashTabBar() {
-        if (terminalWindow.fullscreen && appSettings.fullscreenTabsOnSwitch && !hoverRevealed && !rowHover.hovered)
+        if (terminalWindow.fullscreen && appSettings.fullscreenTabsOnSwitch && !hoverRevealed && !tabBar.hovered)
             flashTimer.restart()
     }
 
@@ -776,7 +645,7 @@ Item {
     }
     Timer {
         interval: 400
-        running: tabsRoot.hoverRevealed && !rowHover.hovered && !edgeHover.hovered && !tabsRoot.tabBarPopupsOpen
+        running: tabsRoot.hoverRevealed && !tabBar.hovered && !edgeHover.hovered && !tabsRoot.tabBarPopupsOpen
         onTriggered: tabsRoot.hoverRevealed = false
     }
     Connections {
@@ -791,7 +660,7 @@ Item {
         // The place of the tab bar, when it is not over the terminals.
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: tabRow.height
+            Layout.preferredHeight: tabBar.height
             visible: tabsRoot.tabBarInLayout
         }
 
@@ -856,193 +725,16 @@ Item {
         HoverHandler { id: edgeHover }
     }
 
-    Rectangle {
-        id: tabRow
+    TabsBar {
+        id: tabBar
         z: 5
+        tabs: tabsRoot
         width: parent.width
-        height: Math.max(28, Math.ceil(tabFont.height) + 2 * innerPadding)
-        color: palette.window
         y: tabsRoot.tabBarInLayout || tabsRoot.tabBarRevealed ? 0 : -height
         visible: tabsRoot.tabBarInLayout || y > -height
         Behavior on y {
             enabled: terminalWindow.fullscreen
             NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-        }
-
-        HoverHandler { id: rowHover }
-
-        // Scroll buttons are shown only when the tabs do not fit.
-        readonly property bool overflow: tabList.contentWidth > tabList.width + 1
-
-        // Double click on the empty part of the bar opens a new tab. Tabs and buttons lie on top
-        // and take their clicks themselves, so only the empty space reaches this area.
-        MouseArea {
-            anchors.fill: parent
-            onDoubleClicked: tabsRoot.addTab()
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            spacing: 0
-
-            // At the very edge; the workspaces button comes after it.
-            MenuButton {
-                id: leftMenuButton
-                tabs: tabsRoot
-                side: "left"
-                Layout.preferredWidth: tabRow.height
-                visible: appSettings.menuButtonPosition === "left"
-            }
-
-            WorkspacesButton {
-                id: leftWorkspacesButton
-                tabs: tabsRoot
-                side: "left"
-                visible: appSettings.workspacesEnabled && appSettings.workspacesButtonPosition !== "right"
-            }
-
-            TabBarButton {
-                size: tabRow.height
-                text: "‹"
-                visible: tabRow.overflow
-                enabled: !tabList.atXBeginning
-                autoRepeat: true
-                onClicked: tabList.scrollBy(-tabList.width / 2)
-            }
-
-            ListView {
-                id: tabList
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                orientation: ListView.Horizontal
-                clip: true
-                interactive: false
-                boundsBehavior: Flickable.StopAtBounds
-                model: tabsModel
-                delegate: tabDelegate
-
-                onWidthChanged: Qt.callLater(showCurrentTab)
-
-                function scrollBy(delta) {
-                    var maxX = originX + Math.max(0, contentWidth - width)
-                    contentX = Math.max(originX, Math.min(maxX, contentX + delta))
-                }
-
-                function showCurrentTab() {
-                    if (tabsRoot.currentIndex >= 0 && tabsRoot.currentIndex < count)
-                        positionViewAtIndex(tabsRoot.currentIndex, ListView.Contain)
-                }
-
-                // DRAG AND DROP of tabs. The dragged tab follows the pointer (a Translate over
-                // its place in the list); it takes a neighbour's place once its edge passes
-                // the middle of that neighbour, which then slides aside (moveDisplaced).
-                // Tabs of other workspaces are in the list too, with no width: the neighbours
-                // are the nearest tabs of the same workspace.
-                property real dragPointerX: 0  // pointer, in content coordinates
-
-                moveDisplaced: Transition {
-                    NumberAnimation { property: "x"; duration: 150; easing.type: Easing.OutCubic }
-                }
-
-                // Left edge of the dragged tab as drawn, kept inside the tab bar.
-                function dragLeft(item) {
-                    var left = dragPointerX - item.dragPressX
-                    return Math.max(originX, Math.min(left, originX + contentWidth - item.width))
-                }
-
-                function dragStep(item, from) {
-                    // Past an edge, the tabs scroll so that hidden ones can be reached.
-                    var pointerInView = dragPointerX - contentX
-                    if (pointerInView < 0)
-                        scrollBy(-20)
-                    else if (pointerInView > width)
-                        scrollBy(20)
-
-                    var left = dragLeft(item)
-                    var nextIndex = tabsRoot.neighbourInWorkspace(from, 1)
-                    var next = nextIndex >= 0 ? itemAtIndex(nextIndex) : null
-                    if (next && left > item.x + next.width / 2) {
-                        tabsRoot.moveTab(from, nextIndex)
-                        return
-                    }
-                    var previousIndex = tabsRoot.neighbourInWorkspace(from, -1)
-                    var previous = previousIndex >= 0 ? itemAtIndex(previousIndex) : null
-                    if (previous && left < item.x - previous.width / 2)
-                        tabsRoot.moveTab(from, previousIndex)
-                }
-
-                WheelHandler {
-                    onWheel: (event) => {
-                        var delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
-                        tabList.scrollBy(-delta)
-                    }
-                }
-            }
-
-            TabBarButton {
-                size: tabRow.height
-                text: "›"
-                visible: tabRow.overflow
-                enabled: !tabList.atXEnd
-                autoRepeat: true
-                onClicked: tabList.scrollBy(tabList.width / 2)
-            }
-
-            TabBarButton {
-                size: tabRow.height
-                text: "+"
-                onClicked: tabsRoot.addTab()
-            }
-
-            TabBarButton {
-                size: tabRow.height
-                id: tabsMenuButton
-                text: "▾"
-                onClicked: tabsMenu.open()
-
-                Menu {
-                    id: tabsMenu
-                    y: tabsMenuButton.height
-                    x: tabsMenuButton.width - width
-                    onClosed: tabsRoot.focusCurrentTerminal()
-
-                    Instantiator {
-                        model: tabsModel
-                        // Only the tabs of the current workspace.
-                        delegate: MenuItem {
-                            visible: model.workspace === tabsRoot.currentWorkspace
-                            height: visible ? implicitHeight : 0
-                            text: tabsRoot.tabName(model.customTitle, model.dir)
-                            font.bold: index === tabsRoot.currentIndex
-                            onTriggered: tabsRoot.currentIndex = index
-                        }
-                        onObjectAdded: (index, object) => tabsMenu.insertItem(index, object)
-                        onObjectRemoved: (index, object) => tabsMenu.removeItem(object)
-                    }
-                }
-            }
-
-            WorkspacesButton {
-                id: rightWorkspacesButton
-                tabs: tabsRoot
-                side: "right"
-                visible: appSettings.workspacesEnabled && appSettings.workspacesButtonPosition === "right"
-            }
-
-            MenuButton {
-                id: rightMenuButton
-                tabs: tabsRoot
-                side: "right"
-                Layout.preferredWidth: tabRow.height
-                visible: appSettings.menuButtonPosition === "right"
-            }
-        }
-
-        // Line between the tab bar and the terminal.
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 1
-            color: palette.mid
         }
     }
 
@@ -1057,152 +749,5 @@ Item {
            : stack.y + stack.height - height - 8
         onSearch: (text, direction) => tabsRoot.findInCurrentTerminal(text, direction)
         onClosed: tabsRoot.closeFind()
-    }
-
-    // A square button of the tab bar; it never takes the keyboard focus away from the terminal.
-    // (Inline components cannot see the ids of this file, hence the size property.)
-    component TabBarButton: ToolButton {
-        property real size: 28
-        focusPolicy: Qt.NoFocus
-        Layout.fillHeight: true
-        Layout.preferredWidth: size
-        padding: 0
-        font.pixelSize: Math.round(size * 0.55)
-    }
-
-    Component {
-        id: tabDelegate
-
-        Rectangle {
-            id: tab
-
-            readonly property bool isCurrent: index === tabsRoot.currentIndex
-            // Tabs of other workspaces stay in the list, invisible and without width.
-            readonly property bool shown: model.workspace === tabsRoot.currentWorkspace
-            // Where the tab was grabbed, from its left edge (see dragging below).
-            readonly property real dragPressX: mouseArea.pressX
-
-            visible: shown
-            // Dragged: drawn under the pointer and above its neighbours; dropped: slides into place.
-            z: mouseArea.dragging ? 1 : 0
-            transform: Translate {
-                x: mouseArea.dragging ? tabList.dragLeft(tab) - tab.x : 0
-                Behavior on x {
-                    enabled: !mouseArea.dragging
-                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-                }
-            }
-            // Once the list has laid the tab out at its new place, it may have to move on.
-            onXChanged: if (mouseArea.dragging) Qt.callLater(tabList.dragStep, tab, index)
-            // The limit is set in characters, like in Guake.
-            readonly property real closeButtonWidth: closeButton.visible ? closeButton.width : innerPadding
-            readonly property real maxWidth: tabFont.averageCharacterWidth * appSettings.tabMaxWidth
-                                             + closeButtonWidth + 3 * innerPadding
-
-            width: shown ? Math.max(80, Math.min(label.implicitWidth + closeButtonWidth + 3 * innerPadding, maxWidth)) : 0
-            height: ListView.view.height
-            color: isCurrent ? palette.base
-                             : (mouseArea.containsMouse ? Qt.darker(palette.window, 1.06) : palette.window)
-
-            MouseArea {
-                id: mouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-
-                // Drag to reorder: the tab moves once the pointer went past the drag distance.
-                property real pressX: 0
-                property bool dragging: false
-
-                onPressed: (mouse) => {
-                    if (mouse.button === Qt.LeftButton) {
-                        pressX = mouse.x
-                        dragging = false
-                        tabsRoot.currentIndex = index
-                    }
-                }
-                onPositionChanged: (mouse) => {
-                    if (!(mouse.buttons & Qt.LeftButton))
-                        return
-                    if (!dragging && Math.abs(mouse.x - pressX) < Qt.styleHints.startDragDistance)
-                        return
-                    dragging = true
-                    tabsRoot.tabDragMoved(mapToItem(tabsRoot, mouse.x, mouse.y))
-                    if (tabsRoot.tabDragOverWorkspaces)
-                        return
-                    tabList.dragPointerX = mapToItem(tabList.contentItem, mouse.x, mouse.y).x
-                    tabList.dragStep(tab, index)
-                }
-                onReleased: (mouse) => {
-                    if (dragging)
-                        tabsRoot.tabDragEnded(index, mapToItem(tabsRoot, mouse.x, mouse.y))
-                    dragging = false
-                }
-                onCanceled: {
-                    dragging = false
-                    tabsRoot.tabDragOverWorkspaces = false
-                }
-                onClicked: (mouse) => {
-                    if (mouse.button === Qt.MiddleButton) {
-                        if (appSettings.showTabCloseButtons)
-                            tabsRoot.closeTab(index)
-                    } else if (mouse.button === Qt.RightButton) {
-                        tabMenu.tabIndex = index
-                        tabMenu.popup()
-                    } else {
-                        tabsRoot.currentIndex = index
-                    }
-                }
-                onDoubleClicked: (mouse) => {
-                    if (mouse.button === Qt.LeftButton)
-                        tabsRoot.renameTab(index)
-                }
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 2 * innerPadding
-                anchors.rightMargin: innerPadding
-                spacing: 0
-
-                Label {
-                    id: label
-                    text: tabsRoot.tabName(model.customTitle, model.dir)
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                ToolButton {
-                    id: closeButton
-                    visible: appSettings.showTabCloseButtons
-                    text: "×"
-                    focusPolicy: Qt.NoFocus
-                    flat: true
-                    padding: 2
-                    Layout.preferredWidth: tab.height - 8
-                    Layout.preferredHeight: tab.height - 8
-                    Layout.alignment: Qt.AlignVCenter
-                    onClicked: tabsRoot.closeTab(index)
-                }
-            }
-
-            // The current tab is marked with an accent line at its bottom.
-            Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 2
-                color: palette.highlight
-                visible: tab.isCurrent
-            }
-
-            // Separator between tabs: visible, but softer than the text.
-            Rectangle {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: parent.height - 2 * innerPadding
-                color: palette.mid
-            }
-        }
     }
 }

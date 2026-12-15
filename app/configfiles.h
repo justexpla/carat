@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 
 // Text files of carat's configuration, for Storage.qml:
 //   configDir  ~/.config/carat         settings.json, profiles/*.json
@@ -30,6 +31,9 @@ public:
     Q_INVOKABLE bool removeFile(const QString &path) const;
     /** Names (not paths) of the files of a folder matching a pattern such as "*.json", sorted. */
     Q_INVOKABLE QStringList listFiles(const QString &dir, const QString &pattern) const;
+    /** The text of a file chosen in a file dialog, which gives a file:// URL. */
+    Q_INVOKABLE QString readUrl(const QUrl &url) const;
+    Q_INVOKABLE bool dirExists(const QString &path) const;
 
 private:
     QString m_configDir;

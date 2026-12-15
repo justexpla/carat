@@ -18,8 +18,8 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
 
-import QtQuick 2.2
-import QtQuick.Controls 2.0
+import QtQuick
+import QtQuick.Controls
 
 import QMLTermWidget 2.0
 
@@ -46,7 +46,6 @@ Item{
     function currentDir() {
         return ksession.currentDir
     }
-    property alias kterminal: kterminal
     property bool isActive: false
 
     // SEARCH (find bar) ///////////////////////////////////////////////////////
@@ -90,54 +89,26 @@ Item{
     }
 
     property size terminalSize: kterminal.terminalSize
-    property size fontMetrics: kterminal.fontMetrics
 
-    // Manage copy and paste
+    // The actions of the window go to the current terminal.
     Connections {
         target: copyAction
-
-        onTriggered: {
-            if (terminalContainer.isActive) {
-                kterminal.copyClipboard()
-            }
-        }
+        enabled: terminalContainer.isActive
+        function onTriggered() { kterminal.copyClipboard() }
     }
     Connections {
         target: pasteAction
-
-        onTriggered: {
-            if (terminalContainer.isActive) {
-                kterminal.pasteClipboard()
-            }
-        }
+        enabled: terminalContainer.isActive
+        function onTriggered() { kterminal.pasteClipboard() }
     }
 
-    //When settings are updated sources need to be redrawn.
+    // The sources of the effects are redrawn when the terminal changes its size or its font.
+    onWidthChanged: kterminal.update()
+    onHeightChanged: kterminal.update()
     Connections {
         target: appSettings
-
-        onFontScalingChanged: {
-            terminalContainer.updateSources()
-        }
-
-        onFontWidthChanged: {
-            terminalContainer.updateSources()
-        }
-    }
-    Connections {
-        target: terminalContainer
-
-        onWidthChanged: {
-            terminalContainer.updateSources()
-        }
-
-        onHeightChanged: {
-            terminalContainer.updateSources()
-        }
-    }
-
-    function updateSources() {
-        kterminal.update()
+        function onFontScalingChanged() { kterminal.update() }
+        function onFontWidthChanged() { kterminal.update() }
     }
 
     QMLTermWidget {
@@ -219,8 +190,7 @@ Item{
 
         Connections {
             target: appSettings
-
-            onWindowScalingChanged: {
+            function onWindowScalingChanged() {
                 scaleTexture = Math.max(1.0, Math.floor(terminalContainer.screenScaling * appSettings.windowScaling));
             }
         }
@@ -234,7 +204,7 @@ Item{
                 var args = Utils.tokenizeCommandLine(appSettings.customCommand);
                 ksession.setShellProgram(args[0]);
                 ksession.setArgs(args.slice(1));
-            } else if (!defaultCmd && appSettings.isMacOS) {
+            } else if (appSettings.isMacOS) {
                 // OSX Requires the following default parameters for auto login.
                 ksession.setArgs(["-i", "-l"]);
             }
@@ -243,7 +213,7 @@ Item{
             // or renamed folder): fall back to the start folder, then to home.
             var candidates = [terminalContainer.initialWorkDir, workdir, homeDir]
             for (var i = 0; i < candidates.length; i++) {
-                if (fileIO.dirExists(candidates[i])) {
+                if (configFiles.dirExists(candidates[i])) {
                     ksession.initialWorkingDirectory = candidates[i];
                     break;
                 }

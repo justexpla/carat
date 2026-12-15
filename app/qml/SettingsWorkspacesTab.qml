@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // button in the tab bar.
 SettingsPage {
     // The terminal window: it knows the workspaces.
-    readonly property var terminalWindow: appRoot.windowsModel.count > 0 ? appRoot.windowsModel.get(0).window : null
+    readonly property var terminalWindow: appRoot.window
     readonly property int workspaceCount: terminalWindow ? terminalWindow.workspaceCount : 1
 
     GroupBox {

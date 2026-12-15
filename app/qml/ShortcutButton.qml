@@ -1,6 +1,6 @@
-import QtQuick 2.2
-import QtQuick.Controls 2.0
-import QtQuick.Layouts 1.1
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 // Shows a key sequence; click it and press keys to record a new one.
 // Esc cancels, Backspace clears. While recording, the global hotkey is suspended,

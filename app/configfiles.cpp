@@ -66,3 +66,13 @@ QStringList ConfigFiles::listFiles(const QString &dir, const QString &pattern) c
 {
     return QDir(dir).entryList(QStringList() << pattern, QDir::Files, QDir::Name);
 }
+
+QString ConfigFiles::readUrl(const QUrl &url) const
+{
+    return readText(url.toLocalFile());
+}
+
+bool ConfigFiles::dirExists(const QString &path) const
+{
+    return !path.isEmpty() && QFileInfo(path).isDir();
+}

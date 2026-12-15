@@ -17,7 +17,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
-import QtQuick 2.0
+import QtQuick
 
 import "utils.js" as Utils
 
@@ -76,34 +76,19 @@ Loader {
 
             Connections {
                 target: kterminal
-
-                onImagePainted: {
-                    completelyUpdate()
-                }
+                function onImagePainted() { completelyUpdate() }
             }
             // Restart blurred source settings change.
             Connections {
                 target: appSettings.fontManager
-
-                onTerminalFontChanged: {
-                    burnInEffect.restartBlurSource()
-                }
+                function onTerminalFontChanged() { burnInEffect.restartBlurSource() }
             }
 
             Connections {
                 target: appSettings
-
-                onBurnInChanged: {
-                    burnInEffect.restartBlurSource()
-                }
-
-                onRasterizationChanged: {
-                    burnInEffect.restartBlurSource()
-                }
-
-                onBurnInQualityChanged: {
-                    burnInEffect.restartBlurSource()
-                }
+                function onBurnInChanged() { burnInEffect.restartBlurSource() }
+                function onRasterizationChanged() { burnInEffect.restartBlurSource() }
+                function onBurnInQualityChanged() { burnInEffect.restartBlurSource() }
             }
         }
 
