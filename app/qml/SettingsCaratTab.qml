@@ -40,51 +40,6 @@ ScrollView {
         width: scrollView.availableWidth - (verticalBar.visible ? verticalBar.width + 4 : 0)
         GroupBox {
             Layout.fillWidth: true
-            title: qsTr("Hotkey")
-            padding: appSettings.defaultMargin
-
-            GridLayout {
-                anchors.fill: parent
-                columns: 2
-
-                Label {
-                    text: qsTr("Show / hide the terminal")
-                }
-                RowLayout {
-                    ShortcutButton {
-                        id: toggleShortcutButton
-                        sequence: appSettings.toggleShortcut
-                        onRecorded: (sequence) => appSettings.toggleShortcut = sequence
-                    }
-                    Button {
-                        text: qsTr("Reset")
-                        onClicked: appSettings.toggleShortcut = appSettings.defaultToggleShortcut
-                    }
-                }
-
-                Label {
-                    Layout.columnSpan: 2
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    opacity: 0.7
-                    text: toggleShortcutButton.recording
-                          ? qsTr("Press the new hotkey. Esc cancels, Backspace removes the hotkey.")
-                          : qsTr("Show / hide works in any application; while the terminal has focus, it hides it. "
-                                 + "Hotkeys of profiles are set on the Profiles tab.")
-                }
-                Label {
-                    Layout.columnSpan: 2
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    visible: appRoot.globalShortcut.errorString !== ""
-                    color: "#e05050"
-                    text: appRoot.globalShortcut.errorString
-                }
-            }
-        }
-
-        GroupBox {
-            Layout.fillWidth: true
             title: qsTr("Tabs")
             padding: appSettings.defaultMargin
 
@@ -156,6 +111,32 @@ ScrollView {
                     text: qsTr("Hide the tab bar when there is only one tab")
                     checked: appSettings.hideSingleTabBar
                     onToggled: appSettings.hideSingleTabBar = checked
+                }
+            }
+        }
+
+        GroupBox {
+            Layout.fillWidth: true
+            title: qsTr("Fullscreen")
+            padding: appSettings.defaultMargin
+
+            ColumnLayout {
+                anchors.fill: parent
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("In fullscreen the tab bar is hidden. It can slide out over the terminal, without moving it:")
+                }
+                CheckBox {
+                    text: qsTr("When the pointer rests at the top edge of the screen")
+                    checked: appSettings.fullscreenTabsOnHover
+                    onToggled: appSettings.fullscreenTabsOnHover = checked
+                }
+                CheckBox {
+                    text: qsTr("For a moment when the tab or the workspace changes")
+                    checked: appSettings.fullscreenTabsOnSwitch
+                    onToggled: appSettings.fullscreenTabsOnSwitch = checked
                 }
             }
         }

@@ -193,7 +193,7 @@ QtObject {
         var windows = []
         for (var i = 0; i < windowsModel.count; i++)
             windows.push(windowsModel.get(i).window.sessionData())
-        appSettings.storage.writeJson(appSettings.storage.sessionPath, { "version": 1, "windows": windows })
+        appSettings.storage.writeJson(appSettings.storage.sessionPath, { "version": 2, "windows": windows })
     }
 
     function restoreSession() {
@@ -202,18 +202,24 @@ QtObject {
                 && Qt.application.arguments.indexOf("--default-settings") === -1
         if (useStored) {
             try {
-                // Sessions saved when carat had several windows: all their tabs go to one window.
+                // Sessions saved when carat had several windows: all their workspaces go to one
+                // window. Older sessions have plain tabs: they become one workspace.
                 var session = appSettings.storage.readJson(appSettings.storage.sessionPath)
-                var merged = { "currentIndex": 0, "tabs": [] }
+                var merged = { "currentWorkspace": 0, "workspaces": [] }
+                var tabCount = 0
                 for (var i = 0; i < session.windows.length; i++) {
                     var windowSession = session.windows[i]
-                    if (!windowSession.tabs)
-                        continue
+                    var workspaces = Array.isArray(windowSession.workspaces)
+                            ? windowSession.workspaces
+                            : (windowSession.tabs ? [{ "name": "", "currentIndex": windowSession.currentIndex || 0,
+                                                       "tabs": windowSession.tabs }] : [])
                     if (i === 0)
-                        merged.currentIndex = windowSession.currentIndex || 0
-                    merged.tabs = merged.tabs.concat(windowSession.tabs)
+                        merged.currentWorkspace = windowSession.currentWorkspace || 0
+                    for (var w = 0; w < workspaces.length; w++)
+                        tabCount += (workspaces[w].tabs || []).length
+                    merged.workspaces = merged.workspaces.concat(workspaces)
                 }
-                if (merged.tabs.length > 0) {
+                if (tabCount > 0) {
                     createWindowWithSession(merged, startHidden)
                     restored = true
                 }

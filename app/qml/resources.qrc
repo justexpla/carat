@@ -26,6 +26,13 @@
         <file>FindBar.qml</file>
         <file>TerminalContainer.qml</file>
         <file>TerminalTabs.qml</file>
+        <file>TabTerminal.qml</file>
+        <file>WorkspacesButton.qml</file>
+        <file>WorkspacesPopup.qml</file>
+        <file>SettingsPage.qml</file>
+        <file>SettingsWorkspacesTab.qml</file>
+        <file>SettingsHotkeysTab.qml</file>
+        <file>images/workspaces.svg</file>
         <file>images/crt256.png</file>
         <file>utils.js</file>
         <file>images/allNoise512.png</file>

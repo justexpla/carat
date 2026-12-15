@@ -78,6 +78,16 @@ QtObject {
     property bool showInTaskbar: false
     // Mouse wheel step = this many lines; touchpad scrolling follows proportionally.
     property int scrollLinesPerWheelStep: 3
+    // Workspaces: named sets of tabs, switched from a button in the tab bar (like in Vivaldi).
+    property bool workspacesEnabled: false
+    // "left" or "right" of the tabs
+    property string workspacesButtonPosition: "left"
+    // "iconName" (icon and name of the workspace) or "icon"
+    property string workspacesButtonStyle: "iconName"
+    // Fullscreen hides the tab bar; it can slide out over the terminal when the pointer stays
+    // at the top edge, and for a moment when the tab or the workspace changes.
+    property bool fullscreenTabsOnHover: true
+    property bool fullscreenTabsOnSwitch: true
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
@@ -228,6 +238,11 @@ QtObject {
             "showTrayIcon": showTrayIcon,
             "showInTaskbar": showInTaskbar,
             "scrollLinesPerWheelStep": scrollLinesPerWheelStep,
+            "workspacesEnabled": workspacesEnabled,
+            "workspacesButtonPosition": workspacesButtonPosition,
+            "workspacesButtonStyle": workspacesButtonStyle,
+            "fullscreenTabsOnHover": fullscreenTabsOnHover,
+            "fullscreenTabsOnSwitch": fullscreenTabsOnSwitch,
             "profileShortcuts": profileShortcuts
         }
         return stringify(settings)
@@ -355,6 +370,15 @@ QtObject {
         showInTaskbar = settings.showInTaskbar !== undefined ? settings.showInTaskbar : showInTaskbar
         scrollLinesPerWheelStep = settings.scrollLinesPerWheelStep
                 !== undefined ? settings.scrollLinesPerWheelStep : scrollLinesPerWheelStep
+        workspacesEnabled = settings.workspacesEnabled !== undefined ? settings.workspacesEnabled : workspacesEnabled
+        workspacesButtonPosition = settings.workspacesButtonPosition
+                !== undefined ? settings.workspacesButtonPosition : workspacesButtonPosition
+        workspacesButtonStyle = settings.workspacesButtonStyle
+                !== undefined ? settings.workspacesButtonStyle : workspacesButtonStyle
+        fullscreenTabsOnHover = settings.fullscreenTabsOnHover
+                !== undefined ? settings.fullscreenTabsOnHover : fullscreenTabsOnHover
+        fullscreenTabsOnSwitch = settings.fullscreenTabsOnSwitch
+                !== undefined ? settings.fullscreenTabsOnSwitch : fullscreenTabsOnSwitch
         activeProfileName = settings.activeProfileName
                 !== undefined ? settings.activeProfileName : activeProfileName
         if (Array.isArray(settings.profileShortcuts)) {

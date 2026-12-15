@@ -91,6 +91,15 @@ ApplicationWindow {
         return terminalTabs.sessionData()
     }
 
+    // For the settings: turning workspaces off keeps only the current one.
+    readonly property int workspaceCount: terminalTabs.workspaceCount
+    function otherWorkspacesTabCount() {
+        return terminalTabs.otherWorkspacesTabCount()
+    }
+    function closeOtherWorkspaces() {
+        terminalTabs.closeOtherWorkspaces()
+    }
+
     property bool fullscreen: false
     onFullscreenChanged: {
         if (!visible)
@@ -245,50 +254,30 @@ ApplicationWindow {
             }
         }
     }
+    // Alt+1..9: the n-th tab (of the current workspace).
+    Repeater {
+        model: 9
+        delegate: Item {
+            required property int index
+            Shortcut {
+                sequence: (appSettings.isMacOS ? "Meta+" : "Alt+") + (index + 1)
+                context: Qt.WindowShortcut
+                onActivated: terminalTabs.selectTabInWorkspace(index)
+            }
+        }
+    }
+    // Previous / next workspace.
     Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+1" : "Alt+1"
+        sequence: "Ctrl+Alt+PgUp"
+        enabled: appSettings.workspacesEnabled
         context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 0) terminalTabs.currentIndex = 0
+        onActivated: terminalTabs.switchWorkspaceBy(-1)
     }
     Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+2" : "Alt+2"
+        sequence: "Ctrl+Alt+PgDown"
+        enabled: appSettings.workspacesEnabled
         context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 1) terminalTabs.currentIndex = 1
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+3" : "Alt+3"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 2) terminalTabs.currentIndex = 2
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+4" : "Alt+4"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 3) terminalTabs.currentIndex = 3
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+5" : "Alt+5"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 4) terminalTabs.currentIndex = 4
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+6" : "Alt+6"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 5) terminalTabs.currentIndex = 5
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+7" : "Alt+7"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 6) terminalTabs.currentIndex = 6
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+8" : "Alt+8"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 7) terminalTabs.currentIndex = 7
-    }
-    Shortcut {
-        sequence: appSettings.isMacOS ? "Meta+9" : "Alt+9"
-        context: Qt.WindowShortcut
-        onActivated: if (terminalTabs.count > 8) terminalTabs.currentIndex = 8
+        onActivated: terminalTabs.switchWorkspaceBy(1)
     }
     TerminalTabs {
         id: terminalTabs
