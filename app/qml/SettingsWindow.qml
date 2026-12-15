@@ -65,7 +65,7 @@ ApplicationWindow {
             id: bar
             anchors { left: parent.left; right: parent.right; top: parent.top; }
             // carat: everything of a profile is on the Profiles tab (it replaces General, Terminal
-            // and Effects); Carat and Advanced hold the application settings.
+            // and Effects); the other tabs hold the application settings.
             TabButton {
                 padding: tabButtonPadding
                 text: qsTr("Profiles")
@@ -73,6 +73,14 @@ ApplicationWindow {
             TabButton {
                 padding: tabButtonPadding
                 text: qsTr("Carat")
+            }
+            TabButton {
+                padding: tabButtonPadding
+                text: qsTr("Workspaces")
+            }
+            TabButton {
+                padding: tabButtonPadding
+                text: qsTr("Hotkeys")
             }
             TabButton {
                 padding: tabButtonPadding
@@ -93,6 +101,8 @@ ApplicationWindow {
 
             SettingsProfilesTab { id: profilesTab }
             SettingsCaratTab { }
+            SettingsWorkspacesTab { }
+            SettingsHotkeysTab { }
             SettingsAdvancedTab { }
         }
     }
