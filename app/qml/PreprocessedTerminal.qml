@@ -280,7 +280,7 @@ Item{
 
     Loader {
         id: menuLoader
-        sourceComponent: (appSettings.isMacOS || (appSettings.showMenubar && !terminalWindow.fullscreen) ? shortContextMenu : fullContextMenu)
+        sourceComponent: appSettings.isMacOS ? shortContextMenu : fullContextMenu
     }
     property alias contextmenu: menuLoader.item
 
