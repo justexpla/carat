@@ -251,7 +251,7 @@ Item {
     }
 
     // Drag and drop of tabs. The terminals are moved too, not recreated: Repeater keeps its items
-    // on a model move and StackLayout follows the new order, so the shells keep running.
+    // on a model move, so the shells keep running.
     function moveTab(from, to) {
         if (from === to || from < 0 || to < 0 || from >= tabsModel.count || to >= tabsModel.count)
             return
@@ -308,18 +308,73 @@ Item {
         switchWorkspace(workspacesModel.get(((w + step) % n + n) % n).uid)
     }
 
-    // A new workspace with one tab, current at once; then its name is asked.
-    function createWorkspace() {
+    // A new workspace, current at once; then its name is asked. It gets a new tab, or the tab
+    // at tabIndex if given (moved there from its workspace).
+    function createWorkspace(tabIndex) {
         var uid = nextWorkspaceUid
         nextWorkspaceUid = uid + 1
+        var moving = tabIndex !== undefined && tabIndex >= 0 && tabIndex < tabsModel.count
         var dir = newTabDir()
         workspacesModel.append({ "uid": uid, "name": newWorkspaceName(), "lastTab": -1 })
-        tabsModel.append(newTabEntry(dir, "", uid))
-        currentIndex = tabsModel.count - 1
-        tabActivated(currentIndex)
         workspacesRevision++
+        if (moving) {
+            var movedUid = tabsModel.get(tabIndex).uid
+            moveTabToWorkspace(tabIndex, uid)
+            currentIndex = indexOfTab(movedUid)
+        } else {
+            tabsModel.append(newTabEntry(dir, "", uid))
+            currentIndex = tabsModel.count - 1
+        }
+        tabActivated(currentIndex)
         appRoot.scheduleSessionSave()
         renameWorkspace(uid)
+    }
+
+    // Moves a tab (its terminal keeps running) to the end of another workspace. The current
+    // workspace stays current: if the tab was the current one, its neighbour takes its place.
+    // A workspace left without tabs gets a new one, as when its last tab is closed.
+    function moveTabToWorkspace(index, workspace) {
+        if (index < 0 || index >= tabsModel.count || workspaceIndex(workspace) < 0)
+            return
+        var tab = tabsModel.get(index)
+        var source = tab.workspace
+        if (source === workspace)
+            return
+        var movedUid = tab.uid
+        var currentUid = currentIndex >= 0 && currentIndex < tabsModel.count ? tabsModel.get(currentIndex).uid : -1
+        var siblings = tabsOf(source)
+
+        if (siblings.length <= 1) {
+            var terminal = terminalsRepeater.itemAt(index)
+            var dir = appSettings.newTabDirectory === "home"
+                    ? homeDir : ((terminal ? terminal.currentDir() : "") || tab.dir)
+            tabsModel.insert(index + 1, newTabEntry(dir, "", source))
+            siblings = tabsOf(source)
+        }
+
+        var nextUid = currentUid
+        if (movedUid === currentUid) {
+            var position = siblings.indexOf(indexOfTab(movedUid))
+            var neighbour = position + 1 < siblings.length ? siblings[position + 1] : siblings[position - 1]
+            nextUid = tabsModel.get(neighbour).uid
+        }
+
+        // After the last tab of the target workspace.
+        var from = indexOfTab(movedUid)
+        tabsModel.setProperty(from, "workspace", workspace)
+        var targets = tabsOf(workspace)
+        var last = -1
+        for (var i = 0; i < targets.length; i++) {
+            if (targets[i] !== from)
+                last = targets[i]
+        }
+        if (last >= 0 && last !== from)
+            tabsModel.move(from, from < last ? last : last + 1, 1)
+
+        currentIndex = indexOfTab(nextUid)
+        tabActivated(currentIndex)
+        tabsRevision++
+        appRoot.scheduleSessionSave()
     }
 
     function renameWorkspace(uid) {
@@ -387,6 +442,61 @@ Item {
     // Tabs outside the current workspace (closed with them, see closeOtherWorkspaces()).
     function otherWorkspacesTabCount() {
         return tabsModel.count - tabCount(currentWorkspace, tabsRevision)
+    }
+
+    // DRAGGING A TAB ONTO THE WORKSPACES BUTTON: held there, the list opens; dropped on a
+    // workspace of the list, the tab moves there.
+    readonly property var workspacesButton: appSettings.workspacesButtonPosition === "right"
+                                            ? rightWorkspacesButton : leftWorkspacesButton
+    // The tab is over the button or its list: it does not reorder meanwhile.
+    property bool tabDragOverWorkspaces: false
+
+    function overItem(item, point) {
+        if (!item || !item.visible)
+            return false
+        var p = item.mapFromItem(tabsRoot, point.x, point.y)
+        return p.x >= 0 && p.y >= 0 && p.x < item.width && p.y < item.height
+    }
+
+    // point: the pointer, in tabsRoot coordinates.
+    function tabDragMoved(point) {
+        if (!appSettings.workspacesEnabled) {
+            tabDragOverWorkspaces = false
+            return
+        }
+        var overButton = overItem(workspacesButton, point)
+        var dropIndex = workspacesButton.popupOpened ? workspacesButton.dropIndexAt(tabsRoot, point) : -1
+        tabDragOverWorkspaces = overButton || dropIndex >= 0
+                || (workspacesButton.popupOpened && workspacesButton.overPopup(tabsRoot, point))
+        workspacesButton.setDropIndex(dropIndex)
+        if (overButton && !workspacesButton.popupOpened) {
+            if (!dragOpenTimer.running)
+                dragOpenTimer.restart()
+        } else {
+            dragOpenTimer.stop()
+        }
+    }
+
+    // Returns true if the tab was dropped on a workspace.
+    function tabDragEnded(index, point) {
+        dragOpenTimer.stop()
+        var wasOver = tabDragOverWorkspaces
+        tabDragOverWorkspaces = false
+        if (!appSettings.workspacesEnabled || !workspacesButton.popupOpened)
+            return false
+        var dropIndex = workspacesButton.dropIndexAt(tabsRoot, point)
+        workspacesButton.setDropIndex(-1)
+        workspacesButton.closePopup()
+        if (dropIndex < 0)
+            return wasOver
+        moveTabToWorkspace(index, workspacesModel.get(dropIndex).uid)
+        return true
+    }
+
+    Timer {
+        id: dragOpenTimer
+        interval: 500
+        onTriggered: tabsRoot.workspacesButton.openPopup()
     }
 
     function focusCurrentTerminal() {
@@ -516,6 +626,33 @@ Item {
             text: qsTr("Rename...")
             onTriggered: tabsRoot.renameTab(tabMenu.tabIndex)
         }
+        // "Move to workspace", only with workspaces on (a submenu cannot simply be hidden).
+        Instantiator {
+            model: appSettings.workspacesEnabled ? 1 : 0
+            delegate: Menu {
+                id: moveMenu
+                title: qsTr("Move to workspace")
+
+                Instantiator {
+                    model: workspacesModel
+                    delegate: MenuItem {
+                        text: model.name
+                        enabled: tabMenu.tabIndex >= 0 && tabMenu.tabIndex < tabsModel.count
+                                 && model.uid !== tabsModel.get(tabMenu.tabIndex).workspace
+                        onTriggered: tabsRoot.moveTabToWorkspace(tabMenu.tabIndex, model.uid)
+                    }
+                    onObjectAdded: (index, object) => moveMenu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => moveMenu.removeItem(object)
+                }
+                MenuSeparator { }
+                MenuItem {
+                    text: qsTr("New workspace...")
+                    onTriggered: tabsRoot.createWorkspace(tabMenu.tabIndex)
+                }
+            }
+            onObjectAdded: (index, object) => tabMenu.insertMenu(2, object)
+            onObjectRemoved: (index, object) => tabMenu.removeMenu(object)
+        }
         MenuSeparator { }
         MenuItem {
             text: qsTr("Close Tab")
@@ -575,17 +712,23 @@ Item {
         modal: true
         title: qsTr("Close workspace")
         standardButtons: Dialog.Ok | Dialog.Cancel
-
-        // Enter confirms, Esc cancels.
-        Label {
-            id: closeWorkspaceText
-            focus: true
-            text: qsTr("Close the workspace “%1” and its %2?")
-                  .arg(tabsRoot.workspaceName(closeWorkspaceDialog.uid, tabsRoot.workspacesRevision))
-                  .arg(tabsRoot.tabCountText(tabsRoot.tabCount(closeWorkspaceDialog.uid, tabsRoot.tabsRevision)))
-            wrapMode: Text.WordWrap
-            Keys.onReturnPressed: closeWorkspaceDialog.accept()
-            Keys.onEnterPressed: closeWorkspaceDialog.accept()
+        // Laid out like the rename dialog: with a width of its own, the text does not make the
+        // dialog's width depend on itself (a binding loop in the style's Dialog).
+        ColumnLayout {
+            anchors.fill: parent
+            // Enter confirms, Esc cancels.
+            Label {
+                id: closeWorkspaceText
+                focus: true
+                Layout.preferredWidth: 360
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Close the workspace “%1” and its %2?")
+                      .arg(tabsRoot.workspaceName(closeWorkspaceDialog.uid, tabsRoot.workspacesRevision))
+                      .arg(tabsRoot.tabCountText(tabsRoot.tabCount(closeWorkspaceDialog.uid, tabsRoot.tabsRevision)))
+                Keys.onReturnPressed: closeWorkspaceDialog.accept()
+                Keys.onEnterPressed: closeWorkspaceDialog.accept()
+            }
         }
 
         onOpened: closeWorkspaceText.forceActiveFocus()
@@ -606,16 +749,18 @@ Item {
     readonly property bool tabBarInLayout: tabBarWanted && !terminalWindow.fullscreen
     readonly property bool tabBarRevealed: terminalWindow.fullscreen && tabBarWanted
                                            && (hoverRevealed || flashTimer.running)
-    // How long the pointer has to stay at the top edge: long enough not to get in the way of
-    // programs that use the mouse on the first line.
-    readonly property int tabBarRevealDelay: 1000
+    // How long the pointer has to stay at the top edge. The edge is only 3 px high: programs that
+    // use the mouse on the first line (htop, mc) are clicked lower, so a short delay is enough.
+    readonly property int tabBarRevealDelay: 300
     property bool hoverRevealed: false
     readonly property bool tabBarPopupsOpen: tabMenu.visible || tabsMenu.visible || renameDialog.visible
                                              || closeWorkspaceDialog.visible
                                              || leftWorkspacesButton.popupOpened || rightWorkspacesButton.popupOpened
 
+    // Not when the bar is already out for the pointer (a tab clicked on it): it would then stay
+    // longer than the pointer needs it.
     function flashTabBar() {
-        if (terminalWindow.fullscreen && appSettings.fullscreenTabsOnSwitch)
+        if (terminalWindow.fullscreen && appSettings.fullscreenTabsOnSwitch && !hoverRevealed && !rowHover.hovered)
             flashTimer.restart()
     }
 
@@ -649,20 +794,27 @@ Item {
             visible: tabsRoot.tabBarInLayout
         }
 
-        StackLayout {
+        // The terminals of all tabs, one over the other; only the current one is shown. (Not a
+        // StackLayout: it does not always notice that tabs were moved, and then shows the wrong
+        // terminal. The index of a Repeater item follows the moves.)
+        Item {
             id: stack
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: tabsRoot.currentIndex
 
             Repeater {
                 id: terminalsRepeater
                 model: tabsModel
                 TabTerminal {
                     id: terminalDelegate
-                    property bool shouldHaveFocus: terminalWindow.active && StackLayout.isCurrentItem
-                    started: model.started || StackLayout.isCurrentItem
-                    isActive: StackLayout.isCurrentItem
+                    readonly property bool isCurrent: index === tabsRoot.currentIndex
+                    property bool shouldHaveFocus: terminalWindow.active && isCurrent
+                    anchors.fill: parent
+                    visible: isCurrent
+                    // Set by tabActivated(), not by being current: while tabs are moved or
+                    // removed, another tab can be current for a moment, and must not start.
+                    started: model.started
+                    isActive: isCurrent
                     onShouldHaveFocusChanged: {
                         if (shouldHaveFocus) {
                             tabsRoot.focusCurrentTerminal()
@@ -684,8 +836,6 @@ Item {
                     initialWorkDir: model.workDir
                     // The shell sets the title at every prompt: a good moment to look at the folder.
                     onTitleChanged: Qt.callLater(tabsRoot.refreshDirs)
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
                     onSessionFinished: tabsRoot.closeTab(index)
                     // All tabs have the same size: the current one tells it.
                     onTerminalSizeChanged: if (isActive) tabsRoot.terminalSize = terminalSize
@@ -959,11 +1109,21 @@ Item {
                     if (!dragging && Math.abs(mouse.x - pressX) < Qt.styleHints.startDragDistance)
                         return
                     dragging = true
+                    tabsRoot.tabDragMoved(mapToItem(tabsRoot, mouse.x, mouse.y))
+                    if (tabsRoot.tabDragOverWorkspaces)
+                        return
                     tabList.dragPointerX = mapToItem(tabList.contentItem, mouse.x, mouse.y).x
                     tabList.dragStep(tab, index)
                 }
-                onReleased: dragging = false
-                onCanceled: dragging = false
+                onReleased: (mouse) => {
+                    if (dragging)
+                        tabsRoot.tabDragEnded(index, mapToItem(tabsRoot, mouse.x, mouse.y))
+                    dragging = false
+                }
+                onCanceled: {
+                    dragging = false
+                    tabsRoot.tabDragOverWorkspaces = false
+                }
                 onClicked: (mouse) => {
                     if (mouse.button === Qt.MiddleButton) {
                         if (appSettings.showTabCloseButtons)
