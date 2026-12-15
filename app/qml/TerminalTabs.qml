@@ -756,6 +756,7 @@ Item {
     readonly property bool tabBarPopupsOpen: tabMenu.visible || tabsMenu.visible || renameDialog.visible
                                              || closeWorkspaceDialog.visible
                                              || leftWorkspacesButton.popupOpened || rightWorkspacesButton.popupOpened
+                                             || leftMenuButton.popupOpened || rightMenuButton.popupOpened
 
     // Not when the bar is already out for the pointer (a tab clicked on it): it would then stay
     // longer than the pointer needs it.
@@ -883,6 +884,15 @@ Item {
         RowLayout {
             anchors.fill: parent
             spacing: 0
+
+            // At the very edge; the workspaces button comes after it.
+            MenuButton {
+                id: leftMenuButton
+                tabs: tabsRoot
+                side: "left"
+                Layout.preferredWidth: tabRow.height
+                visible: appSettings.menuButtonPosition === "left"
+            }
 
             WorkspacesButton {
                 id: leftWorkspacesButton
@@ -1017,6 +1027,14 @@ Item {
                 tabs: tabsRoot
                 side: "right"
                 visible: appSettings.workspacesEnabled && appSettings.workspacesButtonPosition === "right"
+            }
+
+            MenuButton {
+                id: rightMenuButton
+                tabs: tabsRoot
+                side: "right"
+                Layout.preferredWidth: tabRow.height
+                visible: appSettings.menuButtonPosition === "right"
             }
         }
 
