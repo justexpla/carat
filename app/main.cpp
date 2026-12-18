@@ -7,6 +7,7 @@
 #include <QQuickStyle>
 #include <QTextStream>
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -51,6 +52,88 @@ static QByteArray commandFromArguments(int argc, char *argv[])
     return "show";
 }
 
+// The logo of --help: block and box drawing characters only, which carat draws itself (see
+// terminal/boxdrawing.cpp) and other terminals have too. The diamond comes from scripts/diamond.py.
+static const char *const kHelpTitle[] = {
+    " ██████╗ █████╗ ██████╗  █████╗ ████████╗",
+    "██╔════╝██╔══██╗██╔══██╗██╔══██╗╚══██╔══╝",
+    "██║     ███████║██████╔╝███████║   ██║",
+    "██║     ██╔══██║██╔══██╗██╔══██║   ██║",
+    "╚██████╗██║  ██║██║  ██║██║  ██║   ██║",
+    " ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝",
+};
+
+static const char *const kHelpDiamond[] = {
+    "           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄",
+    "          ▗▛▙  ▝▀▀▗▄▄    ▟▀▀▚▄▖",
+    "          ▟ ▜▖       ▝▀██     ▝▀▄▖",
+    "         ▗▌  ▙      ▗▄▀ ▝▙       ▝▜▄",
+    "         ▟   ▐▖   ▗▟▀    ▝▙        ▝▜▄",
+    "        ▗▌    ▙ ▗▞▘      ▗▄█▖        ▝▚",
+    "        ▟     ▐██ ▝▀▀▀▀▀▘ ▗▛▝▚▖        ▜▖",
+    "       ▗▌    ▗▛▝▙        ▗▘   ▝▚▖       ▜▖",
+    "       ▟    ▗▛   ▀▄     ▟▘   ▄▖▀▛▀▄▖     █▖",
+    "      ▗▌   ▗▛     ▝▚▖  ▟▘▗▄▝▀  ▐▌   ▀▚▄▄▀▐▌",
+    "      ▟   ▗▛        ▝▙▟▌▀▘     ▐     ▄▀▙  ▌",
+    "     ▗▌  ▗▛         ▄▀▀▚▖      █   ▄▛  ▝▌ █",
+    "     ▟   ▛        ▄▀    ▝▜▄   ▗▌ ▗▞▘    ▜▖█",
+    "    ▗▌  ▞       ▄▀         ▀▄▖▐▙▞▘       ▙▐",
+    "    █  ▟      ▄▀             ▟█▙▄▄       ▝█▖",
+    "   ▐▌ ▟▘    ▄▀          ▗▄▞▀▘     ▝▀▀▀▗▄▄▖▜▌",
+    "   █ ▟▘   ▄▀        ▗▄▝▀▘           ▗▄▄▄▝▀▀▘",
+    "  ▐▌▟▘  ▄▀      ▄▄▀▀         ▄▄▄ ▀▀▀",
+    "  █▟▘ ▄▀    ▄▖▀▀     ▄▄▄▖▀▀▀",
+    " ▐█▘▄▀ ▗▄▞▀▘ ▗▄▄▖▀▀▀▘",
+    " █▙█▄▟█▙▖▝▀▀▘",
+    "▝▀▀▀▀",
+};
+
+static const char *const kHelpOptions =
+    "Usage: carat [options] [-e <cmd>]\n"
+    "\n"
+    "  --toggle             Show or hide the running carat (bind it to a key in the\n"
+    "                       system settings, e.g. on Wayland)\n"
+    "  --show, --hide       Show or hide the running carat\n"
+    "  --hidden             Start in the background: the hotkey shows the terminal\n"
+    "  -p, --profile <prof> Run carat with the given profile\n"
+    "  --workdir <dir>      Start in the directory <dir>\n"
+    "  --default-settings   Run with the default settings\n"
+    "  -e <cmd>             Run <cmd>; takes all the following arguments"
+    "  --verbose            Print more: profiles, settings\n"
+    "  -v, --version        Print the version\n"
+    "  -h, --help           Print this help\n";
+
+// Columns of a UTF-8 line whose characters are all one column wide, as the logo's are.
+static int columns(const char *line)
+{
+    int n = 0;
+    for (const char *c = line; *c; c++)
+        n += (*c & 0xC0) != 0x80; // count the first byte of each character
+    return n;
+}
+
+template <size_t N>
+static void printLines(const char *const (&lines)[N])
+{
+    for (const char *line : lines)
+        std::printf("%s\n", line);
+}
+
+static void printHelp()
+{
+    std::printf("\n");
+    printLines(kHelpTitle);
+    std::printf("\n");
+    printLines(kHelpDiamond);
+    std::printf("\n");
+    int width = 0; // the separator is as wide as the diamond
+    for (const char *line : kHelpDiamond)
+        width = qMax(width, columns(line));
+    for (int i = 0; i < width; i++)
+        std::printf("─");
+    std::printf("\n\n%s", kHelpOptions);
+}
+
 int main(int argc, char *argv[])
 {
     // On Wayland carat runs through XWayland: only there can a window put itself at the edge of the
@@ -75,18 +158,7 @@ int main(int argc, char *argv[])
 #endif
 
     if (argc>1 && (!strcmp(argv[1],"-h") || !strcmp(argv[1],"--help"))) {
-        QTextStream cout(stdout, QIODevice::WriteOnly);
-        cout << "Usage: " << argv[0] << " [--toggle|--show|--hide] [--default-settings] [--workdir <dir>] [-p|--profile <prof>] [--hidden] [--verbose] [-h|--help] [-v|--version] [-e <cmd>]" << Qt::endl;
-        cout << "  --toggle            Show or hide the running carat (to bind to a key in the system settings, e.g. on Wayland)." << Qt::endl;
-        cout << "  --show, --hide      Show or hide the running carat." << Qt::endl;
-        cout << "  --default-settings  Run carat with the default settings; the saved ones are left alone." << Qt::endl;
-        cout << "  --workdir <dir>     Change working directory to 'dir'" << Qt::endl;
-        cout << "  -e <cmd>            Command to execute. This option will catch all following arguments, so use it as the last option." << Qt::endl;
-        cout << "  --hidden            Start in the background: the hotkey shows the terminal." << Qt::endl;
-        cout << "  -p|--profile <prof> Run carat with the given profile." << Qt::endl;
-        cout << "  -h|--help           Print this help." << Qt::endl;
-        cout << "  -v|--version        Print the version." << Qt::endl;
-        cout << "  --verbose           Print additional information such as profiles and settings." << Qt::endl;
+        printHelp();
         return 0;
     }
 
