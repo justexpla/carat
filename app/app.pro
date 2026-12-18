@@ -53,7 +53,7 @@ SOURCES += main.cpp \
     terminal/ptyprocess.cpp \
     terminal/terminalitem.cpp
 
-macx:ICON = icons/crt.icns
+macx:ICON = icons/carat.icns
 
 # The terminal engine: libghostty-vt, linked statically. docker/Dockerfile builds it into
 # /opt/ghostty-vt; elsewhere pass its install prefix: qmake GHOSTTY_VT_DIR=/path.

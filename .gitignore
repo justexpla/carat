@@ -56,3 +56,7 @@ build
 .DS_Store
 *.app
 *.dmg
+
+# The built-in profiles: their folder names and *.json match the patterns above.
+!app/profiles/*/
+!app/profiles/*/*.json

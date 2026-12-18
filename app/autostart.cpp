@@ -71,25 +71,40 @@ void Autostart::addToApplicationsMenu()
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     const QString entryPath = dataDir + QLatin1String("/applications/carat.desktop");
 
+    bool entryUpToDate = false;
     QFile existing(entryPath);
     if (existing.open(QIODevice::ReadOnly)) {
         const QString entry = QString::fromUtf8(existing.readAll());
         existing.close();
+        if (!entry.contains(kMenuEntryMark))
+            return; // the user's own entry: it and its icon are left alone
         const QString program = programOfEntry(entry);
-        if (!entry.contains(kMenuEntryMark) || (!program.isEmpty() && QFileInfo::exists(program)))
-            return;
+        entryUpToDate = !program.isEmpty() && QFileInfo::exists(program);
     }
 
-    // The icon, in the sizes carat has, where the desktop looks for "carat".
+    // The icon, in the sizes carat has, where the desktop looks for "carat". Written again when
+    // this carat has another one than is there: the theme's "carat" wins over the built-in icon
+    // (see main.cpp), so an icon left by an older carat would stay.
     for (int size : { 32, 64, 128, 256 }) {
+        QFile resource(QStringLiteral(":/icons/carat-%1.png").arg(size));
+        if (!resource.open(QIODevice::ReadOnly))
+            continue;
+        const QByteArray icon = resource.readAll();
         const QString iconDir = dataDir + QStringLiteral("/icons/hicolor/%1x%1/apps").arg(size);
-        QDir().mkpath(iconDir);
         const QString iconPath = iconDir + QLatin1String("/carat.png");
-        QFile::remove(iconPath);
-        QFile::copy(QStringLiteral(":/icons/carat-%1.png").arg(size), iconPath);
-        QFile::setPermissions(iconPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup
-                                        | QFileDevice::ReadOther);
+        QFile installed(iconPath);
+        if (installed.open(QIODevice::ReadOnly) && installed.readAll() == icon)
+            continue;
+        installed.close();
+        QDir().mkpath(iconDir);
+        QSaveFile file(iconPath);
+        if (file.open(QIODevice::WriteOnly) && file.write(icon) == icon.size() && file.commit())
+            QFile::setPermissions(iconPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                            | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     }
+
+    if (entryUpToDate)
+        return;
 
     const QString program = quoteForExec(programPath());
     const QString entry = QStringLiteral(

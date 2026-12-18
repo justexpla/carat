@@ -283,6 +283,15 @@ void FontManager::populateBundledFonts()
         true,
         "UNSCII_8_SCALED");
     addBundledFont(
+        "PRESS_START_2P_SCALED",
+        "Press Start 2P",
+        ":/fonts/press-start-2p/PressStart2P-Regular.ttf",
+        0.5,
+        8,
+        true,
+        "UNSCII_8_SCALED",
+        1.0); // square cells, as in the 8-bit games it comes from
+    addBundledFont(
         "IBM_EGA_8x8",
         "IBM EGA 8x8",
         ":/fonts/oldschool-pc-fonts/PxPlus_IBM_EGA_8x8.ttf",
@@ -356,6 +365,13 @@ void FontManager::populateBundledFonts()
         11,
         true);
     addBundledFont(
+        "COMIC_MONO",
+        "Comic Mono",
+        ":/fonts/comic-mono/ComicMono.ttf",
+        1.0,
+        32,
+        false);
+    addBundledFont(
         "OPENDYSLEXIC",
         "OpenDyslexic",
         ":/fonts/opendyslexic/OpenDyslexicMNerdFontMono-Regular.otf",
@@ -370,7 +386,8 @@ void FontManager::addBundledFont(const QString &name,
                                  qreal baseWidth,
                                  int pixelSize,
                                  bool lowResolutionFont,
-                                 const QString &fallbackName)
+                                 const QString &fallbackName,
+                                 qreal cellAspect)
 {
     FontEntry entry;
     entry.name = name;
@@ -382,7 +399,7 @@ void FontManager::addBundledFont(const QString &name,
     entry.fallbackName = fallbackName;
     entry.family = resolveFontFamily(source);
     entry.baseWidth = lowResolutionFont
-        ? computeBaseWidth(entry.family, pixelSize, baseWidth)
+        ? computeBaseWidth(entry.family, pixelSize, baseWidth, cellAspect)
         : baseWidth;
     m_allFonts.append(entry);
 }
@@ -546,7 +563,9 @@ QString FontManager::resolveFontFamily(const QString &sourcePath)
     return family;
 }
 
-qreal FontManager::computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth) const
+// The width that gives a low resolution font cells cellAspect wide for 1 tall: most are drawn
+// like a terminal's, half as wide as tall; a font made in square cells may keep them square.
+qreal FontManager::computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth, qreal cellAspect) const
 {
     if (family.isEmpty()) {
         return fallbackWidth;
@@ -562,7 +581,6 @@ qreal FontManager::computeBaseWidth(const QString &family, int pixelSize, qreal 
         return fallbackWidth;
     }
 
-    const qreal targetRatio = 0.5;
-    qreal computedWidth = (targetRatio * glyphHeight) / glyphWidth;
+    qreal computedWidth = (cellAspect * glyphHeight) / glyphWidth;
     return qBound(0.25, computedWidth, 2.0);
 }

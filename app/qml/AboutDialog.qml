@@ -79,7 +79,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignHCenter
                 fillMode: Image.PreserveAspectFit
-                source: "images/crt256.png"
+                source: "icons/carat-256.png"
                 smooth: true
             }
             Text {

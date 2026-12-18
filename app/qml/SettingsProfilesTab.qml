@@ -431,7 +431,7 @@ RowLayout {
                                     id: fontWidthSlider
                                     Layout.fillWidth: true
                                     from: 0.5
-                                    to: 1.5
+                                    to: 2
                                     stepSize: 0.05
                                     value: appSettings.fontWidth
                                     onMoved: appSettings.fontWidth = value

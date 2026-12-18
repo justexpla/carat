@@ -427,6 +427,37 @@ QtObject {
         }))
     }
 
+    // The profiles that come with carat: app/profiles/<group>/*.json in the resources, the folder
+    // being the group in the lists and the files loaded in name order (so 01-emerald.json first:
+    // a carat without settings starts with the first profile). A file is like a custom profile's:
+    // { "name": ..., ...the settings of the profile }.
+    readonly property var builtinProfileGroups: ["carat", "cool-retro-term"]
+
+    function loadBuiltinProfiles() {
+        for (var g = 0; g < builtinProfileGroups.length; g++) {
+            var dir = ":/profiles/" + builtinProfileGroups[g]
+            var files = configFiles.listFiles(dir, "*.json")
+            for (var i = 0; i < files.length; i++) {
+                var data
+                try {
+                    data = JSON.parse(configFiles.readText(dir + "/" + files[i]))
+                } catch (e) {
+                    console.log("Warning: built-in profile " + files[i] + " is not valid JSON: " + e)
+                    continue
+                }
+                var name = data.name
+                delete data.name
+                profilesList.append({
+                                        "text": name,
+                                        "obj_string": JSON.stringify(data),
+                                        "builtin": true,
+                                        "group": builtinProfileGroups[g],
+                                        "created": ""
+                                    })
+            }
+        }
+    }
+
     function loadCustomProfiles() {
         var profiles = storage.readProfiles()
         for (var i = 0; i < profiles.length; i++) {
@@ -453,6 +484,7 @@ QtObject {
                                 "text": name,
                                 "obj_string": profileString,
                                 "builtin": false,
+                                "group": "custom",
                                 "created": created
                             })
     }
@@ -473,9 +505,6 @@ QtObject {
                                                  && profilesList.get(activeProfileIndex).builtin
     readonly property bool activeProfileModified: _differsFromStored(_liveProfileString, activeProfileIndex,
                                                                       _profilesRevision)
-
-    // Built-in profiles made for carat; the other built-in ones come from cool-retro-term.
-    readonly property var caratProfileNames: ["Plain", "Plain 2"]
 
     // Profiles in display order, for the Profiles tab and the menus: custom ones newest first,
     // then carat's and cool-retro-term's built-in ones in their own order. [{ name, group }],
@@ -514,10 +543,7 @@ QtObject {
     }
 
     function profileGroup(index) {
-        var profile = profilesList.get(index)
-        if (!profile.builtin)
-            return "custom"
-        return caratProfileNames.indexOf(profile.text) !== -1 ? "carat" : "cool-retro-term"
+        return profilesList.get(index).group
     }
 
     readonly property string _liveProfileString: composeProfileString()
@@ -732,9 +758,9 @@ QtObject {
     }
 
     // PROFILES ///////////////////////////////////////////////////////////////
-    // Built-in profiles (see BuiltinProfiles.qml) first, then the custom ones. Roles: text (the
-    // name), obj_string (the profile as JSON), builtin, created.
-    property ListModel profilesList: BuiltinProfiles { }
+    // Built-in profiles (see loadBuiltinProfiles()) first, then the custom ones. Roles: text (the
+    // name), obj_string (the profile as JSON), builtin, group, created.
+    property ListModel profilesList: ListModel { }
 
     function getProfileIndexByName(name) {
         for (var i = 0; i < profilesList.count; i++) {
@@ -748,6 +774,7 @@ QtObject {
         // Manage the arguments from the QML side.
         var args = Qt.application.arguments
         verbose = args.indexOf("--verbose") !== -1
+        loadBuiltinProfiles()
         var settingsLoaded = false
         if (!defaultSettingsOnly)
             settingsLoaded = loadSettings()

@@ -80,13 +80,14 @@ private:
                         qreal baseWidth,
                         int pixelSize,
                         bool lowResolutionFont,
-                        const QString &fallbackName = QString());
+                        const QString &fallbackName = QString(),
+                        qreal cellAspect = 0.5);
     void setFontSubstitutions(const QString &family, const QStringList &substitutes);
     void updateFilteredFonts();
     void updateComputedFont();
     const FontEntry *findFontByName(const QString &name) const;
     QString resolveFontFamily(const QString &sourcePath);
-    qreal computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth) const;
+    qreal computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth, qreal cellAspect) const;
 
     FontListModel m_filteredFontListModel;
     QVector<FontEntry> m_allFonts;
