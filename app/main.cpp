@@ -107,6 +107,10 @@ int main(int argc, char *argv[])
     // The app quits by itself when its last terminal window is closed (ApplicationSettings.close()).
     app.setQuitOnLastWindowClosed(false);
 
+    // Before the shells start: they must not inherit the variables of carat's AppImage.
+    Autostart::addToApplicationsMenu();
+    Autostart::forgetAppImageEnvironment();
+
     KDSingleApplication singleApp(QStringLiteral("carat"));
 
     const QByteArray instanceCommand = commandFromArguments(argc, argv);
