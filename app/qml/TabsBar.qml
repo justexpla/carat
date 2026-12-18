@@ -374,6 +374,33 @@ Rectangle {
             color: isCurrent ? palette.base
                              : (mouseArea.containsMouse ? Qt.darker(palette.window, 1.06) : palette.window)
 
+            // Progress of the program in the tab (OSC 9;4): the tab fills up, red on an error,
+            // amber when paused; without a number, a block slides to and fro.
+            Rectangle {
+                id: progressFill
+                readonly property int state: appSettings.tabProgress ? model.progressState : 0
+                readonly property bool sliding: state === 3 || (state === 1 && model.progressValue < 0)
+                visible: state !== 0
+                color: state === 2 ? "#d9534f" : (state === 4 ? "#e0a030" : palette.highlight)
+                opacity: 0.3
+                height: parent.height
+                width: sliding ? parent.width / 4
+                       : parent.width * (model.progressValue < 0 ? 1 : Math.max(0.03, model.progressValue / 100))
+                x: sliding ? slideAnimation.position * (parent.width - width) : 0
+                Behavior on width { enabled: !progressFill.sliding; NumberAnimation { duration: 200 } }
+
+                QtObject {
+                    id: slideAnimation
+                    property real position: 0
+                }
+                SequentialAnimation {
+                    running: progressFill.visible && progressFill.sliding
+                    loops: Animation.Infinite
+                    NumberAnimation { target: slideAnimation; property: "position"; from: 0; to: 1; duration: 900; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: slideAnimation; property: "position"; from: 1; to: 0; duration: 900; easing.type: Easing.InOutQuad }
+                }
+            }
+
             MouseArea {
                 id: mouseArea
                 anchors.fill: parent

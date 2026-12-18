@@ -28,6 +28,9 @@ ShaderTerminal {
     property alias terminalSize: terminal.terminalSize
     property bool isActive: false
     signal sessionFinished()
+    signal notificationClicked()
+    readonly property int progressState: terminal.progressState
+    readonly property int progressValue: terminal.progressValue
     signal findFinished(bool found, int index, int total)
 
     property bool loadBloomEffect: appSettings.bloom > 0 || appSettings._frameShininess > 0
@@ -49,6 +52,7 @@ ShaderTerminal {
         anchors.fill: parent
         isActive: mainShader.isActive
         onSessionFinished: mainShader.sessionFinished()
+        onNotificationClicked: mainShader.notificationClicked()
         onFindFinished: (found, index, total) => mainShader.findFinished(found, index, total)
     }
 

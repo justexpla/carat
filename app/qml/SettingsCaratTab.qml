@@ -329,6 +329,13 @@ SettingsPage {
 
             CheckBox {
                 Layout.columnSpan: 2
+                text: qsTr("Progress of programs on their tabs")
+                checked: appSettings.tabProgress
+                onToggled: appSettings.tabProgress = checked
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
                 text: qsTr("Hide the tab bar when there is only one tab")
                 checked: appSettings.hideSingleTabBar
                 onToggled: appSettings.hideSingleTabBar = checked
@@ -387,7 +394,7 @@ SettingsPage {
 
     GroupBox {
         Layout.fillWidth: true
-        title: qsTr("Tray and taskbar")
+        title: qsTr("Tray, taskbar and notifications")
         padding: appSettings.defaultMargin
 
         ColumnLayout {
@@ -415,6 +422,17 @@ SettingsPage {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 text: qsTr("Off: the terminal is not shown in the taskbar, like Guake.")
+            }
+            CheckBox {
+                text: qsTr("Notifications from programs")
+                checked: appSettings.desktopNotifications
+                onToggled: appSettings.desktopNotifications = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("For tabs out of sight; a click opens the tab.")
             }
         }
     }

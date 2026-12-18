@@ -75,6 +75,8 @@ QtObject {
     property bool hideSingleTabBar: false
     // Close buttons and middle click on tabs; without them tabs close only from the context menu.
     property bool showTabCloseButtons: true
+    // Programs' progress (OSC 9;4) shown on their tabs.
+    property bool tabProgress: true
     // "end" or "afterCurrent"
     property string newTabPosition: "end"
     // Where the find bar (Ctrl+Shift+F) shows: "bottom" or "top" (under the tab bar).
@@ -87,6 +89,8 @@ QtObject {
     property bool saveSession: true
     // Icon in the system tray (left click shows / hides, right click opens a menu).
     property bool showTrayIcon: true
+    // Desktop notifications asked for by programs in the terminal (OSC 9, OSC 777).
+    property bool desktopNotifications: true
     // Like Guake, the terminal is not in the taskbar by default.
     property bool showInTaskbar: false
     // Lines kept above the screen for scrolling back, in every tab (Guake's "scrollback lines").
@@ -262,12 +266,14 @@ QtObject {
         "tabMaxWidth",
         "hideSingleTabBar",
         "showTabCloseButtons",
+        "tabProgress",
         "newTabPosition",
         "findBarPosition",
         "newTabDirectory",
         "saveSession",
         "useSystemTheme",
         "showTrayIcon",
+        "desktopNotifications",
         "showInTaskbar",
         "scrollLinesPerWheelStep",
         "scrollbackLines",

@@ -31,6 +31,7 @@ HEADERS += \
     fontmanager.h \
     fontlistmodel.h \
     terminal/colorschemes.h \
+    terminal/notifications.h \
     terminal/ptyprocess.h \
     terminal/terminalitem.h
 
@@ -46,6 +47,7 @@ SOURCES += main.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp \
     terminal/colorschemes.cpp \
+    terminal/notifications.cpp \
     terminal/ptyprocess.cpp \
     terminal/terminalitem.cpp
 

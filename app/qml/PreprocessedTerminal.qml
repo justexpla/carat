@@ -29,6 +29,11 @@ import "utils.js" as Utils
 Item{
     id: terminalContainer
     signal sessionFinished()
+    // A desktop notification of this terminal was clicked.
+    signal notificationClicked()
+    // Progress reported by the program (see Terminal.progressState).
+    readonly property int progressState: kterminal.progressState
+    readonly property int progressValue: kterminal.progressValue
 
     property size virtualResolution: Qt.size(kterminal.totalWidth, kterminal.totalHeight)
     property alias mainTerminal: kterminal
@@ -108,6 +113,9 @@ Item{
         blinkingCursor: appSettings.blinkingCursor
         colorScheme: appSettings.colorScheme
         historySize: appSettings.scrollbackLines
+        darkAppearance: appSettings.backgroundColor.hslLightness < 0.5
+        notificationsEnabled: appSettings.desktopNotifications
+        onNotificationClicked: terminalContainer.notificationClicked()
 
         onFinished: terminalContainer.sessionFinished()
         onFindFinished: (found, index, total) => terminalContainer.findFinished(found, index, total)
@@ -206,7 +214,9 @@ Item{
 
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         anchors.fill: parent
-        cursorShape: kterminal.terminalUsesMouse ? Qt.ArrowCursor : Qt.IBeamCursor
+        cursorShape: kterminal.cursorShape
+        // Moves without a button: links under Ctrl, and programs that follow the mouse.
+        hoverEnabled: true
         // carat: scrolling proportional to the movement, for mouse wheels and touchpads alike.
         // A touchpad sends many tiny deltas (1-2 units, where a wheel step is 120), and the
         // terminal widget turned each of them into at least one whole line. Here every delta
@@ -274,8 +284,8 @@ Item{
                     * appSettings.screenCurvature * appSettings.screenCurvatureSize
                     * terminalWindow.normalizedWindowScale;
 
-            return Qt.point((x - cc.width  * (1+distortion) * distortion) * (kterminal.totalWidth) - kterminal.margin,
-                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight) - kterminal.margin)
+            return Qt.point((x - cc.width  * (1+distortion) * distortion) * (kterminal.totalWidth),
+                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight))
         }
     }
     ShaderEffectSource{

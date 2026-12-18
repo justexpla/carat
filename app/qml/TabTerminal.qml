@@ -12,8 +12,11 @@ Item {
 
     readonly property string title: loader.item ? loader.item.title : ""
     readonly property size terminalSize: loader.item ? loader.item.terminalSize : Qt.size(0, 0)
+    readonly property int progressState: loader.item ? loader.item.progressState : 0
+    readonly property int progressValue: loader.item ? loader.item.progressValue : -1
 
     signal sessionFinished()
+    signal notificationClicked()
     signal findFinished(bool found, int index, int total)
     // The terminal was just created (it may need the keyboard focus).
     signal terminalLoaded()
@@ -46,6 +49,7 @@ Item {
             initialWorkDir: slot.initialWorkDir
             isActive: slot.isActive
             onSessionFinished: slot.sessionFinished()
+            onNotificationClicked: slot.notificationClicked()
             onFindFinished: (found, index, total) => slot.findFinished(found, index, total)
         }
         onLoaded: slot.terminalLoaded()

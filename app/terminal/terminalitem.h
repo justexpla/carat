@@ -3,6 +3,8 @@
 #include <QElapsedTimer>
 #include <QFont>
 #include <QHash>
+#include <QImage>
+#include <QSet>
 #include <QQuickPaintedItem>
 #include <QTimer>
 
@@ -51,6 +53,16 @@ class TerminalItem : public QQuickPaintedItem
     Q_PROPERTY(int scrollbarMaximum READ scrollbarMaximum NOTIFY scrollbarChanged)
     Q_PROPERTY(int scrollbarCurrentValue READ scrollbarCurrentValue NOTIFY scrollbarChanged)
     Q_PROPERTY(bool terminalUsesMouse READ terminalUsesMouse NOTIFY terminalUsesMouseChanged)
+    // The mouse pointer over the terminal: a hand over a link (Ctrl), or what the program asked for.
+    Q_PROPERTY(Qt::CursorShape cursorShape READ cursorShape NOTIFY cursorShapeChanged)
+    // Dark or light, for programs that ask (CSI ? 996 n, mode 2031).
+    Q_PROPERTY(bool darkAppearance READ darkAppearance WRITE setDarkAppearance NOTIFY darkAppearanceChanged)
+    // Desktop notifications asked for by programs (OSC 9, OSC 777).
+    Q_PROPERTY(bool notificationsEnabled MEMBER m_notificationsEnabled)
+    // Progress reported by the program (OSC 9;4). State: 0 none, 1 normal, 2 error,
+    // 3 indeterminate, 4 paused. Value: 0-100, or -1 when the program gave none.
+    Q_PROPERTY(int progressState READ progressState NOTIFY progressChanged)
+    Q_PROPERTY(int progressValue READ progressValue NOTIFY progressChanged)
 
 public:
     explicit TerminalItem(QQuickItem *parent = nullptr);
@@ -81,6 +93,11 @@ public:
     int scrollbarMaximum() const { return m_scrollMaximum; }
     int scrollbarCurrentValue() const { return m_scrollValue; }
     bool terminalUsesMouse() const { return m_usesMouse; }
+    Qt::CursorShape cursorShape() const { return m_cursorShape; }
+    bool darkAppearance() const { return m_darkAppearance; }
+    int progressState() const { return m_progressState; }
+    int progressValue() const { return m_progressValue; }
+    void setDarkAppearance(bool dark);
 
     Q_INVOKABLE void startShellProgram();
     // Folder of the program in the foreground (usually the shell); empty if unknown.
@@ -114,6 +131,11 @@ signals:
     void terminalSizeChanged();
     void scrollbarChanged();
     void terminalUsesMouseChanged();
+    void cursorShapeChanged();
+    void darkAppearanceChanged();
+    // A notification of this terminal was clicked: its tab should come to the front.
+    void notificationClicked();
+    void progressChanged();
     // The shell has ended.
     void finished();
     // index: number of the match counted from the bottom (1 = the lowest); total: all matches.
@@ -137,6 +159,17 @@ private:
     static void onTitleChanged(GhosttyTerminal, void *self);
     static void onRenderHold(GhosttyTerminal, void *self, bool held);
     static void onClipboardWrite(GhosttyTerminal, void *self, const GhosttyClipboardWrite *write);
+    static void onDesktopNotification(GhosttyTerminal, void *self, const GhosttyTerminalDesktopNotification *notification);
+    static bool onColorSchemeQuery(GhosttyTerminal, void *self, GhosttyColorScheme *scheme);
+    static bool onSizeQuery(GhosttyTerminal, void *self, GhosttySizeReportSize *size);
+    static GhosttyString onXtversion(GhosttyTerminal, void *self);
+    static void onProgressReport(GhosttyTerminal, void *self, const GhosttyTerminalProgressReport *report);
+    void setProgress(int state, int value);
+    void showNotification(const QString &title, const QString &body);
+    bool updateImages(GhosttyKittyGraphics graphics); // m_mutex held; true if they changed
+    void updateCursorShape();
+    void updateHoverLink(qreal x, qreal y, bool ctrl);
+    void openUrl(const QUrl &url);
 
     void onOutput(const char *data, size_t length); // reader thread
     void scheduleRefresh();
@@ -168,6 +201,7 @@ private:
     GhosttyRenderState m_renderState = nullptr;
     GhosttyRenderStateRowIterator m_rowIterator = nullptr;
     GhosttyRenderStateRowCells m_rowCells = nullptr;
+    GhosttyRenderStateImageIterator m_imageIterator = nullptr;
     GhosttyKeyEncoder m_keyEncoder = nullptr;
     GhosttyKeyEvent m_keyEvent = nullptr;
     GhosttyMouseEncoder m_mouseEncoder = nullptr;
@@ -235,6 +269,26 @@ private:
     bool m_selecting = false;
     QPointF m_lastMousePos;
     QTimer m_autoscrollTimer;
+
+    // Images (Kitty graphics), copied out of the terminal by refresh() for paint().
+    struct CachedImage { uint64_t generation; QImage image; };
+    struct ImagePlacement { QImage image; QRectF target; QRect source; int layer; int z; };
+    QHash<uint32_t, CachedImage> m_imageCache;
+    std::vector<ImagePlacement> m_placements;
+    uint64_t m_placementsGeneration = 0;
+    QElapsedTimer m_clock;
+
+    // Links: OSC 8 or a URL in the text, under the mouse with Ctrl held.
+    struct LinkSpan { int row = -1, first = 0, last = -1; };
+    LinkSpan m_hoverLink;
+    QString m_hoverLinkUrl;
+    GhosttyMouseShape m_mouseShape = GHOSTTY_MOUSE_SHAPE_DEFAULT;
+    Qt::CursorShape m_cursorShape = Qt::IBeamCursor;
+    std::atomic<bool> m_darkAppearance { true };
+    bool m_notificationsEnabled = true;
+    int m_progressState = 0;
+    int m_progressValue = -1;
+    QTimer m_progressTimeout;
 
     // Find bar.
     QByteArray m_needle;

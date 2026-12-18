@@ -64,7 +64,8 @@ Item {
         var uid = nextTabUid
         nextTabUid = uid + 1
         return { "uid": uid, "workspace": workspace, "customTitle": customTitle || "",
-                 "dir": dir || "", "workDir": dir || "", "started": false }
+                 "dir": dir || "", "workDir": dir || "", "started": false,
+                 "progressState": 0, "progressValue": -1 }
     }
 
     // What a tab shows: the user's name, else the last part of its folder.
@@ -293,6 +294,16 @@ Item {
                 return i
         }
         return -1
+    }
+
+    // A tab asked for from outside (a click on its desktop notification): its workspace, the tab
+    // and the window come to the front.
+    function showTabFromOutside(index) {
+        if (index < 0 || index >= tabsModel.count)
+            return
+        currentIndex = index
+        tabActivated(index)
+        appRoot.showWindow(true)
     }
 
     // WORKSPACE ACTIONS (from the workspaces button and the hotkeys) /////////////
@@ -721,6 +732,10 @@ Item {
                     // The shell sets the title at every prompt: a good moment to look at the folder.
                     onTitleChanged: Qt.callLater(tabsRoot.refreshDirs)
                     onSessionFinished: tabsRoot.closeTab(index)
+                    onNotificationClicked: tabsRoot.showTabFromOutside(index)
+                    // The tab bar shows the progress of the program (OSC 9;4).
+                    onProgressStateChanged: tabsModel.setProperty(index, "progressState", progressState)
+                    onProgressValueChanged: tabsModel.setProperty(index, "progressValue", progressValue)
                     // All tabs have the same size: the current one tells it.
                     onTerminalSizeChanged: if (isActive) tabsRoot.terminalSize = terminalSize
                     onIsActiveChanged: if (isActive && started) tabsRoot.terminalSize = terminalSize
