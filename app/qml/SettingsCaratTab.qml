@@ -98,6 +98,91 @@ SettingsPage {
     }
 
     GroupBox {
+        id: shellGroup
+        Layout.fillWidth: true
+        title: qsTr("Shell")
+        padding: appSettings.defaultMargin
+
+        // [{ name, path }]: the default first, then the installed shells, then a command of one's own.
+        // Looked up whenever the settings open, so that a shell installed meanwhile shows up.
+        property var choices: []
+        function refresh() {
+            var list = [{ "name": qsTr("System default: %1 ($SHELL)").arg(shells.name(shells.systemShell)), "path": "" }]
+            var found = shells.available()
+            for (var i = 0; i < found.length; i++)
+                list.push({ "name": found[i].name + "  —  " + found[i].path, "path": found[i].path })
+            // A chosen shell that is not found any more stays in the list, marked.
+            if (appSettings.shellProgram !== "" && !list.some((c) => c.path === appSettings.shellProgram))
+                list.push({ "name": qsTr("%1 (not found)").arg(appSettings.shellProgram), "path": appSettings.shellProgram })
+            list.push({ "name": qsTr("Custom command..."), "path": null })
+            choices = list
+        }
+        Component.onCompleted: refresh()
+        Connections {
+            target: settings_window
+            function onVisibleChanged() { if (settings_window.visible) shellGroup.refresh() }
+        }
+
+        GridLayout {
+            anchors.fill: parent
+            columns: 2
+
+            Label {
+                text: qsTr("Shell")
+            }
+            ComboBox {
+                id: shellBox
+                Layout.fillWidth: true
+                textRole: "name"
+                model: shellGroup.choices
+                currentIndex: {
+                    var choices = shellGroup.choices
+                    for (var i = 0; i < choices.length; i++) {
+                        if (appSettings.useCustomCommand ? choices[i].path === null
+                                                         : choices[i].path === appSettings.shellProgram)
+                            return i
+                    }
+                    return 0
+                }
+                onActivated: (index) => {
+                    var path = shellGroup.choices[index].path
+                    appSettings.useCustomCommand = path === null
+                    if (path !== null)
+                        appSettings.shellProgram = path
+                }
+            }
+
+            Label {
+                text: qsTr("Command")
+                visible: appSettings.useCustomCommand
+            }
+            TextField {
+                id: customCommandField
+                Layout.fillWidth: true
+                visible: appSettings.useCustomCommand
+                placeholderText: qsTr("e.g. tmux new -A -s main")
+                text: appSettings.customCommand
+                onTextEdited: appSettings.customCommand = text
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
+                visible: !appSettings.useCustomCommand
+                text: qsTr("Run as a login shell (reads the login profile files, e.g. ~/.profile)")
+                checked: appSettings.loginShell
+                onToggled: appSettings.loginShell = checked
+            }
+
+            Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+            }
+        }
+    }
+
+    GroupBox {
         Layout.fillWidth: true
         title: qsTr("Tabs")
         padding: appSettings.defaultMargin

@@ -18,6 +18,7 @@
 #include "fontlistmodel.h"
 #include "fontmanager.h"
 #include "globalshortcut.h"
+#include "shells.h"
 #include "taskbarhint.h"
 #include "trayicon.h"
 
@@ -92,6 +93,7 @@ int main(int argc, char *argv[])
     // Objects given to QML are created before the engine, so that they outlive it: QML bindings
     // using them run until the engine is destroyed.
     ConfigFiles configFiles;
+    Shells shells;
     QQmlApplicationEngine engine;
 
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
@@ -133,6 +135,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("workdir", optionValue(args, "--workdir", QDir::currentPath()));
     engine.rootContext()->setContextProperty("homeDir", QDir::homePath());
     engine.rootContext()->setContextProperty("configFiles", &configFiles);
+    engine.rootContext()->setContextProperty("shells", &shells);
 
     // Manage import paths for Linux and OSX.
     QStringList importPathList = engine.importPathList();
