@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
+# Build carat.app and its DMG on macOS (Apple Silicon). Needs Qt 6 (qmake in PATH, with the
+# qtshadertools and qt5compat modules) and the Xcode command line tools.
+#
+# The terminal engine, libghostty-vt, is built here with Zig, of the versions docker/Dockerfile
+# uses for Linux; GHOSTTY_VT_DIR=/prefix uses one built elsewhere instead.
 set -euo pipefail
 set -x
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 OLD_CWD="$(pwd -P)"
 BUILD_DIR="$REPO_ROOT/build/dmg"
-APP="cool-retro-term.app"
+APP="carat.app"
 QML_DIR="$REPO_ROOT/app/qml"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || true)"
@@ -13,6 +18,10 @@ if [ -z "$VERSION" ]; then
     VERSION="unknown"
 fi
 
+if [ "$(uname -m)" != "arm64" ]; then
+    echo "Only Apple Silicon (arm64) is supported for now." >&2
+    exit 1
+fi
 if ! command -v qmake >/dev/null; then
     echo "qmake not found in PATH." >&2
     exit 1
@@ -21,12 +30,62 @@ QT_DIR="${QT_DIR:-$(qmake -query QT_INSTALL_PREFIX)}"
 QT_BIN="${QT_DIR%/}/bin"
 
 mkdir -p "$BUILD_DIR"
-rm -f "$BUILD_DIR/${APP%.app}.dmg"
+
+# The terminal engine.
+dockerfile_arg() {
+    sed -n "s/^ARG $1=//p" "$REPO_ROOT/docker/Dockerfile"
+}
+ZIG_VERSION="$(dockerfile_arg ZIG_VERSION)"
+# Zig for macOS on arm64: https://ziglang.org/download/index.json, "aarch64-macos".
+ZIG_MACOS_SHA256="75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d"
+GHOSTTY_VT_VERSION="$(dockerfile_arg GHOSTTY_VT_VERSION)"
+GHOSTTY_VT_SHA256="$(dockerfile_arg GHOSTTY_VT_SHA256)"
+GHOSTTY_VT_DEPS_SHA256="$(dockerfile_arg GHOSTTY_VT_DEPS_SHA256)"
+
+if [ -z "${GHOSTTY_VT_DIR:-}" ]; then
+    GHOSTTY_VT_DIR="$BUILD_DIR/ghostty-vt-$GHOSTTY_VT_VERSION"
+    if [ ! -f "$GHOSTTY_VT_DIR/lib/libghostty-vt.a" ]; then
+        VT_WORK="$BUILD_DIR/ghostty-vt-work"
+        rm -rf "${VT_WORK:?}"
+        mkdir -p "$VT_WORK"
+        pushd "$VT_WORK"
+        zig_tar="zig-aarch64-macos-${ZIG_VERSION}.tar.xz"
+        vt_base="https://release.files.ghostty.org/libghostty-vt/${GHOSTTY_VT_VERSION}"
+        vt_tar="libghostty-vt-${GHOSTTY_VT_VERSION}.tar.gz"
+        vt_deps="libghostty-vt-${GHOSTTY_VT_VERSION}-deps.tar.gz"
+        curl -fsSLO "https://ziglang.org/download/${ZIG_VERSION}/$zig_tar"
+        curl -fsSLO "$vt_base/$vt_tar"
+        curl -fsSLO "$vt_base/$vt_deps"
+        echo "$ZIG_MACOS_SHA256  $zig_tar" | shasum -a 256 -c -
+        echo "$GHOSTTY_VT_SHA256  $vt_tar" | shasum -a 256 -c -
+        echo "$GHOSTTY_VT_DEPS_SHA256  $vt_deps" | shasum -a 256 -c -
+        tar -xJf "$zig_tar"
+        tar -xzf "$vt_tar"
+        tar -xzf "$vt_deps"
+        cd "libghostty-vt-${GHOSTTY_VT_VERSION}"
+        ZIG_GLOBAL_CACHE_DIR="$VT_WORK/cache" "$VT_WORK/zig-aarch64-macos-${ZIG_VERSION}/zig" build \
+            --prefix "$GHOSTTY_VT_DIR" \
+            --system "../libghostty-vt-${GHOSTTY_VT_VERSION}-deps" \
+            -Doptimize=ReleaseFast -Dcpu=baseline
+        mkdir -p "$GHOSTTY_VT_DIR/share/licenses"
+        cp LICENSE "$GHOSTTY_VT_DIR/share/licenses/libghostty-vt.txt"
+        popd
+        rm -rf "${VT_WORK:?}"
+    fi
+fi
+
+# app.pro takes it from the environment too: the subproject's qmake may not get the argument.
+export GHOSTTY_VT_DIR
+
+DMG_OUT="carat-${VERSION}-arm64.dmg"
+rm -f "$BUILD_DIR/$DMG_OUT"
+rm -rf "${BUILD_DIR:?}/$APP"
 pushd "$BUILD_DIR"
 
-# The terminal engine (libghostty-vt) has to be built first, see docker/Dockerfile; pass its
-# install prefix in GHOSTTY_VT_DIR.
-"$QT_BIN/qmake" CONFIG+=release "$REPO_ROOT/cool-retro-term.pro"
+# -r regenerates the Makefiles of the subprojects too, so that APP_VERSION is up to date.
+"$QT_BIN/qmake" -r CONFIG+=release GHOSTTY_VT_DIR="$GHOSTTY_VT_DIR" "$REPO_ROOT/cool-retro-term.pro"
+# APP_VERSION is baked into main.o, and make does not rebuild it when only the define changes.
+rm -f app/main.o
 make -j"$JOBS"
 
 "$QT_BIN/macdeployqt" "$APP" -qmldir="$QML_DIR"
@@ -37,7 +96,6 @@ rm -f "$APP/Contents/PlugIns/sqldrivers/"libqsql{odbc,psql,mimer}.dylib 2>/dev/n
 codesign --remove-signature "$APP" 2>/dev/null || true
 rm -rf "$APP/Contents/_CodeSignature"
 codesign --force --deep --sign - "$APP"
-DMG_OUT="${APP%.app}-${VERSION}.dmg"
-hdiutil create -volname "${APP%.app}" -srcfolder "$APP" -ov -format UDZO "$DMG_OUT"
+hdiutil create -volname carat -srcfolder "$APP" -ov -format UDZO "$DMG_OUT"
 mv "$BUILD_DIR/$DMG_OUT" "$OLD_CWD/$DMG_OUT"
 popd

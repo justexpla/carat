@@ -53,7 +53,7 @@ static QByteArray commandFromArguments(int argc, char *argv[])
 }
 
 // The logo of --help: block and box drawing characters only, which carat draws itself (see
-// terminal/boxdrawing.cpp) and other terminals have too. The diamond comes from scripts/diamond.py.
+// terminal/boxdrawing.cpp) and other terminals have too.
 static const char *const kHelpTitle[] = {
     " ██████╗ █████╗ ██████╗  █████╗ ████████╗",
     "██╔════╝██╔══██╗██╔══██╗██╔══██╗╚══██╔══╝",

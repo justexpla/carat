@@ -1,57 +1,45 @@
-name: Release
+name: Build
 
+# Every push builds the AppImage and the DMG (downloadable from the run's page); a pushed tag
+# also publishes them as a GitHub release.
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
-      - master
+      - '**'
     tags:
       - '*'
+  pull_request:
 
 permissions:
   contents: write
 
 jobs:
   build-appimage:
-    name: Build (Linux, AppImage)
+    name: Linux (AppImage)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Install build deps
-        run: |
-          sudo apt update
-          sudo apt install -y build-essential rsync wget libxcb1-dev
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: 6.10.0
-          dir: ..
-          modules: qt5compat qtshadertools
-          setup-python: false
-          cache: true
-
+      # The same build as on a developer's machine: Qt and libghostty-vt come with the image.
       - name: Build AppImage
-        run: |
-          ./scripts/build-appimage.sh
+        run: ./scripts/docker-build.sh
 
       - name: Collect artifact
         run: |
           mkdir -p release
-          mv ./*.AppImage release/
+          mv ./carat-*.AppImage release/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cool-retro-term-appimage
+          name: carat-appimage
           path: ./release/*
 
   build-dmg:
-    name: Build (macOS, DMG)
+    name: macOS (DMG, Apple Silicon)
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
@@ -61,69 +49,46 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: 6.10.*
+          version: 6.10.0
           modules: qt5compat qtshadertools
-          setup-python: true
-          python-version: '3.11'
           cache: true
 
+      # Builds libghostty-vt with Zig first (see the script).
       - name: Build DMG
-        run: |
-          JOBS="$(sysctl -n hw.ncpu)"
-          ./scripts/build-dmg.sh
+        run: ./scripts/build-dmg.sh
 
       - name: Collect artifact
         run: |
           mkdir -p release
-          mv ./*.dmg release/
+          mv ./carat-*.dmg release/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cool-retro-term-dmg
+          name: carat-dmg
           path: ./release/*
 
   release:
-    name: Create Release
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-22.04
     needs:
       - build-appimage
       - build-dmg
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Download AppImage
         uses: actions/download-artifact@v4
         with:
-          name: cool-retro-term-appimage
+          name: carat-appimage
           path: ./release
 
       - name: Download DMG
         uses: actions/download-artifact@v4
         with:
-          name: cool-retro-term-dmg
+          name: carat-dmg
           path: ./release
 
-      - name: Update rolling tag
-        if: startsWith(github.ref, 'refs/heads/')
-        run: |
-          git tag -f rolling
-          git push -f origin rolling
-
-      - name: Publish rolling release
-        if: startsWith(github.ref, 'refs/heads/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: rolling
-          name: Rolling Release
-          prerelease: true
-          files: ./release/*
-
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           files: ./release/*
