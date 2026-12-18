@@ -625,16 +625,17 @@ Item {
     }
 
     // TAB BAR VISIBILITY //////////////////////////////////////////////////////////
-    // Normally the tab bar sits above the terminals. In fullscreen it is hidden and can slide out
-    // over them (without moving them): when the pointer stays at the top edge, and for a moment
-    // when the tab or the workspace changes (see the Carat settings).
+    // Normally the tab bar sits above (or below, see the Carat settings) the terminals. In
+    // fullscreen it is hidden and can slide out over them (without moving them): when the pointer
+    // stays at its edge of the screen, and for a moment when the tab or the workspace changes.
+    readonly property bool tabBarAtBottom: appSettings.tabBarPosition === "bottom"
     readonly property bool tabBarWanted: !(appSettings.hideSingleTabBar && currentWorkspaceTabCount <= 1
                                            && !(appSettings.workspacesEnabled && workspacesModel.count > 1))
     readonly property bool tabBarInLayout: tabBarWanted && !terminalWindow.fullscreen
     readonly property bool tabBarRevealed: terminalWindow.fullscreen && tabBarWanted
                                            && (hoverRevealed || flashTimer.running)
-    // How long the pointer has to stay at the top edge. The edge is only 3 px high: programs that
-    // use the mouse on the first line (htop, mc) are clicked lower, so a short delay is enough.
+    // How long the pointer has to stay at the edge. The edge is only 3 px high: programs that use
+    // the mouse on the first or last line (htop, mc) are clicked further in, so a short delay is enough.
     readonly property int tabBarRevealDelay: 300
     property bool hoverRevealed: false
     readonly property bool tabBarPopupsOpen: tabBar.popupsOpen || renameDialog.visible
@@ -674,7 +675,7 @@ Item {
         Item {
             Layout.fillWidth: true
             Layout.preferredHeight: tabBar.height
-            visible: tabsRoot.tabBarInLayout
+            visible: tabsRoot.tabBarInLayout && !tabsRoot.tabBarAtBottom
         }
 
         // The terminals of all tabs, one over the other; only the current one is shown. (Not a
@@ -726,12 +727,19 @@ Item {
                 }
             }
         }
+
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: tabBar.height
+            visible: tabsRoot.tabBarInLayout && tabsRoot.tabBarAtBottom
+        }
     }
 
-    // The top edge of the screen in fullscreen: the pointer resting there brings the tab bar.
+    // The edge of the screen in fullscreen: the pointer resting there brings the tab bar.
     Item {
         z: 6
-        anchors { left: parent.left; right: parent.right; top: parent.top }
+        anchors { left: parent.left; right: parent.right }
+        y: tabsRoot.tabBarAtBottom ? parent.height - height : 0
         height: 3
         visible: terminalWindow.fullscreen && appSettings.fullscreenTabsOnHover
                  && tabsRoot.tabBarWanted && !tabsRoot.tabBarRevealed
@@ -743,8 +751,11 @@ Item {
         z: 5
         tabs: tabsRoot
         width: parent.width
-        y: tabsRoot.tabBarInLayout || tabsRoot.tabBarRevealed ? 0 : -height
-        visible: tabsRoot.tabBarInLayout || y > -height
+        readonly property bool shown: tabsRoot.tabBarInLayout || tabsRoot.tabBarRevealed
+        // Slid out of the window when hidden.
+        y: tabsRoot.tabBarAtBottom ? (shown ? tabsRoot.height - height : tabsRoot.height)
+                                   : (shown ? 0 : -height)
+        visible: tabsRoot.tabBarInLayout || (y > -height && y < tabsRoot.height)
         Behavior on y {
             enabled: terminalWindow.fullscreen
             NumberAnimation { duration: 150; easing.type: Easing.OutCubic }

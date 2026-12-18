@@ -182,7 +182,7 @@ Rectangle {
 
             Menu {
                 id: tabsMenu
-                y: tabsMenuButton.height
+                y: appSettings.tabBarPosition === "bottom" ? -height : tabsMenuButton.height
                 x: tabsMenuButton.width - width
                 onClosed: tabBar.tabs.focusCurrentTerminal()
 
@@ -220,7 +220,8 @@ Rectangle {
 
     // Line between the tab bar and the terminal.
     Rectangle {
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { left: parent.left; right: parent.right }
+        y: appSettings.tabBarPosition === "bottom" ? 0 : parent.height - height
         height: 1
         color: palette.mid
     }
@@ -456,9 +457,10 @@ Rectangle {
                 }
             }
 
-            // The current tab is marked with an accent line at its bottom.
+            // The current tab is marked with an accent line on its side towards the terminal.
             Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                anchors { left: parent.left; right: parent.right }
+                y: appSettings.tabBarPosition === "bottom" ? 0 : parent.height - height
                 height: 2
                 color: palette.highlight
                 visible: tab.isCurrent

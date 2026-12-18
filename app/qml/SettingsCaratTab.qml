@@ -2,8 +2,101 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import "Components"
+
 // Settings of the features that carat adds on top of cool-retro-term.
 SettingsPage {
+    GroupBox {
+        Layout.fillWidth: true
+        title: qsTr("Window")
+        padding: appSettings.defaultMargin
+
+        GridLayout {
+            anchors.fill: parent
+            columns: 2
+
+            Label {
+                text: qsTr("Height")
+            }
+            RowLayout {
+                Slider {
+                    id: heightSlider
+                    Layout.fillWidth: true
+                    from: 10
+                    to: 100
+                    stepSize: 1
+                    value: appSettings.windowHeightPercent
+                    onMoved: appSettings.windowHeightPercent = value
+                }
+                SizedLabel { text: Math.round(heightSlider.value) + "%" }
+            }
+
+            Label {
+                text: qsTr("Width")
+            }
+            RowLayout {
+                Slider {
+                    id: widthSlider
+                    Layout.fillWidth: true
+                    from: 20
+                    to: 100
+                    stepSize: 1
+                    value: appSettings.windowWidthPercent
+                    onMoved: appSettings.windowWidthPercent = value
+                }
+                SizedLabel { text: Math.round(widthSlider.value) + "%" }
+            }
+
+            Label {
+                text: qsTr("Position")
+            }
+            ComboBox {
+                Layout.fillWidth: true
+                model: [qsTr("At the top of the screen"), qsTr("At the bottom of the screen")]
+                currentIndex: appSettings.windowVerticalPosition === "bottom" ? 1 : 0
+                onActivated: (index) => appSettings.windowVerticalPosition = index === 1 ? "bottom" : "top"
+            }
+
+            Label {
+                text: qsTr("Alignment")
+                enabled: appSettings.windowWidthPercent < 100
+            }
+            ComboBox {
+                readonly property var alignments: ["left", "center", "right"]
+                Layout.fillWidth: true
+                enabled: appSettings.windowWidthPercent < 100
+                model: [qsTr("Left"), qsTr("Center"), qsTr("Right")]
+                currentIndex: Math.max(0, alignments.indexOf(appSettings.windowHorizontalAlignment))
+                onActivated: (index) => appSettings.windowHorizontalAlignment = alignments[index]
+            }
+
+            Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: appSettings.windowVerticalPosition === "bottom"
+                      ? qsTr("The height can also be changed by dragging the top edge of the terminal.")
+                      : qsTr("The height can also be changed by dragging the bottom edge of the terminal.")
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
+                text: qsTr("Hide the terminal when another application takes the focus")
+                checked: appSettings.hideOnFocusLoss
+                onToggled: appSettings.hideOnFocusLoss = checked
+            }
+            CheckBox {
+                Layout.columnSpan: 2
+                Layout.leftMargin: 24
+                enabled: appSettings.hideOnFocusLoss
+                text: qsTr("After a moment, and not if the focus comes back at once (switching desktops)")
+                checked: appSettings.hideOnFocusLossDelayed
+                onToggled: appSettings.hideOnFocusLossDelayed = checked
+            }
+        }
+    }
+
     GroupBox {
         Layout.fillWidth: true
         title: qsTr("Tabs")
@@ -12,6 +105,16 @@ SettingsPage {
         GridLayout {
             anchors.fill: parent
             columns: 2
+
+            Label {
+                text: qsTr("Tab bar")
+            }
+            ComboBox {
+                Layout.fillWidth: true
+                model: [qsTr("Above the terminal"), qsTr("Below the terminal")]
+                currentIndex: appSettings.tabBarPosition === "bottom" ? 1 : 0
+                onActivated: (index) => appSettings.tabBarPosition = index === 1 ? "bottom" : "top"
+            }
 
             Label {
                 text: qsTr("Maximum tab width, characters")
@@ -60,7 +163,9 @@ SettingsPage {
             }
             ComboBox {
                 Layout.fillWidth: true
-                model: [qsTr("At the bottom"), qsTr("At the top, under the tabs")]
+                model: appSettings.tabBarPosition === "bottom"
+                       ? [qsTr("At the bottom, above the tabs"), qsTr("At the top")]
+                       : [qsTr("At the bottom"), qsTr("At the top, under the tabs")]
                 currentIndex: appSettings.findBarPosition === "top" ? 1 : 0
                 onActivated: (index) => appSettings.findBarPosition = index === 1 ? "top" : "bottom"
             }
@@ -106,7 +211,9 @@ SettingsPage {
                 text: qsTr("In fullscreen the tab bar is hidden. It can slide out over the terminal, without moving it:")
             }
             CheckBox {
-                text: qsTr("When the pointer rests at the top edge of the screen")
+                text: appSettings.tabBarPosition === "bottom"
+                      ? qsTr("When the pointer rests at the bottom edge of the screen")
+                      : qsTr("When the pointer rests at the top edge of the screen")
                 checked: appSettings.fullscreenTabsOnHover
                 onToggled: appSettings.fullscreenTabsOnHover = checked
             }

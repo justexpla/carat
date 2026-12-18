@@ -38,7 +38,8 @@ ToolButton {
 
     FullContextMenu {
         id: menu
-        y: button.height
+        // Away from the screen edge the tab bar is at.
+        y: appSettings.tabBarPosition === "bottom" ? -height : button.height
         x: button.side === "left" ? 0 : button.width - width
         // A press on the button itself is left to onClicked, which closes the menu.
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent

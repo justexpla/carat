@@ -52,7 +52,8 @@ ToolButton {
     WorkspacesPopup {
         id: popup
         tabs: button.tabs
-        y: button.height
+        // Away from the screen edge the tab bar is at.
+        y: appSettings.tabBarPosition === "bottom" ? -height : button.height
         x: button.side === "left" ? 0 : button.width - width
     }
 
