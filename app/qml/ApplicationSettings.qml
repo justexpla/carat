@@ -56,6 +56,20 @@ QtObject {
     // CARAT SETTINGS /////////////////////////////////////////////////////////
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
     property string toggleShortcut: "F10"
+    // The drop-down window, like in Guake: its size in percent of the screen, at the top or the
+    // bottom edge, and at the left, in the middle or at the right when narrower than the screen.
+    property real windowHeightPercent: 50
+    property int windowWidthPercent: 100
+    // "top" or "bottom"
+    property string windowVerticalPosition: "top"
+    // "left", "center" or "right"
+    property string windowHorizontalAlignment: "center"
+    // Hide the terminal when another application takes the focus; with the delay, not if the
+    // focus comes back at once (switching desktops, some input methods).
+    property bool hideOnFocusLoss: false
+    property bool hideOnFocusLossDelayed: true
+    // The tab bar above or below the terminal: "top" or "bottom".
+    property string tabBarPosition: "top"
     // Maximum width of a tab, in characters (like in Guake).
     property int tabMaxWidth: 55
     property bool hideSingleTabBar: false
@@ -228,6 +242,13 @@ QtObject {
         "useCustomCommand",
         "customCommand",
         "toggleShortcut",
+        "windowHeightPercent",
+        "windowWidthPercent",
+        "windowVerticalPosition",
+        "windowHorizontalAlignment",
+        "hideOnFocusLoss",
+        "hideOnFocusLossDelayed",
+        "tabBarPosition",
         "tabMaxWidth",
         "hideSingleTabBar",
         "showTabCloseButtons",

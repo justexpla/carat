@@ -84,12 +84,43 @@ QtObject {
     }
 
     // A click on the tray icon takes the focus away from the terminal, so "has focus" cannot
-    // be the test there: a visible terminal is hidden, a hidden one shown.
+    // be the test there: a visible terminal is hidden, a hidden one shown. With hiding on focus
+    // loss, that same click has just hidden it: it stays hidden.
     function toggleFromTray() {
         if (window && window.visible)
             window.hide()
-        else
+        else if (Date.now() - hiddenOnFocusLossAt > 700)
             showWindow()
+    }
+
+    // HIDE ON FOCUS LOSS //////////////////////////////////////////////////////
+    // When another application takes the focus. Not for carat's own windows (Settings, About,
+    // the file dialog of the import), which leave the terminal in view.
+    property double hiddenOnFocusLossAt: 0
+
+    function hideOnFocusLoss() {
+        if (!appSettings.hideOnFocusLoss || !window || !window.visible || window.active
+                || Qt.application.state === Qt.ApplicationActive || settingsWindow.visible || aboutDialog.visible)
+            return
+        window.hide()
+        hiddenOnFocusLossAt = Date.now()
+    }
+
+    property Timer focusLossTimer: Timer {
+        interval: 300
+        onTriggered: appRoot.hideOnFocusLoss()
+    }
+
+    property Connections applicationStateConnection: Connections {
+        target: Qt.application
+        function onStateChanged() {
+            if (Qt.application.state === Qt.ApplicationActive)
+                appRoot.focusLossTimer.stop()
+            else if (appSettings.hideOnFocusLossDelayed)
+                appRoot.focusLossTimer.restart()
+            else
+                appRoot.hideOnFocusLoss()
+        }
     }
 
     function showDialog(dialog) {

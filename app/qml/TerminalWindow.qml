@@ -30,14 +30,23 @@ ApplicationWindow {
     width: 1024
     height: 768
 
-    // Like Guake: stick to the top edge of the screen, full width and half of the height.
-    readonly property real dropDownHeightRatio: 0.5
+    // Like Guake: at the top (or bottom) edge of the screen, with the size and alignment of the
+    // Carat settings. Re-placed at once when they change.
+    readonly property rect dropDownRect: {
+        var w = Math.round(screen.width * Math.max(10, Math.min(100, appSettings.windowWidthPercent)) / 100)
+        var h = Math.round(screen.height * Math.max(10, Math.min(100, appSettings.windowHeightPercent)) / 100)
+        var align = appSettings.windowHorizontalAlignment
+        var left = align === "left" ? 0 : (align === "right" ? screen.width - w : Math.round((screen.width - w) / 2))
+        var top = appSettings.windowVerticalPosition === "bottom" ? screen.height - h : 0
+        return Qt.rect(screen.virtualX + left, screen.virtualY + top, w, h)
+    }
+    onDropDownRectChanged: if (visible && !fullscreen) placeDropDown()
 
-    function placeAtTop() {
-        x = screen.virtualX
-        y = screen.virtualY
-        width = screen.width
-        height = Math.round(screen.height * dropDownHeightRatio)
+    function placeDropDown() {
+        x = dropDownRect.x
+        y = dropDownRect.y
+        width = dropDownRect.width
+        height = dropDownRect.height
     }
 
     // Started with --hidden (e.g. on login): the window waits for the hotkey.
@@ -45,7 +54,7 @@ ApplicationWindow {
 
     // Show the window once it is ready.
     Component.onCompleted: {
-        placeAtTop()
+        placeDropDown()
         if (!startHidden)
             visible = true
     }
@@ -108,17 +117,17 @@ ApplicationWindow {
             showFullScreen()
         } else {
             showNormal()
-            placeAtTop()
+            placeDropDown()
             restartKeepingPlacement()
         }
     }
 
-    // Shows the window the way it was left: fullscreen, or at the top of the screen.
+    // Shows the window the way it was left: fullscreen, or at the edge of the screen.
     function showDropDown() {
         if (fullscreen) {
             showFullScreen()
         } else {
-            placeAtTop()
+            placeDropDown()
             showNormal()
             restartKeepingPlacement()
         }
@@ -135,9 +144,9 @@ ApplicationWindow {
     // Leaving fullscreen, the window manager restores the size it remembers, sometimes late and
     // sometimes the fullscreen one. The window has no borders to resize it by hand, so out of
     // fullscreen any other geometry than the drop-down one is put back.
-    function isPlacedAtTop() {
-        return x === screen.virtualX && y === screen.virtualY && width === screen.width
-                && height === Math.round(screen.height * dropDownHeightRatio)
+    function isPlaced() {
+        return x === dropDownRect.x && y === dropDownRect.y && width === dropDownRect.width
+                && height === dropDownRect.height
     }
 
     // A few attempts after each show or fullscreen exit, so as not to fight a window manager
@@ -153,12 +162,12 @@ ApplicationWindow {
         id: keepPlacementTimer
         interval: 200
         onTriggered: {
-            if (!terminalWindow.visible || terminalWindow.fullscreen || terminalWindow.isPlacedAtTop())
+            if (!terminalWindow.visible || terminalWindow.fullscreen || terminalWindow.isPlaced())
                 return
             if (terminalWindow.placementAttempts >= 5)
                 return
             terminalWindow.placementAttempts++
-            terminalWindow.placeAtTop()
+            terminalWindow.placeDropDown()
         }
     }
 
@@ -299,6 +308,41 @@ ApplicationWindow {
         id: terminalTabs
         width: parent.width
         height: (parent.height + Math.abs(y))
+    }
+    // The edge away from the screen edge: dragged, it changes the height (in the Carat settings too).
+    MouseArea {
+        id: resizeHandle
+        readonly property bool atTop: appSettings.windowVerticalPosition === "bottom"
+        property real pressY: 0
+        property real pressHeight: 0
+
+        z: 4
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: atTop ? 0 : parent.height - height
+        height: 6
+        visible: !terminalWindow.fullscreen
+        hoverEnabled: true
+        cursorShape: Qt.SizeVerCursor
+
+        onPressed: (mouse) => {
+            pressY = mapToGlobal(mouse.x, mouse.y).y
+            pressHeight = terminalWindow.height
+        }
+        onPositionChanged: (mouse) => {
+            if (!pressed)
+                return
+            var delta = mapToGlobal(mouse.x, mouse.y).y - pressY
+            var newHeight = pressHeight + (atTop ? -delta : delta)
+            appSettings.windowHeightPercent = Math.max(10, Math.min(100, newHeight * 100 / terminalWindow.screen.height))
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: palette.highlight
+            opacity: resizeHandle.pressed ? 0.8 : (resizeHandle.containsMouse ? 0.5 : 0)
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
     }
     SizeOverlay {
         anchors.centerIn: parent
