@@ -16,7 +16,7 @@ QtObject {
     readonly property var groups: [
         { "title": qsTr("Window"), "actions": [
             // The only global one (see GlobalShortcut); stored as appSettings.toggleShortcut.
-            { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": "F10" },
+            { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": "F12" },
             { "id": "fullscreen", "title": qsTr("Fullscreen"), "key": "F11" },
             { "id": "settings", "title": qsTr("Settings"), "key": "" },
             { "id": "quit", "title": qsTr("Quit"), "key": _mac ? "Ctrl+W" : "Ctrl+Shift+Q" }

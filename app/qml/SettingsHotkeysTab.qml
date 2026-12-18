@@ -48,14 +48,25 @@ SettingsPage {
                             }
                             ShortcutButton {
                                 hotkeyId: row.modelData.id
+                                visible: !row.isToggle || appRoot.globalShortcut.backend === "x11"
+                            }
+                            // On Wayland the desktop owns the global hotkey (see GlobalShortcut).
+                            Button {
+                                visible: row.isToggle && appRoot.globalShortcut.backend !== "x11"
+                                Layout.minimumWidth: 180
+                                enabled: appRoot.globalShortcut.canConfigure
+                                text: appRoot.globalShortcut.portalTrigger || qsTr("None")
+                                onClicked: appRoot.globalShortcut.configure()
                             }
                         }
                         Label {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            visible: row.isToggle
+                            visible: row.isToggle && appRoot.globalShortcut.backend !== "none"
                             opacity: 0.7
-                            text: qsTr("Works in any application; while the terminal has focus, it hides it.")
+                            text: appRoot.globalShortcut.backend === "portal"
+                                  ? qsTr("Set in the system settings.")
+                                  : qsTr("Works in any application; while the terminal has focus, it hides it.")
                         }
                         Label {
                             Layout.fillWidth: true

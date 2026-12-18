@@ -71,8 +71,13 @@ ApplicationWindow {
     // Out of the taskbar with the EWMH "skip taskbar" state; a tool window (Qt.Tool) would do it
     // too, but window managers do not let tool windows go fullscreen.
     TaskbarHint {
+        id: taskbarHint
         window: terminalWindow
         skipTaskbar: !appSettings.showInTaskbar
+    }
+
+    function activateFromOutside() {
+        taskbarHint.activate()
     }
 
     // Dialogs (Settings, About) open centered over the terminal, which stays in view: changes to

@@ -1,4 +1,4 @@
-QT += qml quick widgets quickcontrols2
+QT += qml quick widgets quickcontrols2 dbus
 TARGET = carat
 APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
@@ -23,6 +23,7 @@ HEADERS += \
     configfiles.h \
     shells.h \
     globalshortcut.h \
+    portalshortcut.h \
     taskbarhint.h \
     trayicon.h \
     x11connection.h \
@@ -35,6 +36,7 @@ SOURCES += main.cpp \
     configfiles.cpp \
     shells.cpp \
     globalshortcut.cpp \
+    portalshortcut.cpp \
     taskbarhint.cpp \
     trayicon.cpp \
     fontmanager.cpp \

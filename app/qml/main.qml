@@ -68,19 +68,32 @@ QtObject {
 
     // --hidden: start in the background (this is how autostart launches carat).
     readonly property bool startHidden: Qt.application.arguments.indexOf("--hidden") !== -1
+                                        || Qt.application.arguments.indexOf("--hide") !== -1
 
     property GlobalShortcut globalShortcut: GlobalShortcut {
         sequence: appSettings.toggleShortcut
         enabled: !appRoot.recordingShortcut
-        onActivated: appRoot.toggleWindow()
+        // The X11 grab comes with the time of the key press, so the window may take the focus by
+        // itself; the portal's hotkey does not (see TaskbarHint.activate()).
+        onActivated: appRoot.toggleWindow(backend !== "x11")
     }
 
     // Like Guake: hide the terminal if it has focus, otherwise bring it to the front.
-    function toggleWindow() {
+    function toggleWindow(fromOutside) {
         if (window && window.visible && window.active)
             window.hide()
         else
-            showWindow()
+            showWindow(fromOutside)
+    }
+
+    // A message from another launch of carat (see main.cpp): "toggle", "show" or "hide".
+    function runCommand(command) {
+        if (command === "toggle")
+            toggleWindow(true)
+        else if (command === "hide")
+            window && window.hide()
+        else
+            showWindow(true)
     }
 
     // A click on the tray icon takes the focus away from the terminal, so "has focus" cannot
@@ -128,13 +141,17 @@ QtObject {
             window.showDialog(dialog)
     }
 
-    // Also called from C++ when `carat` is launched while already running.
-    function showWindow() {
+    // fromOutside: asked by another program (carat --toggle, the desktop's hotkey), which the
+    // window manager does not let a window take the focus for by itself.
+    function showWindow(fromOutside) {
         if (!window)
             return
         window.showDropDown()
         window.raise()
-        window.requestActivate()
+        if (fromOutside)
+            window.activateFromOutside()
+        else
+            window.requestActivate()
     }
 
     // Quit closes the whole application, not only the window.
