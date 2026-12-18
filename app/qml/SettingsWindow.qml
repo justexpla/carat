@@ -42,6 +42,7 @@ ApplicationWindow {
     // Unsaved changes of the profile: the window asks first (see SettingsProfilesTab).
     property bool _closeConfirmed: false
     onClosing: (close) => {
+        caratTab.commitEdits()
         if (_closeConfirmed || !appSettings.activeProfileModified) {
             _closeConfirmed = false
             return
@@ -103,7 +104,7 @@ ApplicationWindow {
             currentIndex: bar.currentIndex
 
             SettingsProfilesTab { id: profilesTab }
-            SettingsCaratTab { }
+            SettingsCaratTab { id: caratTab }
             SettingsWorkspacesTab { }
             SettingsHotkeysTab { }
         }

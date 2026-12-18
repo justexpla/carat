@@ -47,6 +47,21 @@
         <file>fonts/bigblue-terminal/BigBlueTerm437NerdFontMono-Regular.ttf</file>
         <file>fonts/iosevka/IosevkaTermNerdFontMono-Regular.ttf</file>
         <file>fonts/jetbrains-mono/JetBrainsMonoNerdFontMono-Regular.ttf</file>
+        <file alias="color-schemes/BlackOnLightYellow.colorscheme">../color-schemes/BlackOnLightYellow.colorscheme</file>
+        <file alias="color-schemes/BlackOnRandomLight.colorscheme">../color-schemes/BlackOnRandomLight.colorscheme</file>
+        <file alias="color-schemes/BlackOnWhite.colorscheme">../color-schemes/BlackOnWhite.colorscheme</file>
+        <file alias="color-schemes/BreezeModified.colorscheme">../color-schemes/BreezeModified.colorscheme</file>
+        <file alias="color-schemes/DarkPastels.colorscheme">../color-schemes/DarkPastels.colorscheme</file>
+        <file alias="color-schemes/Falcon.colorscheme">../color-schemes/Falcon.colorscheme</file>
+        <file alias="color-schemes/GreenOnBlack.colorscheme">../color-schemes/GreenOnBlack.colorscheme</file>
+        <file alias="color-schemes/Linux.colorscheme">../color-schemes/Linux.colorscheme</file>
+        <file alias="color-schemes/Solarized.colorscheme">../color-schemes/Solarized.colorscheme</file>
+        <file alias="color-schemes/SolarizedLight.colorscheme">../color-schemes/SolarizedLight.colorscheme</file>
+        <file alias="color-schemes/Tango.colorscheme">../color-schemes/Tango.colorscheme</file>
+        <file alias="color-schemes/ThayerBright.colorscheme">../color-schemes/ThayerBright.colorscheme</file>
+        <file alias="color-schemes/Ubuntu.colorscheme">../color-schemes/Ubuntu.colorscheme</file>
+        <file alias="color-schemes/WhiteOnBlack.colorscheme">../color-schemes/WhiteOnBlack.colorscheme</file>
+        <file alias="color-schemes/cool-retro-term.colorscheme">../color-schemes/cool-retro-term.colorscheme</file>
         <file alias="icons/carat-32.png">../icons/32x32/carat.png</file>
         <file alias="icons/carat-64.png">../icons/64x64/carat.png</file>
         <file alias="icons/carat-128.png">../icons/128x128/carat.png</file>

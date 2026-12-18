@@ -9,7 +9,7 @@ import QtQuick.Controls
 Item {
     id: bar
 
-    // The QMLTermWidget whose history this bar scrolls.
+    // The Terminal whose history this bar scrolls.
     property var terminal
 
     // In lines: the first line shown goes from minimum (top of the history) to maximum (bottom).
@@ -35,13 +35,11 @@ Item {
     width: 14
     visible: active
 
-    // Scrolls to a line, the way the mouse wheel does (the terminal has no other way in).
+    // Scrolls the history to a line.
     function scrollTo(target) {
         target = Math.round(Math.max(minimum, Math.min(maximum, target)))
-        var delta = target - value
-        if (delta !== 0)
-            terminal.simulateWheel(terminal.width / 2, terminal.height / 2, Qt.NoButton, Qt.NoModifier,
-                                   Qt.point(0, -120 * delta))
+        if (target !== value)
+            terminal.scrollTo(target)
     }
 
     onValueChanged: if (mode === "auto") hideTimer.restart()

@@ -8,7 +8,7 @@ BUILD_DIR="$REPO_ROOT/build/dmg"
 APP="cool-retro-term.app"
 QML_DIR="$REPO_ROOT/app/qml"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
-VERSION="$(git -C "$REPO_ROOT" describe --tags --always --dirty=-dirty 2>/dev/null || true)"
+VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || true)"
 if [ -z "$VERSION" ]; then
     VERSION="unknown"
 fi
@@ -24,15 +24,11 @@ mkdir -p "$BUILD_DIR"
 rm -f "$BUILD_DIR/${APP%.app}.dmg"
 pushd "$BUILD_DIR"
 
+# The terminal engine (libghostty-vt) has to be built first, see docker/Dockerfile; pass its
+# install prefix in GHOSTTY_VT_DIR.
 "$QT_BIN/qmake" CONFIG+=release "$REPO_ROOT/cool-retro-term.pro"
 make -j"$JOBS"
 
-PLUGIN_DST="$APP/Contents/PlugIns/qmltermwidget"
-rm -rf "$PLUGIN_DST"
-mkdir -p "$APP/Contents/PlugIns"
-cp -R qmltermwidget/QMLTermWidget "$PLUGIN_DST"
-
-export QML_IMPORT_PATH="$PWD/$APP/Contents/PlugIns"
 "$QT_BIN/macdeployqt" "$APP" -qmldir="$QML_DIR"
 
 rm -f "$APP/Contents/PlugIns/sqldrivers/"libqsql{odbc,psql,mimer}.dylib 2>/dev/null || true

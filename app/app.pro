@@ -1,6 +1,7 @@
 QT += qml quick widgets quickcontrols2 dbus
 TARGET = carat
-APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
+# carat's version: the VERSION file at the root of the repository (git tags are cool-retro-term's).
+APP_VERSION = $$cat($$PWD/../VERSION)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
 DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
 
@@ -28,7 +29,10 @@ HEADERS += \
     trayicon.h \
     x11connection.h \
     fontmanager.h \
-    fontlistmodel.h
+    fontlistmodel.h \
+    terminal/colorschemes.h \
+    terminal/ptyprocess.h \
+    terminal/terminalitem.h
 
 SOURCES += main.cpp \
     apptheme.cpp \
@@ -40,9 +44,21 @@ SOURCES += main.cpp \
     taskbarhint.cpp \
     trayicon.cpp \
     fontmanager.cpp \
-    fontlistmodel.cpp
+    fontlistmodel.cpp \
+    terminal/colorschemes.cpp \
+    terminal/ptyprocess.cpp \
+    terminal/terminalitem.cpp
 
 macx:ICON = icons/crt.icns
+
+# The terminal engine: libghostty-vt, linked statically. docker/Dockerfile builds it into
+# /opt/ghostty-vt; elsewhere pass its install prefix: qmake GHOSTTY_VT_DIR=/path.
+isEmpty(GHOSTTY_VT_DIR): GHOSTTY_VT_DIR = $$(GHOSTTY_VT_DIR)
+isEmpty(GHOSTTY_VT_DIR): GHOSTTY_VT_DIR = /opt/ghostty-vt
+INCLUDEPATH += $$GHOSTTY_VT_DIR/include
+DEFINES += GHOSTTY_STATIC
+LIBS += $$GHOSTTY_VT_DIR/lib/libghostty-vt.a
+unix:!macx: LIBS += -lutil
 
 # Global hotkey (globalshortcut.cpp) talks to X11 directly.
 unix:!macx: LIBS += -lxcb

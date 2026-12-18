@@ -6,6 +6,11 @@ import "Components"
 
 // Settings of the features that carat adds on top of cool-retro-term.
 SettingsPage {
+    // A number typed but not confirmed yet counts when the window closes.
+    function commitEdits() {
+        scrollbackBox.commit()
+    }
+
     GroupBox {
         Layout.fillWidth: true
         title: qsTr("Window")
@@ -208,6 +213,7 @@ SettingsPage {
                 from: 10
                 to: 200
                 editable: true
+                live: true // a typed number counts without Enter
                 value: appSettings.tabMaxWidth
                 onValueModified: appSettings.tabMaxWidth = value
             }
@@ -219,6 +225,7 @@ SettingsPage {
                 from: 1
                 to: 20
                 editable: true
+                live: true // a typed number counts without Enter
                 value: appSettings.scrollLinesPerWheelStep
                 onValueModified: appSettings.scrollLinesPerWheelStep = value
             }
@@ -235,6 +242,20 @@ SettingsPage {
                     editable: true
                     value: appSettings.scrollbackLines
                     onValueModified: appSettings.scrollbackLines = value
+                    // Not live: while "1500" is typed, "150" would cut the history of every tab.
+                    // A typed number counts on Enter, on leaving the field and on closing the window.
+                    function commit() {
+                        var typed = valueFromText(contentItem.text, locale)
+                        if (!isNaN(typed) && typed >= from && typed <= to)
+                            appSettings.scrollbackLines = typed
+                    }
+                    Connections {
+                        target: scrollbackBox.contentItem
+                        function onActiveFocusChanged() {
+                            if (!scrollbackBox.contentItem.activeFocus)
+                                scrollbackBox.commit()
+                        }
+                    }
                 }
                 Label {
                     Layout.fillWidth: true

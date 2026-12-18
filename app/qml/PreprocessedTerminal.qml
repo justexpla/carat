@@ -21,7 +21,7 @@
 import QtQuick
 import QtQuick.Controls
 
-import QMLTermWidget 2.0
+import CoolRetroTerm 1.0
 
 import "menus"
 import "utils.js" as Utils
@@ -38,54 +38,27 @@ Item{
     property real fontWidth: 1.0
     property real screenScaling: 1.0
     property real scaleTexture: 1.0
-    property alias title: ksession.title
+    property alias title: kterminal.title
     // Folder the shell starts in; empty means the folder carat was started from.
     property string initialWorkDir: ""
 
     // Folder of the program in the foreground (usually the shell); empty if unknown.
     function currentDir() {
-        return ksession.currentDir
+        return kterminal.currentDir()
     }
     property bool isActive: false
 
     // SEARCH (find bar) ///////////////////////////////////////////////////////
-    // The current match, in lines from the top of the history; null when there is none.
-    property var findMatch: null
-    property string findHighlightPattern: ""
     // index: number of the match counted from the bottom (1 = the lowest); total: all matches.
     signal findFinished(bool found, int index, int total)
 
-    // Plain text, case-insensitive. direction: -1 up (older), 1 down, 0 refine the current match.
+    // Plain text; ASCII letters match in any case. direction: -1 up (older), 1 down, 0 refine.
     function find(text, direction) {
-        if (text === "") {
-            clearFind()
-            return
-        }
-        var pattern = "(?i)" + text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        if (pattern !== findHighlightPattern) {
-            findHighlightPattern = pattern
-            kterminal.setFindHighlight(pattern)
-        }
-
-        var column, line, forwards
-        if (findMatch && direction === 1) {
-            column = findMatch.endColumn + 1; line = findMatch.endLine; forwards = true
-        } else if (findMatch && direction === -1) {
-            column = findMatch.startColumn; line = findMatch.startLine; forwards = false
-        } else if (findMatch) {
-            // Searching up from just after the start keeps the current match if it still fits.
-            column = findMatch.startColumn + 1; line = findMatch.startLine; forwards = false
-        } else {
-            var start = kterminal.findStartPosition()
-            column = start.x; line = start.y; forwards = direction === 1
-        }
-        ksession.search(pattern, line, column, forwards)
+        kterminal.find(text, direction)
     }
 
     function clearFind() {
-        findMatch = null
-        findHighlightPattern = ""
-        kterminal.clearFindMatch()
+        kterminal.clearFind()
     }
 
     property size terminalSize: kterminal.terminalSize
@@ -111,7 +84,7 @@ Item{
         function onFontWidthChanged() { kterminal.update() }
     }
 
-    QMLTermWidget {
+    Terminal {
         id: kterminal
 
         property int textureResolutionScale: appSettings.lowResolutionFont ? Screen.devicePixelRatio : 1
@@ -132,31 +105,12 @@ Item{
             return Math.round(size / factor) * factor;
         }
 
-        fullCursorHeight: true
         blinkingCursor: appSettings.blinkingCursor
-
         colorScheme: appSettings.colorScheme
+        historySize: appSettings.scrollbackLines
 
-        session: QMLTermSession {
-            id: ksession
-            historySize: appSettings.scrollbackLines
-
-            onFinished: {
-                terminalContainer.sessionFinished()
-            }
-
-            onMatchFound: function(startColumn, startLine, endColumn, endLine) {
-                terminalContainer.findMatch = { startColumn: startColumn, startLine: startLine,
-                                                endColumn: endColumn, endLine: endLine }
-                kterminal.showFindMatch(startColumn, startLine, endColumn, endLine)
-                var count = kterminal.findMatchCount(terminalContainer.findHighlightPattern, startColumn, startLine)
-                terminalContainer.findFinished(true, count.x, count.y)
-            }
-            onNoMatchFound: {
-                terminalContainer.clearFind()
-                terminalContainer.findFinished(false, 0, 0)
-            }
-        }
+        onFinished: terminalContainer.sessionFinished()
+        onFindFinished: (found, index, total) => terminalContainer.findFinished(found, index, total)
 
         function handleFontChanged(fontFamily, pixelSize, lineSpacing, screenScaling, fontWidth, fallbackFontFamily, lowResolutionFont) {
             kterminal.lineSpacing = lineSpacing;
@@ -185,20 +139,20 @@ Item{
         function startSession() {
             // Retrieve the variable set in main.cpp if arguments are passed.
             if (defaultCmd) {
-                ksession.setShellProgram(defaultCmd);
-                ksession.setArgs(defaultCmdArgs);
+                kterminal.shellProgram = defaultCmd;
+                kterminal.shellArguments = defaultCmdArgs || [];
             } else if (appSettings.useCustomCommand && appSettings.customCommand.trim() !== "") {
                 var args = Utils.tokenizeCommandLine(appSettings.customCommand);
-                ksession.setShellProgram(args[0]);
-                ksession.setArgs(args.slice(1));
+                kterminal.shellProgram = args[0];
+                kterminal.shellArguments = args.slice(1);
             } else if (appSettings.isMacOS) {
                 // OSX Requires the following default parameters for auto login.
-                ksession.setArgs(["-i", "-l"]);
+                kterminal.shellArguments = ["-i", "-l"];
             } else {
-                // A shell that is gone falls back to $SHELL (see Session::run of qmltermwidget).
+                // A shell that is gone falls back to $SHELL (see PtyProcess::start).
                 var shell = appSettings.shellProgram || shells.systemShell;
-                ksession.setShellProgram(shell);
-                ksession.setArgs(appSettings.loginShell ? shells.loginArguments(shell) : []);
+                kterminal.shellProgram = shell;
+                kterminal.shellArguments = appSettings.loginShell ? shells.loginArguments(shell) : [];
             }
 
             // A shell does not start in a folder that is gone (e.g. a restored tab of a deleted
@@ -206,12 +160,12 @@ Item{
             var candidates = [terminalContainer.initialWorkDir, workdir, homeDir]
             for (var i = 0; i < candidates.length; i++) {
                 if (configFiles.dirExists(candidates[i])) {
-                    ksession.initialWorkingDirectory = candidates[i];
+                    kterminal.initialWorkingDirectory = candidates[i];
                     break;
                 }
             }
 
-            ksession.startShellProgram();
+            kterminal.startShellProgram();
             forceActiveFocus();
         }
         Component.onCompleted: {
@@ -219,7 +173,7 @@ Item{
                 var schemes = []
                 for (var i = 0; i < kterminal.availableColorSchemes.length; i++)
                     schemes.push(kterminal.availableColorSchemes[i])
-                appSettings.availableColorSchemes = schemes.sort()
+                appSettings.availableColorSchemes = schemes
             }
             appSettings.fontManager.terminalFontChanged.connect(handleFontChanged);
             appSettings.fontManager.refresh()
@@ -282,22 +236,13 @@ Item{
                 return;
             pendingScrollLines -= steps * unit;
 
-            var coord = correctDistortion(wheel.x, wheel.y);
-            var direction = steps > 0 ? 1 : -1;
             if (usesMouse) {
-                for (var i = 0; i < Math.abs(steps); i++)
-                    kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 120 * direction));
-            } else if (kterminal.scrollbarMaximum > 0) {
-                // Scrollback: the widget scrolls one line per 120.
-                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 120 * steps));
+                var coord = correctDistortion(wheel.x, wheel.y);
+                kterminal.mouseWheel(coord.x, coord.y, steps, wheel.modifiers);
             } else {
-                // Programs like less: the widget sends one arrow key per 40.
-                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, Qt.point(0, 40 * steps));
+                // History, or arrow keys on the alternate screen (less, man). Up is negative.
+                kterminal.scrollLines(-steps);
             }
-        }
-        onDoubleClicked: function(mouse) {
-            var coord = correctDistortion(mouse.x, mouse.y);
-            kterminal.simulateMouseDoubleClick(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
         }
         onPressed: function(mouse) {
             kterminal.forceActiveFocus()
@@ -305,16 +250,16 @@ Item{
                 contextmenu.popup();
             } else {
                 var coord = correctDistortion(mouse.x, mouse.y);
-                kterminal.simulateMousePress(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers)
+                kterminal.mousePress(coord.x, coord.y, mouse.button, mouse.modifiers)
             }
         }
         onReleased: function(mouse) {
             var coord = correctDistortion(mouse.x, mouse.y);
-            kterminal.simulateMouseRelease(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+            kterminal.mouseRelease(coord.x, coord.y, mouse.button, mouse.modifiers);
         }
         onPositionChanged: function(mouse) {
             var coord = correctDistortion(mouse.x, mouse.y);
-            kterminal.simulateMouseMove(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
+            kterminal.mouseMove(coord.x, coord.y, mouse.buttons, mouse.modifiers);
         }
 
         function correctDistortion(x, y) {
@@ -329,8 +274,8 @@ Item{
                     * appSettings.screenCurvature * appSettings.screenCurvatureSize
                     * terminalWindow.normalizedWindowScale;
 
-            return Qt.point((x - cc.width  * (1+distortion) * distortion) * (kterminal.totalWidth),
-                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight))
+            return Qt.point((x - cc.width  * (1+distortion) * distortion) * (kterminal.totalWidth) - kterminal.margin,
+                           (y - cc.height * (1+distortion) * distortion) * (kterminal.totalHeight) - kterminal.margin)
         }
     }
     ShaderEffectSource{

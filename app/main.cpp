@@ -19,6 +19,7 @@
 #include "fontmanager.h"
 #include "globalshortcut.h"
 #include "shells.h"
+#include "terminal/terminalitem.h"
 #include "taskbarhint.h"
 #include "trayicon.h"
 
@@ -132,6 +133,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<Autostart>("CoolRetroTerm", 1, 0, "Autostart");
     qmlRegisterType<TrayIcon>("CoolRetroTerm", 1, 0, "TrayIcon");
     qmlRegisterType<TaskbarHint>("CoolRetroTerm", 1, 0, "TaskbarHint");
+    qmlRegisterType<TerminalItem>("CoolRetroTerm", 1, 0, "Terminal");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
     // Window, taskbar and tray icon (for now the one of cool-retro-term), in all its sizes so that
@@ -166,13 +168,6 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("homeDir", QDir::homePath());
     engine.rootContext()->setContextProperty("configFiles", &configFiles);
     engine.rootContext()->setContextProperty("shells", &shells);
-
-    // Manage import paths for Linux and OSX.
-    QStringList importPathList = engine.importPathList();
-    importPathList.append(QCoreApplication::applicationDirPath() + "/qmltermwidget");
-    importPathList.append(QCoreApplication::applicationDirPath() + "/../PlugIns");
-    importPathList.append(QCoreApplication::applicationDirPath() + "/../../../qmltermwidget");
-    engine.setImportPathList(importPathList);
 
     engine.load(QUrl(QStringLiteral ("qrc:/main.qml")));
 
