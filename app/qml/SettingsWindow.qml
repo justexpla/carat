@@ -58,6 +58,13 @@ ApplicationWindow {
     minimumWidth: 640
     minimumHeight: 320
 
+    // Gives a hotkey to an action or a profile (see Hotkeys.qml); asks first if it is taken.
+    function assignHotkey(id, sequence) {
+        hotkeyDialog.assign(id, sequence)
+    }
+
+    HotkeyDialog { id: hotkeyDialog }
+
     Item {
         anchors { fill: parent; }
 

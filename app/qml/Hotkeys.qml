@@ -1,0 +1,154 @@
+import QtQuick
+
+// carat: everything that can have a hotkey, and which hotkey it has. Besides the actions listed here
+// these are the profiles, with "profile:<name>" as their id. A sequence belongs to one of them at
+// a time: to give a taken one to another, the settings ask first (see HotkeyDialog.qml).
+// What the actions do is in TerminalWindow.qml. The defaults are mostly those of Guake.
+QtObject {
+    id: hotkeyList
+
+    // The ApplicationSettings, which store the changes.
+    property var settings
+
+    readonly property bool _mac: settings.isMacOS
+
+    // [{ title, actions: [{ id, title, key (the default hotkey) }] }], in the order of the settings.
+    readonly property var groups: [
+        { "title": qsTr("Window"), "actions": [
+            // The only global one (see GlobalShortcut); stored as appSettings.toggleShortcut.
+            { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": "F10" },
+            { "id": "fullscreen", "title": qsTr("Fullscreen"), "key": "F11" },
+            { "id": "settings", "title": qsTr("Settings"), "key": "" },
+            { "id": "quit", "title": qsTr("Quit"), "key": _mac ? "Ctrl+W" : "Ctrl+Shift+Q" }
+        ] },
+        { "title": qsTr("Terminal"), "actions": [
+            { "id": "copy", "title": qsTr("Copy"), "key": _mac ? "Ctrl+C" : "Ctrl+Shift+C" },
+            { "id": "paste", "title": qsTr("Paste"), "key": _mac ? "Ctrl+V" : "Ctrl+Shift+V" },
+            { "id": "find", "title": qsTr("Find"), "key": _mac ? "Ctrl+F" : "Ctrl+Shift+F" },
+            { "id": "zoomIn", "title": qsTr("Zoom in"), "key": "Ctrl++" },
+            { "id": "zoomInAlt", "title": qsTr("Zoom in (second hotkey)"), "key": "Ctrl+=" },
+            { "id": "zoomOut", "title": qsTr("Zoom out"), "key": "Ctrl+-" }
+        ] },
+        { "title": qsTr("Tabs"), "actions": [
+            { "id": "newTab", "title": qsTr("New tab"), "key": _mac ? "Meta+T" : "Ctrl+Shift+T" },
+            { "id": "newTabHome", "title": qsTr("New tab in the home folder"), "key": "Ctrl+Shift+H" },
+            { "id": "closeTab", "title": qsTr("Close tab"), "key": _mac ? "Meta+W" : "Ctrl+Shift+W" },
+            { "id": "renameTab", "title": qsTr("Rename tab"), "key": "Ctrl+Shift+R" },
+            { "id": "previousTab", "title": qsTr("Previous tab"), "key": "Ctrl+PgUp" },
+            { "id": "previousTabAlt", "title": qsTr("Previous tab (second hotkey)"), "key": "Ctrl+Shift+Tab" },
+            { "id": "nextTab", "title": qsTr("Next tab"), "key": "Ctrl+PgDown" },
+            { "id": "nextTabAlt", "title": qsTr("Next tab (second hotkey)"), "key": "Ctrl+Tab" },
+            { "id": "moveTabLeft", "title": qsTr("Move tab left"), "key": "Ctrl+Shift+PgUp" },
+            { "id": "moveTabRight", "title": qsTr("Move tab right"), "key": "Ctrl+Shift+PgDown" }
+        ] },
+        { "title": qsTr("Go to a tab"), "actions": [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+            { "id": "tab" + n, "title": qsTr("Tab %1").arg(n), "key": (_mac ? "Meta+" : "Alt+") + n }
+        )) },
+        { "title": qsTr("Workspaces"), "actions": [
+            { "id": "previousWorkspace", "title": qsTr("Previous workspace"), "key": "Ctrl+Alt+PgUp" },
+            { "id": "nextWorkspace", "title": qsTr("Next workspace"), "key": "Ctrl+Alt+PgDown" },
+            { "id": "newWorkspace", "title": qsTr("New workspace"), "key": "" }
+        ] }
+    ]
+
+    readonly property var _actions: {
+        var actions = {}
+        groups.forEach((group) => group.actions.forEach((action) => actions[action.id] = action))
+        return actions
+    }
+
+    // The hotkeys in use: { action: sequence }, empty for none.
+    readonly property var sequences: {
+        var chosen = { "toggle": settings.toggleShortcut }
+        for (var id in _actions) {
+            if (id !== "toggle" && settings.hotkeys[id] !== undefined)
+                chosen[id] = settings.hotkeys[id]
+        }
+        // A default hotkey gives way to the same one chosen by the user for something else: with
+        // two owners, neither would work.
+        var taken = settings.profileShortcuts.map((entry) => entry.sequence).concat(Object.values(chosen))
+        var all = {}
+        for (id in _actions) {
+            var key = _actions[id].key
+            all[id] = chosen[id] !== undefined ? chosen[id] : (taken.indexOf(key) === -1 ? key : "")
+        }
+        return all
+    }
+
+    function profileId(name) {
+        return "profile:" + name
+    }
+
+    // The profile an id stands for, or "" if it is an action.
+    function _profileName(id) {
+        return id.startsWith("profile:") ? id.substring("profile:".length) : ""
+    }
+
+    function title(id) {
+        var profile = _profileName(id)
+        return profile !== "" ? qsTr("Profile “%1”").arg(profile) : "“" + _actions[id].title + "”"
+    }
+
+    function sequenceOf(id) {
+        var profile = _profileName(id)
+        return profile !== "" ? settings.profileShortcut(profile) : sequences[id]
+    }
+
+    function defaultOf(id) {
+        return _profileName(id) !== "" ? "" : _actions[id].key
+    }
+
+    // What else has this hotkey: an id, or "".
+    function otherOwner(id, sequence) {
+        if (sequence === "")
+            return ""
+        for (var action in sequences) {
+            if (action !== id && sequences[action] === sequence)
+                return action
+        }
+        for (var i = 0; i < settings.profileShortcuts.length; i++) {
+            var owner = profileId(settings.profileShortcuts[i].name)
+            if (owner !== id && settings.profileShortcuts[i].sequence === sequence)
+                return owner
+        }
+        return ""
+    }
+
+    function _store(id, sequence) {
+        if (_profileName(id) !== "") {
+            settings.setProfileShortcut(_profileName(id), sequence)
+        } else if (id === "toggle") {
+            settings.toggleShortcut = sequence
+        } else {
+            var changed = Object.assign({}, settings.hotkeys)
+            if (sequence === _actions[id].key)
+                delete changed[id]
+            else
+                changed[id] = sequence
+            settings.hotkeys = changed
+        }
+    }
+
+    // Gives the hotkey to an action or a profile; whatever else had it is left without one.
+    // An empty sequence removes the hotkey.
+    function assign(id, sequence) {
+        var owner = otherOwner(id, sequence)
+        if (owner !== "")
+            _store(owner, "")
+        _store(id, sequence)
+    }
+
+    // Profiles whose hotkey is the default one of an action: resetAll() takes it from them.
+    function profilesOnDefaults() {
+        var defaults = Object.values(_actions).map((action) => action.key)
+        return settings.profileShortcuts.filter((entry) => defaults.indexOf(entry.sequence) !== -1)
+                                        .map((entry) => entry.name)
+    }
+
+    // All actions back to their default hotkeys. The other profile hotkeys stay.
+    function resetAll() {
+        profilesOnDefaults().forEach((name) => settings.setProfileShortcut(name, ""))
+        settings.toggleShortcut = _actions["toggle"].key
+        settings.hotkeys = {}
+    }
+}

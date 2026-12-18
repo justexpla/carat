@@ -84,6 +84,42 @@ quint8 keycodeForKeysym(xcb_connection_t *connection, quint32 keysym)
     return keycode;
 }
 
+// The ASCII character a key types without modifiers, in the first layout that has one for it
+// (for a Cyrillic layout, the one of the Latin layout next to it), or 0.
+int asciiForKeycode(quint32 keycode)
+{
+    xcb_connection_t *connection = x11Connection();
+    if (!connection)
+        return 0;
+    const xcb_setup_t *setup = xcb_get_setup(connection);
+    if (keycode < setup->min_keycode || keycode > setup->max_keycode)
+        return 0;
+    xcb_get_keyboard_mapping_reply_t *reply = xcb_get_keyboard_mapping_reply(
+            connection, xcb_get_keyboard_mapping(connection, xcb_keycode_t(keycode), 1), nullptr);
+    if (!reply)
+        return 0;
+
+    int character = 0;
+    const xcb_keysym_t *keysyms = xcb_get_keyboard_mapping_keysyms(reply);
+    const int length = xcb_get_keyboard_mapping_keysyms_length(reply);
+    // Two keysyms per layout: plain and with Shift.
+    for (int i = 0; i < length && !character; i += 2) {
+        if (keysyms[i] > 0x20 && keysyms[i] < 0x7f)
+            character = int(keysyms[i]);
+    }
+    free(reply);
+    return character;
+}
+
+bool isKeyDown(xcb_connection_t *connection, quint8 keycode)
+{
+    xcb_query_keymap_reply_t *reply
+            = xcb_query_keymap_reply(connection, xcb_query_keymap(connection), nullptr);
+    const bool down = reply && (reply->keys[keycode / 8] & (1 << (keycode % 8)));
+    free(reply);
+    return down;
+}
+
 quint16 x11Modifiers(Qt::KeyboardModifiers modifiers)
 {
     quint16 result = 0;
@@ -126,6 +162,9 @@ GlobalShortcut::GlobalShortcut(QObject *parent)
     : QObject(parent)
 {
     QCoreApplication::instance()->installNativeEventFilter(this);
+    m_grabTimer.setSingleShot(true);
+    m_grabTimer.setInterval(50);
+    connect(&m_grabTimer, &QTimer::timeout, this, &GlobalShortcut::updateGrab);
 }
 
 GlobalShortcut::~GlobalShortcut()
@@ -173,13 +212,68 @@ QString GlobalShortcut::errorString() const
     return m_errorString;
 }
 
-QString GlobalShortcut::sequenceFromKeyEvent(int key, int modifiers) const
+QString GlobalShortcut::sequenceFromKeyEvent(int key, int modifiers, quint32 scanCode) const
 {
     if (isModifierKey(key))
         return QString();
-    const auto relevant = Qt::KeyboardModifiers(modifiers)
+    auto relevant = Qt::KeyboardModifiers(modifiers)
             & (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+
+    if (key == Qt::Key_Backtab) {
+        key = Qt::Key_Tab;
+        relevant |= Qt::ShiftModifier;
+    }
+    const bool shiftedSymbol = (relevant & Qt::ShiftModifier) && !(modifiers & Qt::KeypadModifier)
+            && key > 0x20 && key < 0x7f && !(key >= Qt::Key_A && key <= Qt::Key_Z)
+            && !(key >= Qt::Key_0 && key <= Qt::Key_9);
+    const bool nonAscii = key >= 0x7f && key < 0x01000000;
+#ifdef CARAT_HAVE_XCB
+    if (shiftedSymbol || nonAscii) {
+        // Ctrl+Shift+1 rather than Ctrl+Shift+!, and Alt+A for the same key in a Cyrillic layout.
+        const int character = asciiForKeycode(scanCode);
+        if (character && (nonAscii || (character >= '0' && character <= '9'))) {
+            key = QChar(character).toUpper().unicode();
+            return QKeySequence(QKeyCombination(relevant, Qt::Key(key))).toString(QKeySequence::PortableText);
+        }
+    }
+#else
+    Q_UNUSED(scanCode);
+    Q_UNUSED(nonAscii);
+#endif
+    // Ctrl++ and not Ctrl+Shift++: Shift is only there to type the symbol.
+    if (shiftedSymbol)
+        relevant &= ~Qt::KeyboardModifiers(Qt::ShiftModifier);
     return QKeySequence(QKeyCombination(relevant, Qt::Key(key))).toString(QKeySequence::PortableText);
+}
+
+bool GlobalShortcut::isTypingKey(int key, int modifiers) const
+{
+    if (modifiers & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+        return false;
+    if (key < 0x01000000) // a character
+        return true;
+    switch (key) {
+    case Qt::Key_Escape:
+    case Qt::Key_Tab:
+    case Qt::Key_Backtab:
+    case Qt::Key_Backspace:
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+        return true;
+    case Qt::Key_Insert:
+    case Qt::Key_Delete:
+    case Qt::Key_Home:
+    case Qt::Key_End:
+    case Qt::Key_Left:
+    case Qt::Key_Up:
+    case Qt::Key_Right:
+    case Qt::Key_Down:
+    case Qt::Key_PageUp:
+    case Qt::Key_PageDown:
+        return !(modifiers & Qt::ShiftModifier);
+    default:
+        return false;
+    }
 }
 
 void GlobalShortcut::setStatus(bool registered, const QString &errorString)
@@ -210,6 +304,7 @@ void GlobalShortcut::ungrab()
 void GlobalShortcut::updateGrab()
 {
     ungrab();
+    m_grabTimer.stop();
 
     if (!m_enabled || m_sequence.isEmpty()) {
         setStatus(false, QString());
@@ -233,6 +328,12 @@ void GlobalShortcut::updateGrab()
     const quint8 keycode = keysym ? keycodeForKeysym(connection, keysym) : 0;
     if (!keycode) {
         setStatus(false, tr("This key cannot be used as a hotkey: %1").arg(m_sequence));
+        return;
+    }
+
+    // Just recorded in the settings and still held: its auto-repeat would fire the hotkey at once.
+    if (isKeyDown(connection, keycode)) {
+        m_grabTimer.start();
         return;
     }
 

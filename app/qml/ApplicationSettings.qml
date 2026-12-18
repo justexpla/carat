@@ -54,9 +54,8 @@ QtObject {
     property bool blinkingCursor: false
 
     // CARAT SETTINGS /////////////////////////////////////////////////////////
-    readonly property string defaultToggleShortcut: "F10"
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
-    property string toggleShortcut: defaultToggleShortcut
+    property string toggleShortcut: "F10"
     // Maximum width of a tab, in characters (like in Guake).
     property int tabMaxWidth: 55
     property bool hideSingleTabBar: false
@@ -246,7 +245,8 @@ QtObject {
         "workspacesButtonStyle",
         "fullscreenTabsOnHover",
         "fullscreenTabsOnSwitch",
-        "profileShortcuts"
+        "profileShortcuts",
+        "hotkeys"
     ]
 
     // What a profile holds: name in the file -> property. They are loaded in this order, and the
@@ -626,6 +626,13 @@ QtObject {
         }
     }
 
+    // HOTKEYS ////////////////////////////////////////////////////////////////
+    // Hotkeys changed by the user: { action: sequence }, empty for a removed one. The actions, their
+    // default hotkeys and everything about conflicts are in Hotkeys.qml.
+    property var hotkeys: ({})
+
+    property Hotkeys hotkeyList: Hotkeys { settings: settingsRoot }
+
     // PROFILE HOTKEYS ////////////////////////////////////////////////////////
     // Profiles can have a hotkey that works in the terminal window:
     // [{ "name": profile, "sequence": "Ctrl+F12" }].
@@ -639,12 +646,12 @@ QtObject {
         return ""
     }
 
-    // An empty sequence removes the hotkey. A sequence taken by another profile moves to this one.
+    // An empty sequence removes the hotkey. The settings do this through Hotkeys.assign().
     function setProfileShortcut(name, sequence) {
         var list = []
         for (var i = 0; i < profileShortcuts.length; i++) {
             var entry = profileShortcuts[i]
-            if (entry.name !== name && entry.sequence !== sequence)
+            if (entry.name !== name)
                 list.push({ "name": entry.name, "sequence": entry.sequence })
         }
         if (sequence !== "")

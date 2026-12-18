@@ -20,6 +20,8 @@
         <file>SettingsCaratTab.qml</file>
         <file>SettingsProfilesTab.qml</file>
         <file>ShortcutButton.qml</file>
+        <file>Hotkeys.qml</file>
+        <file>HotkeyDialog.qml</file>
         <file>FindBar.qml</file>
         <file>TerminalContainer.qml</file>
         <file>TerminalTabs.qml</file>
