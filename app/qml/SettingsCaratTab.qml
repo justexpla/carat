@@ -178,6 +178,13 @@ SettingsPage {
                 onToggled: appSettings.loginShell = checked
             }
 
+            CheckBox {
+                Layout.columnSpan: 2
+                text: qsTr("Ask before pasting text that would run at once (line breaks)")
+                checked: appSettings.confirmUnsafePaste
+                onToggled: appSettings.confirmUnsafePaste = checked
+            }
+
             Label {
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
@@ -265,6 +272,13 @@ SettingsPage {
                 }
             }
 
+            Item { implicitWidth: 1; implicitHeight: 1 }
+            CheckBox {
+                text: qsTr("Compress the history while the tab is idle (less memory)")
+                checked: appSettings.compressHistory
+                onToggled: appSettings.compressHistory = checked
+            }
+
             Label {
                 text: qsTr("Scroll bar")
             }
@@ -336,6 +350,13 @@ SettingsPage {
 
             CheckBox {
                 Layout.columnSpan: 2
+                text: qsTr("Mark background tabs with new output or a bell")
+                checked: appSettings.tabActivity
+                onToggled: appSettings.tabActivity = checked
+            }
+
+            CheckBox {
+                Layout.columnSpan: 2
                 text: qsTr("Hide the tab bar when there is only one tab")
                 checked: appSettings.hideSingleTabBar
                 onToggled: appSettings.hideSingleTabBar = checked
@@ -388,6 +409,17 @@ SettingsPage {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 text: qsTr("Colors of the tab bar and of these windows. The terminal screen keeps the colors of its profile.")
+            }
+            CheckBox {
+                text: qsTr("Draw box and block characters (joined lines in mc, htop)")
+                checked: appSettings.drawBoxCharacters
+                onToggled: appSettings.drawBoxCharacters = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("Off: as the font draws them.")
             }
         }
     }
@@ -487,6 +519,18 @@ SettingsPage {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 text: qsTr("Tab names, folders and order are restored; programs running in the tabs are not.")
+            }
+            CheckBox {
+                enabled: appSettings.saveSession
+                text: qsTr("Also the text in the tabs")
+                checked: appSettings.restoreTabContents
+                onToggled: appSettings.restoreTabContents = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("Kept in ~/.local/state/carat, readable only by you.")
             }
         }
     }

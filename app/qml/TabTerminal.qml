@@ -8,6 +8,7 @@ Item {
 
     property bool started: false
     property string initialWorkDir: ""
+    property string contentsFile: ""
     property bool isActive: false
 
     readonly property string title: loader.item ? loader.item.title : ""
@@ -17,6 +18,8 @@ Item {
 
     signal sessionFinished()
     signal notificationClicked()
+    signal outputActivity()
+    signal bell()
     signal findFinished(bool found, int index, int total)
     // The terminal was just created (it may need the keyboard focus).
     signal terminalLoaded()
@@ -36,6 +39,11 @@ Item {
             loader.item.activate()
     }
 
+    // Only a started terminal has new text to save.
+    function saveContents(path) {
+        return loader.item ? loader.item.saveContents(path) : false
+    }
+
     // Empty until started: the tab keeps the folder it was saved with.
     function currentDir() {
         return loader.item ? loader.item.currentDir() : ""
@@ -47,9 +55,12 @@ Item {
         active: slot.started
         sourceComponent: TerminalContainer {
             initialWorkDir: slot.initialWorkDir
+            contentsFile: slot.contentsFile
             isActive: slot.isActive
             onSessionFinished: slot.sessionFinished()
             onNotificationClicked: slot.notificationClicked()
+            onOutputActivity: slot.outputActivity()
+            onBell: slot.bell()
             onFindFinished: (found, index, total) => slot.findFinished(found, index, total)
         }
         onLoaded: slot.terminalLoaded()

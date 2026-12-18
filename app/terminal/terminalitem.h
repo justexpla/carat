@@ -3,6 +3,7 @@
 #include <QElapsedTimer>
 #include <QFont>
 #include <QHash>
+#include <QRegularExpression>
 #include <QImage>
 #include <QSet>
 #include <QQuickPaintedItem>
@@ -59,6 +60,14 @@ class TerminalItem : public QQuickPaintedItem
     Q_PROPERTY(bool darkAppearance READ darkAppearance WRITE setDarkAppearance NOTIFY darkAppearanceChanged)
     // Desktop notifications asked for by programs (OSC 9, OSC 777).
     Q_PROPERTY(bool notificationsEnabled MEMBER m_notificationsEnabled)
+    // Ask before pasting text that would run commands at once (line breaks without bracketed paste).
+    Q_PROPERTY(bool confirmUnsafePaste MEMBER m_confirmUnsafePaste)
+    // Box drawing and block characters drawn by carat, not by the font.
+    Q_PROPERTY(bool drawBoxCharacters READ drawBoxCharacters WRITE setDrawBoxCharacters NOTIFY drawBoxCharactersChanged)
+    // Scrollback compressed in memory while the terminal is idle.
+    Q_PROPERTY(bool compressHistory MEMBER m_compressHistory)
+    // A file saved by saveContents(): its text is shown before the shell starts.
+    Q_PROPERTY(QString restoreContentsFrom MEMBER m_restoreContentsFrom)
     // Progress reported by the program (OSC 9;4). State: 0 none, 1 normal, 2 error,
     // 3 indeterminate, 4 paused. Value: 0-100, or -1 when the program gave none.
     Q_PROPERTY(int progressState READ progressState NOTIFY progressChanged)
@@ -97,6 +106,8 @@ public:
     bool darkAppearance() const { return m_darkAppearance; }
     int progressState() const { return m_progressState; }
     int progressValue() const { return m_progressValue; }
+    bool drawBoxCharacters() const { return m_drawBoxCharacters; }
+    void setDrawBoxCharacters(bool on);
     void setDarkAppearance(bool dark);
 
     Q_INVOKABLE void startShellProgram();
@@ -105,6 +116,10 @@ public:
 
     Q_INVOKABLE void copyClipboard();
     Q_INVOKABLE void pasteClipboard();
+    // Text to paste (dropped text, the clipboard): asks through unsafePaste() if needed.
+    Q_INVOKABLE void paste(const QString &text);
+    // Pasted as it is: confirmed by the user, or made by carat (dropped file paths).
+    Q_INVOKABLE void pasteConfirmed(const QString &text);
 
     // History: to an absolute line (the scrollbar's value) or by lines (negative = up, older).
     // On the alternate screen (less, vim) lines become arrow keys, as other terminals do.
@@ -119,7 +134,15 @@ public:
     Q_INVOKABLE void mouseWheel(qreal x, qreal y, int steps, int modifiers);
 
     // Find bar. direction: -1 up (older), 1 down, 0 refine the current match.
-    Q_INVOKABLE void find(const QString &text, int direction);
+    // flags (FindFlags): the advanced search of carat; without them, libghostty's own (plain
+    // text, case ignored for Latin letters only).
+    enum FindFlags { FindAdvanced = 1, FindMatchCase = 2, FindRegex = 4, FindWholeWords = 8 };
+    Q_ENUM(FindFlags)
+    // The text of the terminal (with its colors) to a file, for restoreContentsFrom. Only for a
+    // started terminal, and only if there is something new: false if nothing was written.
+    Q_INVOKABLE bool saveContents(const QString &path);
+
+    Q_INVOKABLE void find(const QString &text, int direction, int flags = 0);
     Q_INVOKABLE void clearFind();
 
 signals:
@@ -136,6 +159,12 @@ signals:
     // A notification of this terminal was clicked: its tab should come to the front.
     void notificationClicked();
     void progressChanged();
+    // New output (not just a redraw after a resize), and the bell: marks on background tabs.
+    void drawBoxCharactersChanged();
+    void outputActivity();
+    void bell();
+    // Text that would run commands at once: QML asks, then calls pasteConfirmed().
+    void unsafePaste(const QString &text);
     // The shell has ended.
     void finished();
     // index: number of the match counted from the bottom (1 = the lowest); total: all matches.
@@ -154,6 +183,7 @@ protected:
     void focusOutEvent(QFocusEvent *event) override;
 
 private:
+    struct Highlight { int row, first, last; }; // a match of the find bar on the screen
     // libghostty callbacks: they run inside ghostty_terminal_vt_write(), with m_mutex held.
     static void onWritePty(GhosttyTerminal, void *self, const uint8_t *data, size_t length);
     static void onTitleChanged(GhosttyTerminal, void *self);
@@ -164,6 +194,7 @@ private:
     static bool onSizeQuery(GhosttyTerminal, void *self, GhosttySizeReportSize *size);
     static GhosttyString onXtversion(GhosttyTerminal, void *self);
     static void onProgressReport(GhosttyTerminal, void *self, const GhosttyTerminalProgressReport *report);
+    static void onBell(GhosttyTerminal, void *self);
     void setProgress(int state, int value);
     void showNotification(const QString &title, const QString &body);
     bool updateImages(GhosttyKittyGraphics graphics); // m_mutex held; true if they changed
@@ -192,8 +223,15 @@ private:
     void autoscrollTick();
     QString selectedText(); // m_mutex held
     void copySelectionTo(int mode);
-    void pasteText(const QString &text);
+    bool pasteText(const QString &text, bool allowUnsafe); // false: refused as unsafe
     bool updateFindHighlights(); // m_mutex held; true if they changed
+    // Advanced search: a regular expression over the text of the whole history.
+    void advancedFind(const QString &text, int direction, int flags);
+    void advancedRescan();
+    void selectAdvancedMatch(); // selects m_advancedMatches[m_advancedCurrent] and scrolls to it
+    // The text of a row (SCREEN or VIEWPORT coordinates) and the column of each of its characters.
+    QString rowText(GhosttyPointTag tag, uint32_t y, std::vector<int> *columnOf); // m_mutex held
+    bool advancedHighlights(std::vector<Highlight> *out); // m_mutex held
     void restartCursorBlink();
 
     // libghostty.
@@ -229,6 +267,8 @@ private:
     QElapsedTimer m_renderHeldSince;
 
     std::atomic<bool> m_outputQueued { false };
+    std::atomic<bool> m_outputSinceRefresh { false };
+    QElapsedTimer m_lastResize; // shells redraw their prompt after a resize: that is no news
     QTimer m_frameTimer;
     QElapsedTimer m_lastRefresh;
 
@@ -286,12 +326,27 @@ private:
     Qt::CursorShape m_cursorShape = Qt::IBeamCursor;
     std::atomic<bool> m_darkAppearance { true };
     bool m_notificationsEnabled = true;
+    bool m_confirmUnsafePaste = true;
+    bool m_drawBoxCharacters = true;
+    bool m_compressHistory = true;
+    QString m_restoreContentsFrom;
+    std::atomic<bool> m_contentsChanged { false };
+    QByteArray formattedContents(); // m_mutex held
+    uint64_t m_compressionActivity = 0;
+    QTimer m_compressTimer;
+    void compressStep();
     int m_progressState = 0;
     int m_progressValue = -1;
     QTimer m_progressTimeout;
 
     // Find bar.
+    struct AdvancedMatch { int y; int start; int length; }; // row (screen), in that row's text
+    QRegularExpression m_advancedPattern;
+    bool m_advancedActive = false;
+    QString m_advancedKey;
+    std::vector<AdvancedMatch> m_advancedMatches;
+    int m_advancedCurrent = -1;
+    QTimer m_advancedRescanTimer;
     QByteArray m_needle;
-    struct Highlight { int row, first, last; };
     std::vector<Highlight> m_highlights;
 };

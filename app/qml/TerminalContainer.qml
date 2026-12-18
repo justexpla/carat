@@ -25,12 +25,15 @@ import "utils.js" as Utils
 ShaderTerminal {
     property alias title: terminal.title
     property alias initialWorkDir: terminal.initialWorkDir
+    property alias contentsFile: terminal.contentsFile
     property alias terminalSize: terminal.terminalSize
     property bool isActive: false
     signal sessionFinished()
     signal notificationClicked()
     readonly property int progressState: terminal.progressState
     readonly property int progressValue: terminal.progressValue
+    signal outputActivity()
+    signal bell()
     signal findFinished(bool found, int index, int total)
 
     property bool loadBloomEffect: appSettings.bloom > 0 || appSettings._frameShininess > 0
@@ -53,6 +56,8 @@ ShaderTerminal {
         isActive: mainShader.isActive
         onSessionFinished: mainShader.sessionFinished()
         onNotificationClicked: mainShader.notificationClicked()
+        onOutputActivity: mainShader.outputActivity()
+        onBell: mainShader.bell()
         onFindFinished: (found, index, total) => mainShader.findFinished(found, index, total)
     }
 
@@ -80,6 +85,10 @@ ShaderTerminal {
 
     function currentDir() {
         return terminal.currentDir()
+    }
+
+    function saveContents(path) {
+        return terminal.saveContents(path)
     }
 
     //  EFFECTS  ////////////////////////////////////////////////////////////////

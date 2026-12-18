@@ -20,6 +20,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 
 import CoolRetroTerm 1.0
 
@@ -34,6 +35,8 @@ Item{
     // Progress reported by the program (see Terminal.progressState).
     readonly property int progressState: kterminal.progressState
     readonly property int progressValue: kterminal.progressValue
+    signal outputActivity()
+    signal bell()
 
     property size virtualResolution: Qt.size(kterminal.totalWidth, kterminal.totalHeight)
     property alias mainTerminal: kterminal
@@ -46,6 +49,12 @@ Item{
     property alias title: kterminal.title
     // Folder the shell starts in; empty means the folder carat was started from.
     property string initialWorkDir: ""
+    // The saved text of the tab (see TerminalTabs.saveContents()); empty for none.
+    property string contentsFile: ""
+
+    function saveContents(path) {
+        return kterminal.saveContents(path)
+    }
 
     // Folder of the program in the foreground (usually the shell); empty if unknown.
     function currentDir() {
@@ -57,9 +66,17 @@ Item{
     // index: number of the match counted from the bottom (1 = the lowest); total: all matches.
     signal findFinished(bool found, int index, int total)
 
-    // Plain text; ASCII letters match in any case. direction: -1 up (older), 1 down, 0 refine.
+    // Simple: plain text, Latin letters in any case. Advanced (the find bar's options): case,
+    // regular expressions, whole words. direction: -1 up (older), 1 down, 0 refine.
     function find(text, direction) {
-        kterminal.find(text, direction)
+        var flags = 0
+        if (appSettings.findAdvanced) {
+            flags = Terminal.FindAdvanced
+            if (appSettings.findMatchCase) flags |= Terminal.FindMatchCase
+            if (appSettings.findRegex) flags |= Terminal.FindRegex
+            if (appSettings.findWholeWords) flags |= Terminal.FindWholeWords
+        }
+        kterminal.find(text, direction, flags)
     }
 
     function clearFind() {
@@ -116,6 +133,13 @@ Item{
         darkAppearance: appSettings.backgroundColor.hslLightness < 0.5
         notificationsEnabled: appSettings.desktopNotifications
         onNotificationClicked: terminalContainer.notificationClicked()
+        onOutputActivity: terminalContainer.outputActivity()
+        confirmUnsafePaste: appSettings.confirmUnsafePaste
+        drawBoxCharacters: appSettings.drawBoxCharacters
+        compressHistory: appSettings.compressHistory
+        restoreContentsFrom: appSettings.restoreTabContents && appSettings.saveSession ? terminalContainer.contentsFile : ""
+        onUnsafePaste: (text) => pasteDialog.ask(text)
+        onBell: terminalContainer.bell()
 
         onFinished: terminalContainer.sessionFinished()
         onFindFinished: (found, index, total) => terminalContainer.findFinished(found, index, total)
@@ -189,6 +213,78 @@ Item{
         }
         Component.onDestruction: {
             appSettings.fontManager.terminalFontChanged.disconnect(handleFontChanged);
+        }
+    }
+
+    // Pasting text with line breaks into a shell without bracketed paste runs it at once.
+    Dialog {
+        id: pasteDialog
+        property string pending: ""
+
+        function ask(text) {
+            pending = text
+            open()
+        }
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("Paste and run?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        ColumnLayout {
+            anchors.fill: parent
+            // Enter pastes, Esc cancels.
+            Label {
+                id: pasteQuestion
+                focus: true
+                Layout.preferredWidth: 440
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("The text has line breaks: the shell will run it right away.")
+                Keys.onReturnPressed: pasteDialog.accept()
+                Keys.onEnterPressed: pasteDialog.accept()
+            }
+            Label {
+                Layout.preferredWidth: 440
+                Layout.fillWidth: true
+                font.family: "monospace"
+                elide: Text.ElideRight
+                maximumLineCount: 8
+                text: pasteDialog.pending
+                opacity: 0.8
+            }
+        }
+
+        onOpened: pasteQuestion.forceActiveFocus()
+        onAccepted: kterminal.pasteConfirmed(pending)
+        onClosed: {
+            pending = ""
+            kterminal.forceActiveFocus()
+        }
+    }
+
+    // Files dropped from a file manager: their paths, quoted for the shell; other things as text.
+    DropArea {
+        anchors.fill: parent
+        function shellQuote(path) {
+            return /^[A-Za-z0-9_@%+=:,.\/-]+$/.test(path) ? path : "'" + path.replace(/'/g, "'\\''") + "'"
+        }
+        onDropped: (drop) => {
+            if (drop.hasUrls) {
+                var parts = []
+                for (var i = 0; i < drop.urls.length; i++) {
+                    var url = drop.urls[i].toString()
+                    parts.push(url.startsWith("file://")
+                               ? shellQuote(decodeURIComponent(url.substring(7)))
+                               : url)
+                }
+                kterminal.pasteConfirmed(parts.join(" ") + " ")
+            } else if (drop.hasText) {
+                kterminal.paste(drop.text)
+            }
+            drop.accept(Qt.CopyAction)
+            kterminal.forceActiveFocus()
         }
     }
 

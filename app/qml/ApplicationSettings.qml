@@ -77,6 +77,21 @@ QtObject {
     property bool showTabCloseButtons: true
     // Programs' progress (OSC 9;4) shown on their tabs.
     property bool tabProgress: true
+    // A mark on background tabs with new output or a bell.
+    property bool tabActivity: true
+    // Ask before pasting text that the shell would run at once.
+    property bool confirmUnsafePaste: true
+    // Box drawing and block characters drawn by carat (joined lines), not by the font.
+    property bool drawBoxCharacters: true
+    // Scrollback compressed in memory while a terminal is idle.
+    property bool compressHistory: true
+    // The text of the tabs saved with the session and shown again after a restart.
+    property bool restoreTabContents: true
+    // The find bar: simple, or advanced with these options.
+    property bool findAdvanced: false
+    property bool findMatchCase: false
+    property bool findRegex: false
+    property bool findWholeWords: false
     // "end" or "afterCurrent"
     property string newTabPosition: "end"
     // Where the find bar (Ctrl+Shift+F) shows: "bottom" or "top" (under the tab bar).
@@ -267,6 +282,15 @@ QtObject {
         "hideSingleTabBar",
         "showTabCloseButtons",
         "tabProgress",
+        "tabActivity",
+        "confirmUnsafePaste",
+        "drawBoxCharacters",
+        "compressHistory",
+        "restoreTabContents",
+        "findAdvanced",
+        "findMatchCase",
+        "findRegex",
+        "findWholeWords",
         "newTabPosition",
         "findBarPosition",
         "newTabDirectory",

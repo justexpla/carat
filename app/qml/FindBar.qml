@@ -129,6 +129,44 @@ Rectangle {
             onClicked: findBar.search(field.text, 1)
             ToolTip.text: qsTr("Next match, down (Shift+Enter)")
         }
+
+        // Advanced search: its options, shown next to the field.
+        FindBarButton {
+            visible: appSettings.findAdvanced
+            text: "Aa"
+            checkable: true
+            checked: appSettings.findMatchCase
+            onToggled: { appSettings.findMatchCase = checked; findBar.optionsChanged() }
+            ToolTip.text: qsTr("Match case")
+        }
+        FindBarButton {
+            visible: appSettings.findAdvanced
+            text: ".*"
+            checkable: true
+            checked: appSettings.findRegex
+            onToggled: { appSettings.findRegex = checked; findBar.optionsChanged() }
+            ToolTip.text: qsTr("Regular expression")
+        }
+        FindBarButton {
+            visible: appSettings.findAdvanced
+            text: "W"
+            font.underline: true
+            checkable: true
+            checked: appSettings.findWholeWords
+            onToggled: { appSettings.findWholeWords = checked; findBar.optionsChanged() }
+            ToolTip.text: qsTr("Whole words")
+        }
+        FindBarButton {
+            text: appSettings.findAdvanced ? "‹" : "›"
+            onClicked: { appSettings.findAdvanced = !appSettings.findAdvanced; findBar.optionsChanged() }
+            ToolTip.text: appSettings.findAdvanced ? qsTr("Simple search") : qsTr("Advanced search: case, regular expressions, whole words")
+        }
+    }
+
+    function optionsChanged() {
+        if (field.text !== "")
+            search(field.text, 0)
+        focusField()
     }
 
     // Buttons never take the keyboard focus away from the text field.

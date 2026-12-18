@@ -60,12 +60,14 @@ Item {
     property int nextTabUid: 1
     property int nextWorkspaceUid: 1
 
-    function newTabEntry(dir, customTitle, workspace) {
+    // contentId: the name of the file with the saved text of the tab (see saveContents()).
+    function newTabEntry(dir, customTitle, workspace, contentId) {
         var uid = nextTabUid
         nextTabUid = uid + 1
         return { "uid": uid, "workspace": workspace, "customTitle": customTitle || "",
                  "dir": dir || "", "workDir": dir || "", "started": false,
-                 "progressState": 0, "progressValue": -1 }
+                 "contentId": contentId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+                 "progressState": 0, "progressValue": -1, "activity": false, "bell": false }
     }
 
     // What a tab shows: the user's name, else the last part of its folder.
@@ -165,6 +167,10 @@ Item {
         var tab = tabsModel.get(index)
         if (!tab.started)
             tabsModel.setProperty(index, "started", true)
+        if (tab.activity)
+            tabsModel.setProperty(index, "activity", false)
+        if (tab.bell)
+            tabsModel.setProperty(index, "bell", false)
         currentWorkspace = tab.workspace
         var w = workspaceIndex(tab.workspace)
         if (w >= 0 && workspacesModel.get(w).lastTab !== tab.uid)
@@ -218,6 +224,44 @@ Item {
         appRoot.scheduleSessionSave()
     }
 
+    // SAVED TEXT OF THE TABS //////////////////////////////////////////////////
+    // With "restore the text of the tabs" on, every started tab keeps its text in a file of its
+    // own, read again when the tab starts in the next session. Files of closed tabs go.
+    readonly property string contentsDir: configFiles.stateDir + "/contents"
+
+    function contentsPath(contentId) {
+        return contentsDir + "/" + contentId + ".vt"
+    }
+
+    function saveContents() {
+        var keep = {}
+        var enabled = appSettings.restoreTabContents && appSettings.saveSession && !appSettings.defaultSettingsOnly
+        if (enabled) {
+            for (var i = 0; i < tabsModel.count; i++) {
+                var id = tabsModel.get(i).contentId
+                keep[id + ".vt"] = true
+                var terminal = terminalsRepeater.itemAt(i)
+                if (terminal)
+                    terminal.saveContents(contentsPath(id))
+            }
+        }
+        var files = configFiles.listFiles(contentsDir, "*.vt")
+        for (var f = 0; f < files.length; f++) {
+            var name = files[f].split("/").pop()
+            if (!keep[name])
+                configFiles.removeFile(contentsDir + "/" + name)
+        }
+    }
+
+    // New output is saved now and then, not only with changes of the tabs: so that a logout
+    // (which may not let carat finish) loses a minute at most.
+    Timer {
+        interval: 60000
+        repeat: true
+        running: appSettings.restoreTabContents
+        onTriggered: tabsRoot.saveContents()
+    }
+
     // Folders change with every `cd`: there is no signal for it, so they are polled.
     function refreshDirs() {
         var changed = false
@@ -243,7 +287,7 @@ Item {
             var current = 0
             for (var i = 0; i < list.length; i++) {
                 var tab = tabsModel.get(list[i])
-                tabs.push({ "title": tab.customTitle, "dir": tab.dir || tab.workDir })
+                tabs.push({ "title": tab.customTitle, "dir": tab.dir || tab.workDir, "contents": tab.contentId })
                 if (tab.uid === workspace.lastTab)
                     current = i
             }
@@ -533,7 +577,7 @@ Item {
             if (tabs.length === 0)
                 tabs = [{ "title": "", "dir": "" }]
             for (var t = 0; t < tabs.length; t++) {
-                var entry = newTabEntry(tabs[t].dir, tabs[t].title, uid)
+                var entry = newTabEntry(tabs[t].dir, tabs[t].title, uid, tabs[t].contents)
                 tabsModel.append(entry)
                 if (t === (workspaces[w].currentIndex || 0) || t === 0)
                     workspacesModel.setProperty(w, "lastTab", entry.uid)
@@ -729,6 +773,7 @@ Item {
                             tabsRoot.findTerminal = null
                     }
                     initialWorkDir: model.workDir
+                    contentsFile: tabsRoot.contentsPath(model.contentId)
                     // The shell sets the title at every prompt: a good moment to look at the folder.
                     onTitleChanged: Qt.callLater(tabsRoot.refreshDirs)
                     onSessionFinished: tabsRoot.closeTab(index)
@@ -736,6 +781,9 @@ Item {
                     // The tab bar shows the progress of the program (OSC 9;4).
                     onProgressStateChanged: tabsModel.setProperty(index, "progressState", progressState)
                     onProgressValueChanged: tabsModel.setProperty(index, "progressValue", progressValue)
+                    // Marks on tabs out of sight (cleared when the tab is shown, see tabActivated).
+                    onOutputActivity: if (!isCurrent && !model.activity) tabsModel.setProperty(index, "activity", true)
+                    onBell: if (!isCurrent && !model.bell) tabsModel.setProperty(index, "bell", true)
                     // All tabs have the same size: the current one tells it.
                     onTerminalSizeChanged: if (isActive) tabsRoot.terminalSize = terminalSize
                     onIsActiveChanged: if (isActive && started) tabsRoot.terminalSize = terminalSize

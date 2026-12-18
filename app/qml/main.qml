@@ -199,6 +199,7 @@ QtObject {
             return
         appSettings.storage.writeJson(appSettings.storage.sessionPath,
                                       { "version": 2, "windows": [window.sessionData()] })
+        window.saveTabContents()
     }
 
     // The saved tabs, or a single new one if there are none (or the file is unreadable).

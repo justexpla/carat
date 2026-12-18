@@ -369,7 +369,8 @@ Rectangle {
             readonly property real maxWidth: tabFont.averageCharacterWidth * appSettings.tabMaxWidth
                                              + closeButtonWidth + 3 * innerPadding
 
-            width: shown ? Math.max(80, Math.min(label.implicitWidth + closeButtonWidth + 3 * innerPadding, maxWidth)) : 0
+            readonly property real markWidth: activityMark.visible ? activityMark.implicitWidth + innerPadding : 0
+            width: shown ? Math.max(80, Math.min(label.implicitWidth + markWidth + closeButtonWidth + 3 * innerPadding, maxWidth + markWidth)) : 0
             height: ListView.view.height
             color: isCurrent ? palette.base
                              : (mouseArea.containsMouse ? Qt.darker(palette.window, 1.06) : palette.window)
@@ -461,6 +462,20 @@ Rectangle {
                 anchors.leftMargin: 2 * innerPadding
                 anchors.rightMargin: innerPadding
                 spacing: 0
+
+                // Something happened in the tab while it was out of sight: new output, or the bell
+                // (a bigger, amber mark).
+                Rectangle {
+                    id: activityMark
+                    readonly property bool marked: appSettings.tabActivity && (model.activity || model.bell)
+                    visible: marked
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.rightMargin: innerPadding
+                    implicitWidth: model.bell ? 8 : 6
+                    implicitHeight: implicitWidth
+                    radius: width / 2
+                    color: model.bell ? "#e0a030" : palette.highlight
+                }
 
                 Label {
                     id: label

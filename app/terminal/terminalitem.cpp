@@ -1,10 +1,13 @@
 #include "terminalitem.h"
 
+#include "boxdrawing.h"
 #include "notifications.h"
 #include "ptyprocess.h"
 
 #include <QClipboard>
 #include <QDir>
+#include <QFile>
+#include <QSaveFile>
 #include <QProcess>
 #include <QDesktopServices>
 #include <QImage>
@@ -12,6 +15,8 @@
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QUrl>
+#include <QDateTime>
+#include <QFileInfo>
 #include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QInputMethodEvent>
@@ -287,6 +292,7 @@ TerminalItem::TerminalItem(QQuickItem *parent)
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_SIZE, reinterpret_cast<const void *>(&TerminalItem::onSizeQuery));
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_XTVERSION, reinterpret_cast<const void *>(&TerminalItem::onXtversion));
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT, reinterpret_cast<const void *>(&TerminalItem::onProgressReport));
+    ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_BELL, reinterpret_cast<const void *>(&TerminalItem::onBell));
 
     // Images (Kitty graphics protocol): sent in the escape codes, or through a temporary file or
     // shared memory (programs running here could read those anyway). Plain files stay off: a
@@ -326,6 +332,7 @@ TerminalItem::TerminalItem(QQuickItem *parent)
     m_frameTimer.setTimerType(Qt::PreciseTimer);
     connect(&m_frameTimer, &QTimer::timeout, this, &TerminalItem::refresh);
     m_lastRefresh.start();
+    m_lastResize.start();
     m_clock.start();
 
     m_blinkTimer.setInterval(QGuiApplication::styleHints()->cursorFlashTime() > 0
@@ -340,6 +347,13 @@ TerminalItem::TerminalItem(QQuickItem *parent)
     m_progressTimeout.setSingleShot(true);
     m_progressTimeout.setInterval(15000);
     connect(&m_progressTimeout, &QTimer::timeout, this, [this] { setProgress(0, -1); });
+
+    // History is compressed a few seconds after the output stops, a step at a time.
+    m_compressTimer.setSingleShot(true);
+    connect(&m_compressTimer, &QTimer::timeout, this, &TerminalItem::compressStep);
+
+    m_advancedRescanTimer.setSingleShot(true);
+    connect(&m_advancedRescanTimer, &QTimer::timeout, this, &TerminalItem::advancedRescan);
 
     m_autoscrollTimer.setInterval(50);
     connect(&m_autoscrollTimer, &QTimer::timeout, this, &TerminalItem::autoscrollTick);
@@ -377,6 +391,23 @@ void TerminalItem::startShellProgram()
 {
     if (m_pty->isRunning())
         return;
+    // The text of the tab from the last session, above the new shell.
+    if (!m_restoreContentsFrom.isEmpty()) {
+        QFile file(m_restoreContentsFrom);
+        if (file.open(QIODevice::ReadOnly)) {
+            const QByteArray saved = file.readAll();
+            if (!saved.isEmpty()) {
+                const QByteArray separator = "\x1b[0m\r\n\x1b[2m\xe2\x94\x80\xe2\x94\x80 "
+                        + QDateTime::currentDateTime().toString(QStringLiteral("dd.MM.yyyy HH:mm")).toUtf8()
+                        + " \xe2\x94\x80\xe2\x94\x80\x1b[0m\r\n";
+                std::lock_guard<std::mutex> lock(m_mutex);
+                ghostty_terminal_vt_write(m_terminal, reinterpret_cast<const uint8_t *>(saved.constData()), static_cast<size_t>(saved.size()));
+                ghostty_terminal_vt_write(m_terminal, reinterpret_cast<const uint8_t *>(separator.constData()), static_cast<size_t>(separator.size()));
+            }
+        }
+        refresh();
+    }
+
     PtyProcess::Options options;
     options.program = m_shellProgram.isEmpty() ? qEnvironmentVariable("SHELL") : m_shellProgram;
     options.arguments = m_shellArguments;
@@ -408,6 +439,8 @@ void TerminalItem::onOutput(const char *data, size_t length)
         std::lock_guard<std::mutex> lock(m_mutex);
         ghostty_terminal_vt_write(m_terminal, reinterpret_cast<const uint8_t *>(data), length);
     }
+    m_outputSinceRefresh = true;
+    m_contentsChanged = true;
     if (!m_outputQueued.exchange(true))
         QMetaObject::invokeMethod(this, &TerminalItem::scheduleRefresh, Qt::QueuedConnection);
 }
@@ -484,6 +517,124 @@ bool TerminalItem::onSizeQuery(GhosttyTerminal terminal, void *self, GhosttySize
 GhosttyString TerminalItem::onXtversion(GhosttyTerminal, void *)
 {
     return GhosttyString { reinterpret_cast<const uint8_t *>(kVersionString.constData()), static_cast<size_t>(kVersionString.size()) };
+}
+
+QByteArray TerminalItem::formattedContents()
+{
+    // The main screen, also when a program has the alternate one (vim, htop): a copy of the
+    // terminal is taken out of it.
+    GhosttyTerminal source = m_terminal;
+    GhosttyTerminal copy = nullptr;
+    GhosttyTerminalScreen screen = GHOSTTY_TERMINAL_SCREEN_PRIMARY;
+    ghostty_terminal_get(m_terminal, GHOSTTY_TERMINAL_DATA_ACTIVE_SCREEN, &screen);
+    if (screen == GHOSTTY_TERMINAL_SCREEN_ALTERNATE) {
+        uint8_t *snapshot = nullptr;
+        size_t length = 0;
+        if (ghostty_snapshot_encode_alloc(m_terminal, nullptr, &snapshot, &length) != GHOSTTY_SUCCESS)
+            return {};
+        GhosttySnapshotDecoder decoder = nullptr;
+        if (ghostty_snapshot_decoder_new_buf(nullptr, &decoder, snapshot, length) == GHOSTTY_SUCCESS) {
+            ghostty_snapshot_decoder_decode(decoder, &copy);
+            ghostty_snapshot_decoder_free(decoder);
+        }
+        ghostty_free(nullptr, snapshot, length);
+        if (!copy)
+            return {};
+        static const char leave[] = "\x1b[?1049l\x1b[?1047l\x1b[?47l";
+        ghostty_terminal_vt_write(copy, reinterpret_cast<const uint8_t *>(leave), sizeof(leave) - 1);
+        source = copy;
+    }
+
+    QByteArray text;
+    GhosttyFormatter formatter = nullptr;
+    if (ghostty_formatter_terminal_new(nullptr, &formatter, source) == GHOSTTY_SUCCESS) {
+        // Text and styles only (no modes, palette or cursor): the new shell starts afresh.
+        // Unwrapped, so that the lines wrap again at the width of the next session.
+        GhosttyFormatterFormat format = GHOSTTY_FORMATTER_FORMAT_VT;
+        bool trim = true;
+        bool unwrap = true;
+        GhosttyFormatterExtras extras = GHOSTTY_FORMATTER_EXTRAS_NONE;
+        ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_EMIT, &format);
+        ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_TRIM, &trim);
+        ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_UNWRAP, &unwrap);
+        ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_EXTRAS, &extras);
+        uint8_t *data = nullptr;
+        size_t length = 0;
+        if (ghostty_formatter_format_alloc(formatter, nullptr, &data, &length) == GHOSTTY_SUCCESS) {
+            text = QByteArray(reinterpret_cast<const char *>(data), static_cast<qsizetype>(length));
+            ghostty_free(nullptr, data, length);
+        }
+        ghostty_formatter_free(formatter);
+    }
+    if (copy)
+        ghostty_terminal_free(copy);
+    // Lines end with a bare LF in the formatted text: the next line starts at the left again.
+    text.replace("\r\n", "\n");
+    text.replace("\n", "\r\n");
+    return text;
+}
+
+bool TerminalItem::saveContents(const QString &path)
+{
+    if (!m_pty->isRunning() || !m_contentsChanged.exchange(false))
+        return false;
+    QByteArray text;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        text = formattedContents();
+    }
+    // The history can hold anything typed or shown: only the user may read it.
+    const QFileInfo info(path);
+    QDir().mkpath(info.absolutePath());
+    QFile::setPermissions(info.absolutePath(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) {
+        m_contentsChanged = true;
+        return false;
+    }
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    file.write(text);
+    if (!file.commit()) {
+        m_contentsChanged = true;
+        return false;
+    }
+    return true;
+}
+
+void TerminalItem::compressStep()
+{
+    if (!m_compressHistory)
+        return;
+    GhosttyTerminalCompressionResult result = GHOSTTY_TERMINAL_COMPRESSION_RESULT_COMPLETE;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        uint64_t activity = 0;
+        ghostty_terminal_compression_activity(m_terminal, &activity);
+        if (activity == m_compressionActivity)
+            return; // nothing new since the last complete pass
+        if (ghostty_terminal_compress(m_terminal, GHOSTTY_TERMINAL_COMPRESSION_MODE_INCREMENTAL, &result) != GHOSTTY_SUCCESS)
+            return;
+        if (result != GHOSTTY_TERMINAL_COMPRESSION_RESULT_PENDING)
+            m_compressionActivity = activity;
+    }
+    // Small steps, so that the output and the keys never wait long for the terminal.
+    if (result == GHOSTTY_TERMINAL_COMPRESSION_RESULT_PENDING)
+        m_compressTimer.start(10);
+}
+
+void TerminalItem::setDrawBoxCharacters(bool on)
+{
+    if (on == m_drawBoxCharacters)
+        return;
+    m_drawBoxCharacters = on;
+    update();
+    emit drawBoxCharactersChanged();
+}
+
+void TerminalItem::onBell(GhosttyTerminal, void *self)
+{
+    auto item = static_cast<TerminalItem *>(self);
+    QMetaObject::invokeMethod(item, &TerminalItem::bell, Qt::QueuedConnection);
 }
 
 void TerminalItem::onProgressReport(GhosttyTerminal, void *self, const GhosttyTerminalProgressReport *report)
@@ -627,6 +778,13 @@ void TerminalItem::refresh()
         }
         if (m_search && updateFindHighlights())
             update();
+        if (m_advancedActive) {
+            std::vector<Highlight> highlights;
+            if (advancedHighlights(&highlights)) {
+                m_highlights = std::move(highlights);
+                update();
+            }
+        }
     }
     if (nextAnimationFrame >= 0 && !m_frameTimer.isActive())
         m_frameTimer.start(static_cast<int>(nextAnimationFrame));
@@ -640,6 +798,15 @@ void TerminalItem::refresh()
 
     if (titleChanged)
         emit this->titleChanged();
+    if (m_outputSinceRefresh.exchange(false)) {
+        if (m_lastResize.elapsed() > 1000)
+            emit outputActivity();
+        if (m_compressHistory)
+            m_compressTimer.start(5000);
+        // New text: the open find bar counts the matches again.
+        if (m_advancedActive && !m_advancedRescanTimer.isActive())
+            m_advancedRescanTimer.start(400);
+    }
     if (clipboardMode >= 0)
         QGuiApplication::clipboard()->setText(clipboardText, static_cast<QClipboard::Mode>(clipboardMode));
 
@@ -914,6 +1081,8 @@ void TerminalItem::updateGridSize()
         }
     }
     m_pty->resize(columns, rows, m_cellWidth, m_cellHeight);
+    if (columns != m_lastColumns || rows != m_rows)
+        m_lastResize.restart();
     if (columns != m_lastColumns || rows != m_rows) {
         m_lastColumns = columns;
         m_rows = rows;
@@ -1116,6 +1285,13 @@ void TerminalItem::paint(QPainter *painter)
             }
             const char32_t first = cell.text.at(0).isHighSurrogate() && cell.text.size() > 1
                     ? QChar::surrogateToUcs4(cell.text.at(0), cell.text.at(1)) : cell.text.at(0).unicode();
+            if (m_drawBoxCharacters && BoxDrawing::handles(first)) {
+                flushRun();
+                BoxDrawing::draw(painter, first, QRect(kMargin + i * m_cellWidth, static_cast<int>(top),
+                                                       cell.span * m_cellWidth, m_cellHeight),
+                                 cell.foreground, qMax(1, qRound(m_cellHeight / 16.0)));
+                continue;
+            }
             auto known = m_inFont.constFind(first);
             if (known == m_inFont.constEnd())
                 known = m_inFont.insert(first, QFontMetrics(m_fonts[0]).inFontUcs4(first));
@@ -1567,7 +1743,7 @@ void TerminalItem::mousePress(qreal x, qreal y, int button, int modifiers)
 
     if (button == Qt::MiddleButton) {
         const QClipboard *clipboard = QGuiApplication::clipboard();
-        pasteText(clipboard->supportsSelection() ? clipboard->text(QClipboard::Selection) : clipboard->text());
+        paste(clipboard->supportsSelection() ? clipboard->text(QClipboard::Selection) : clipboard->text());
         return;
     }
     if (button != Qt::LeftButton)
@@ -1865,13 +2041,24 @@ void TerminalItem::copyClipboard()
 
 void TerminalItem::pasteClipboard()
 {
-    pasteText(QGuiApplication::clipboard()->text(QClipboard::Clipboard));
+    paste(QGuiApplication::clipboard()->text(QClipboard::Clipboard));
 }
 
-void TerminalItem::pasteText(const QString &text)
+void TerminalItem::paste(const QString &text)
+{
+    if (!pasteText(text, !m_confirmUnsafePaste))
+        emit unsafePaste(text);
+}
+
+void TerminalItem::pasteConfirmed(const QString &text)
+{
+    pasteText(text, true);
+}
+
+bool TerminalItem::pasteText(const QString &text, bool allowUnsafe)
 {
     if (text.isEmpty())
-        return;
+        return true;
     QByteArray utf8 = text.toUtf8();
     static const char kMime[] = "text/plain;charset=utf-8";
     const GhosttyString mime { reinterpret_cast<const uint8_t *>(kMime), sizeof(kMime) - 1 };
@@ -1887,22 +2074,41 @@ void TerminalItem::pasteText(const QString &text)
         return writer.write(writer.userdata, reinterpret_cast<const uint8_t *>(data->constData()),
                             static_cast<size_t>(data->size()));
     };
-    paste.allow_unsafe = true; // as before: no confirmation for text with line breaks
+    // Unsafe: line breaks (Enter) or the end of a bracketed paste, unless the program has
+    // bracketed paste on (then the shell shows the text first).
+    paste.allow_unsafe = allowUnsafe;
+    GhosttyResult result;
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        ghostty_terminal_paste(m_terminal, &paste, nullptr);
+        result = ghostty_terminal_paste(m_terminal, &paste, nullptr);
     }
+    if (result == GHOSTTY_REJECTED)
+        return false;
     scrollToBottom();
+    return true;
 }
 
 // FIND BAR ///////////////////////////////////////////////////////////////////////////////////////
 
-void TerminalItem::find(const QString &text, int direction)
+void TerminalItem::find(const QString &text, int direction, int flags)
 {
     if (text.isEmpty()) {
         clearFind();
         return;
     }
+    if (flags & FindAdvanced) {
+        if (m_search) {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            ghostty_search_free(m_search);
+            m_search = nullptr;
+            m_needle.clear();
+        }
+        advancedFind(text, direction, flags);
+        return;
+    }
+    m_advancedActive = false;
+    m_advancedKey.clear();
+    m_advancedMatches.clear();
     const QByteArray needle = text.toUtf8();
     size_t total = 0;
     size_t index = 0;
@@ -1945,8 +2151,13 @@ void TerminalItem::clearFind()
 {
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        if (!m_search)
+        if (!m_search && !m_advancedActive)
             return;
+        m_advancedActive = false;
+        m_advancedKey.clear();
+        m_advancedMatches.clear();
+        m_advancedCurrent = -1;
+        m_advancedRescanTimer.stop();
         ghostty_search_free(m_search);
         m_search = nullptr;
         m_needle.clear();
@@ -1955,6 +2166,214 @@ void TerminalItem::clearFind()
     }
     refresh();
     update();
+}
+
+QString TerminalItem::rowText(GhosttyPointTag tag, uint32_t y, std::vector<int> *columnOf)
+{
+    QString text;
+    columnOf->clear();
+    for (int column = 0; column < m_columns; ++column) {
+        GhosttyPoint point {};
+        point.tag = tag;
+        point.value.coordinate.x = static_cast<uint16_t>(column);
+        point.value.coordinate.y = y;
+        GhosttyGridRef ref {};
+        if (ghostty_terminal_grid_ref(m_terminal, point, &ref) != GHOSTTY_SUCCESS)
+            break;
+        uint32_t codepoints[16];
+        size_t count = 0;
+        if (ghostty_grid_ref_graphemes(&ref, codepoints, 16, &count) == GHOSTTY_SUCCESS && count > 0) {
+            const QString grapheme = QString::fromUcs4(reinterpret_cast<const char32_t *>(codepoints),
+                                                       static_cast<qsizetype>(qMin<size_t>(count, 16)));
+            for (int i = 0; i < grapheme.size(); ++i)
+                columnOf->push_back(column);
+            text += grapheme;
+            continue;
+        }
+        GhosttyCell raw = 0;
+        GhosttyCellWide wide = GHOSTTY_CELL_WIDE_NARROW;
+        if (ghostty_grid_ref_cell(&ref, &raw) == GHOSTTY_SUCCESS)
+            ghostty_cell_get(raw, GHOSTTY_CELL_DATA_WIDE, &wide);
+        if (wide != GHOSTTY_CELL_WIDE_SPACER_TAIL && wide != GHOSTTY_CELL_WIDE_SPACER_HEAD) {
+            columnOf->push_back(column);
+            text += QLatin1Char(' ');
+        }
+    }
+    return text;
+}
+
+void TerminalItem::advancedFind(const QString &text, int direction, int flags)
+{
+    const QString key = QString::number(flags) + QLatin1Char(':') + text;
+    if (key != m_advancedKey || !m_advancedActive) {
+        QString pattern = (flags & FindRegex) ? text : QRegularExpression::escape(text);
+        if (flags & FindWholeWords)
+            pattern = QStringLiteral("\\b(?:") + pattern + QStringLiteral(")\\b");
+        QRegularExpression::PatternOptions options = QRegularExpression::UseUnicodePropertiesOption;
+        if (!(flags & FindMatchCase))
+            options |= QRegularExpression::CaseInsensitiveOption;
+        m_advancedPattern = QRegularExpression(pattern, options);
+        m_advancedKey = key;
+        m_advancedActive = true;
+        m_advancedCurrent = -1;
+        if (!m_advancedPattern.isValid()) {
+            m_advancedMatches.clear();
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_SELECTION, nullptr);
+            }
+            m_highlights.clear();
+            update();
+            emit findFinished(false, 0, 0);
+            return;
+        }
+        advancedRescan(); // finds them and keeps the newest as the current one
+        direction = 0;
+    }
+
+    const int total = static_cast<int>(m_advancedMatches.size());
+    if (total > 0) {
+        // The newest (lowest) match first; up goes back in time, round the list.
+        if (m_advancedCurrent < 0)
+            m_advancedCurrent = total - 1;
+        else if (direction < 0)
+            m_advancedCurrent = (m_advancedCurrent - 1 + total) % total;
+        else if (direction > 0)
+            m_advancedCurrent = (m_advancedCurrent + 1) % total;
+        selectAdvancedMatch();
+    }
+    refresh();
+    emit findFinished(total > 0, total > 0 ? total - m_advancedCurrent : 0, total);
+}
+
+void TerminalItem::advancedRescan()
+{
+    if (!m_advancedActive || !m_advancedPattern.isValid())
+        return;
+    const bool hadCurrent = m_advancedCurrent >= 0 && m_advancedCurrent < static_cast<int>(m_advancedMatches.size());
+    // The current match is kept by its distance from the bottom, which new lines do not change
+    // as long as the history is not full.
+    int fromBottom = hadCurrent ? static_cast<int>(m_advancedMatches.size()) - m_advancedCurrent : 0;
+
+    QString text;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        // The whole history as plain text, one line per row (not unwrapped): the line number is
+        // the row on the screen.
+        GhosttyFormatter formatter = nullptr;
+        if (ghostty_formatter_terminal_new(nullptr, &formatter, m_terminal) == GHOSTTY_SUCCESS) {
+            bool trim = false;
+            bool unwrap = false;
+            ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_TRIM, &trim);
+            ghostty_formatter_set(formatter, GHOSTTY_FORMATTER_OPT_UNWRAP, &unwrap);
+            uint8_t *data = nullptr;
+            size_t length = 0;
+            if (ghostty_formatter_format_alloc(formatter, nullptr, &data, &length) == GHOSTTY_SUCCESS) {
+                text = QString::fromUtf8(reinterpret_cast<const char *>(data), static_cast<qsizetype>(length));
+                ghostty_free(nullptr, data, length);
+            }
+            ghostty_formatter_free(formatter);
+        }
+    }
+
+    std::vector<AdvancedMatch> matches;
+    int y = 0;
+    for (QStringView line : QStringView(text).split(QLatin1Char('\n'))) {
+        auto it = m_advancedPattern.globalMatchView(line);
+        while (it.hasNext()) {
+            const QRegularExpressionMatch match = it.next();
+            if (match.capturedLength() > 0)
+                matches.push_back({ y, static_cast<int>(match.capturedStart()), static_cast<int>(match.capturedLength()) });
+        }
+        ++y;
+    }
+    m_advancedMatches = std::move(matches);
+    const int total = static_cast<int>(m_advancedMatches.size());
+    if (hadCurrent && total > 0) {
+        m_advancedCurrent = qBound(0, total - fromBottom, total - 1);
+        emit findFinished(true, total - m_advancedCurrent, total);
+    } else {
+        m_advancedCurrent = -1;
+        if (hadCurrent)
+            emit findFinished(false, 0, 0);
+    }
+    refresh();
+}
+
+void TerminalItem::selectAdvancedMatch()
+{
+    if (m_advancedCurrent < 0 || m_advancedCurrent >= static_cast<int>(m_advancedMatches.size()))
+        return;
+    const AdvancedMatch match = m_advancedMatches[static_cast<size_t>(m_advancedCurrent)];
+    // Which match of its row it is: the row is matched again with the columns of its characters.
+    int nth = 0;
+    for (int i = m_advancedCurrent - 1; i >= 0 && m_advancedMatches[static_cast<size_t>(i)].y == match.y; --i)
+        ++nth;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        std::vector<int> columnOf;
+        const QString row = rowText(GHOSTTY_POINT_TAG_SCREEN, static_cast<uint32_t>(match.y), &columnOf);
+        auto it = m_advancedPattern.globalMatch(row);
+        int first = -1, last = -1;
+        for (int i = 0; it.hasNext(); ) {
+            const QRegularExpressionMatch found = it.next();
+            if (found.capturedLength() == 0)
+                continue;
+            if (i++ == nth) {
+                const int start = static_cast<int>(found.capturedStart());
+                const int end = start + static_cast<int>(found.capturedLength()) - 1;
+                if (end < static_cast<int>(columnOf.size())) {
+                    first = columnOf[static_cast<size_t>(start)];
+                    last = columnOf[static_cast<size_t>(end)];
+                }
+                break;
+            }
+        }
+        if (first < 0)
+            return;
+        GhosttyPoint start {}, end {};
+        start.tag = end.tag = GHOSTTY_POINT_TAG_SCREEN;
+        start.value.coordinate = { static_cast<uint16_t>(first), static_cast<uint32_t>(match.y) };
+        end.value.coordinate = { static_cast<uint16_t>(last), static_cast<uint32_t>(match.y) };
+        GhosttySelection selection {};
+        if (ghostty_terminal_grid_ref(m_terminal, start, &selection.start) == GHOSTTY_SUCCESS
+                && ghostty_terminal_grid_ref(m_terminal, end, &selection.end) == GHOSTTY_SUCCESS)
+            ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_SELECTION, &selection);
+
+        // Into view, in the middle of the screen if it was out of it.
+        GhosttyTerminalScrollbar scrollbar {};
+        ghostty_terminal_get(m_terminal, GHOSTTY_TERMINAL_DATA_SCROLLBAR, &scrollbar);
+        if (match.y < static_cast<int>(scrollbar.offset) || match.y >= static_cast<int>(scrollbar.offset + scrollbar.len)) {
+            GhosttyTerminalScrollViewport behavior {};
+            behavior.tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW;
+            behavior.value.row = static_cast<size_t>(qMax(0, match.y - static_cast<int>(scrollbar.len) / 2));
+            ghostty_terminal_scroll_viewport(m_terminal, behavior);
+        }
+    }
+}
+
+bool TerminalItem::advancedHighlights(std::vector<Highlight> *out)
+{
+    if (!m_advancedPattern.isValid())
+        return !m_highlights.empty();
+    std::vector<int> columnOf;
+    for (int row = 0; row < m_rows; ++row) {
+        const QString text = rowText(GHOSTTY_POINT_TAG_VIEWPORT, static_cast<uint32_t>(row), &columnOf);
+        auto it = m_advancedPattern.globalMatch(text);
+        while (it.hasNext()) {
+            const QRegularExpressionMatch match = it.next();
+            if (match.capturedLength() == 0)
+                continue;
+            const int start = static_cast<int>(match.capturedStart());
+            const int end = start + static_cast<int>(match.capturedLength()) - 1;
+            if (end < static_cast<int>(columnOf.size()))
+                out->push_back({ row, columnOf[static_cast<size_t>(start)], columnOf[static_cast<size_t>(end)] });
+        }
+    }
+    return out->size() != m_highlights.size()
+            || !std::equal(out->begin(), out->end(), m_highlights.begin(), [](const Highlight &a, const Highlight &b) {
+                   return a.row == b.row && a.first == b.first && a.last == b.last;
+               });
 }
 
 bool TerminalItem::updateFindHighlights()

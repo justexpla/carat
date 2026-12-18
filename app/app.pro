@@ -30,6 +30,7 @@ HEADERS += \
     x11connection.h \
     fontmanager.h \
     fontlistmodel.h \
+    terminal/boxdrawing.h \
     terminal/colorschemes.h \
     terminal/notifications.h \
     terminal/ptyprocess.h \
@@ -46,6 +47,7 @@ SOURCES += main.cpp \
     trayicon.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp \
+    terminal/boxdrawing.cpp \
     terminal/colorschemes.cpp \
     terminal/notifications.cpp \
     terminal/ptyprocess.cpp \
