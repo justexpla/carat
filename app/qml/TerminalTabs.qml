@@ -340,6 +340,24 @@ Item {
         return -1
     }
 
+    // Workspaces from a settings file (see SettingsTransfer.qml), added after the open ones; with
+    // workspaces off, their tabs go to the current one.
+    function importWorkspaces(workspaces) {
+        for (var w = 0; w < workspaces.length; w++) {
+            var tabs = workspaces[w].tabs || []
+            if (tabs.length === 0)
+                continue
+            var uid = appSettings.workspacesEnabled ? appendWorkspace(String(workspaces[w].name || "")) : currentWorkspace
+            for (var t = 0; t < tabs.length; t++) {
+                var entry = newTabEntry(String(tabs[t].dir || ""), String(tabs[t].title || ""), uid)
+                tabsModel.append(entry)
+                if (t === 0 && appSettings.workspacesEnabled)
+                    workspacesModel.setProperty(workspaceIndex(uid), "lastTab", entry.uid)
+            }
+        }
+        appRoot.scheduleSessionSave()
+    }
+
     // A tab asked for from outside (a click on its desktop notification): its workspace, the tab
     // and the window come to the front.
     function showTabFromOutside(index) {

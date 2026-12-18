@@ -534,4 +534,34 @@ SettingsPage {
             }
         }
     }
+
+    GroupBox {
+        Layout.fillWidth: true
+        title: qsTr("Settings file")
+        padding: appSettings.defaultMargin
+
+        ColumnLayout {
+            anchors.fill: parent
+            RowLayout {
+                Button {
+                    text: qsTr("Export...")
+                    onClicked: settingsTransfer.openExport()
+                }
+                Button {
+                    text: qsTr("Import...")
+                    onClicked: settingsTransfer.openImport()
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: qsTr("To take the settings to another computer.")
+            }
+        }
+    }
+
+    SettingsTransfer {
+        id: settingsTransfer
+    }
 }

@@ -33,6 +33,9 @@ public:
     Q_INVOKABLE QStringList listFiles(const QString &dir, const QString &pattern) const;
     /** The text of a file chosen in a file dialog, which gives a file:// URL. */
     Q_INVOKABLE QString readUrl(const QUrl &url) const;
+    Q_INVOKABLE bool writeUrl(const QUrl &url, const QString &text) const;
+    // An existing file that can be run (e.g. a shell from another machine's settings).
+    Q_INVOKABLE bool isExecutable(const QString &path) const;
     Q_INVOKABLE bool dirExists(const QString &path) const;
 
 private:

@@ -72,6 +72,17 @@ QString ConfigFiles::readUrl(const QUrl &url) const
     return readText(url.toLocalFile());
 }
 
+bool ConfigFiles::writeUrl(const QUrl &url, const QString &text) const
+{
+    return writeText(url.toLocalFile(), text);
+}
+
+bool ConfigFiles::isExecutable(const QString &path) const
+{
+    const QFileInfo info(path);
+    return !path.isEmpty() && info.isFile() && info.isExecutable();
+}
+
 bool ConfigFiles::dirExists(const QString &path) const
 {
     return !path.isEmpty() && QFileInfo(path).isDir();

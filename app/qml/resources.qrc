@@ -31,6 +31,7 @@
         <file>WorkspacesButton.qml</file>
         <file>WorkspacesPopup.qml</file>
         <file>SettingsPage.qml</file>
+        <file>SettingsTransfer.qml</file>
         <file>SettingsWorkspacesTab.qml</file>
         <file>SettingsHotkeysTab.qml</file>
         <file>images/menu.svg</file>

@@ -101,6 +101,10 @@ ApplicationWindow {
     // Tabs to open instead of a single new one (see appRoot.restoreSession()).
     property var initialSession: null
 
+    function importWorkspaces(workspaces) {
+        terminalTabs.importWorkspaces(workspaces)
+    }
+
     function saveTabContents() {
         terminalTabs.saveContents()
     }
