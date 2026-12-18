@@ -1,4 +1,5 @@
 #include "globalshortcut.h"
+#include "portalshortcut.h"
 #include "x11connection.h"
 
 #include <QKeySequence>
@@ -161,6 +162,24 @@ bool isModifierKey(int key)
 GlobalShortcut::GlobalShortcut(QObject *parent)
     : QObject(parent)
 {
+    // CARAT_HOTKEY_BACKEND=x11|portal overrides the choice (for testing).
+    const QString forced = QString::fromLocal8Bit(qgetenv("CARAT_HOTKEY_BACKEND"));
+    if (forced == QLatin1String("x11") || (forced.isEmpty() && !isWaylandSession() && x11Connection()))
+        m_backend = QStringLiteral("x11");
+    else
+        m_backend = QStringLiteral("none");
+
+    if (m_backend != QLatin1String("x11") && forced != QLatin1String("none")) {
+        m_portal = new PortalShortcut(this);
+        if (m_portal->available()) {
+            m_backend = QStringLiteral("portal");
+            connect(m_portal, &PortalShortcut::activated, this, &GlobalShortcut::activated);
+            connect(m_portal, &PortalShortcut::changed, this, &GlobalShortcut::updateGrab);
+            // The key itself may change while the status stays the same.
+            connect(m_portal, &PortalShortcut::changed, this, &GlobalShortcut::statusChanged);
+        }
+    }
+
     QCoreApplication::instance()->installNativeEventFilter(this);
     m_grabTimer.setSingleShot(true);
     m_grabTimer.setInterval(50);
@@ -301,10 +320,54 @@ void GlobalShortcut::ungrab()
     m_keyDown = false;
 }
 
+bool GlobalShortcut::isWaylandSession()
+{
+    return qgetenv("XDG_SESSION_TYPE") == "wayland" || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY");
+}
+
+QString GlobalShortcut::backend() const
+{
+    return m_backend;
+}
+
+QString GlobalShortcut::portalTrigger() const
+{
+    return m_backend == QLatin1String("portal") ? m_portal->trigger() : QString();
+}
+
+bool GlobalShortcut::canConfigure() const
+{
+    return m_backend == QLatin1String("portal") && m_portal->canConfigure();
+}
+
+void GlobalShortcut::configure()
+{
+    if (canConfigure())
+        m_portal->configure();
+}
+
 void GlobalShortcut::updateGrab()
 {
     ungrab();
     m_grabTimer.stop();
+
+    // The desktop owns the key: the first sequence only suggests it, the user changes it there.
+    if (m_backend == QLatin1String("portal")) {
+        // Later, not now: on startup the saved hotkey is not loaded yet (bound once per run).
+        if (m_portal->trigger().isEmpty() && m_portal->errorString().isEmpty() && !m_sequence.isEmpty())
+            QTimer::singleShot(0, m_portal, [this]() { m_portal->bind(m_sequence); });
+        setStatus(!m_portal->trigger().isEmpty(), m_portal->errorString());
+        return;
+    }
+    if (m_backend == QLatin1String("none")) {
+        // The command to bind: the AppImage itself (APPIMAGE), not the program mounted inside it.
+        QString program = QString::fromLocal8Bit(qgetenv("APPIMAGE"));
+        if (program.isEmpty())
+            program = QCoreApplication::applicationFilePath();
+        setStatus(false, tr("Global hotkeys are not available here: assign “%1 --toggle” to a key "
+                            "in the keyboard settings of the system.").arg(program));
+        return;
+    }
 
     if (!m_enabled || m_sequence.isEmpty()) {
         setStatus(false, QString());
@@ -368,7 +431,7 @@ bool GlobalShortcut::nativeEventFilter(const QByteArray &eventType, void *messag
 {
     Q_UNUSED(result);
 #ifdef CARAT_HAVE_XCB
-    if (!m_keycode || eventType != "xcb_generic_event_t")
+    if (!m_keycode || m_backend != QLatin1String("x11") || eventType != "xcb_generic_event_t")
         return false;
 
     auto *event = static_cast<xcb_generic_event_t *>(message);

@@ -115,9 +115,66 @@ bool TaskbarHint::eventFilter(QObject *watched, QEvent *event)
 {
     // QWindow gets the Show event before it is mapped: the state is in place before the window
     // manager sees the window, so no taskbar button flashes.
-    if (watched == m_window && event->type() == QEvent::Show)
+    if (watched == m_window && event->type() == QEvent::Show) {
         apply();
+        m_askWhenExposed = true;
+    }
+    // The very first time the window is shown the window manager (muffin, mutter) ignores that
+    // state: once the window is on screen it is asked again, the way a mapped window should be.
+    if (watched == m_window && event->type() == QEvent::Expose && m_askWhenExposed && m_window->isExposed()) {
+        m_askWhenExposed = false;
+        apply();
+    }
     return QObject::eventFilter(watched, event);
+}
+
+void TaskbarHint::activate()
+{
+    if (!m_window)
+        return;
+    m_window->requestActivate();
+#ifdef CARAT_HAVE_XCB
+    if (!x11Connection())
+        return;
+    // A connection of its own, so that waiting for the event below takes none from Qt.
+    xcb_connection_t *connection = xcb_connect(nullptr, nullptr);
+    if (xcb_connection_has_error(connection)) {
+        xcb_disconnect(connection);
+        return;
+    }
+    const xcb_window_t root = x11RootWindow(connection);
+
+    // The X server's time now: from the event of a property change on a window of our own.
+    const xcb_window_t clock = xcb_generate_id(connection);
+    const uint32_t mask = XCB_EVENT_MASK_PROPERTY_CHANGE;
+    xcb_create_window(connection, XCB_COPY_FROM_PARENT, clock, root, -1, -1, 1, 1, 0,
+                      XCB_WINDOW_CLASS_INPUT_ONLY, XCB_COPY_FROM_PARENT, XCB_CW_EVENT_MASK, &mask);
+    xcb_change_property(connection, XCB_PROP_MODE_APPEND, clock, XCB_ATOM_WM_NAME, XCB_ATOM_STRING, 8, 0, nullptr);
+    xcb_flush(connection);
+    xcb_timestamp_t time = XCB_CURRENT_TIME;
+    while (xcb_generic_event_t *event = xcb_wait_for_event(connection)) {
+        const bool found = (event->response_type & ~0x80) == XCB_PROPERTY_NOTIFY;
+        if (found)
+            time = reinterpret_cast<xcb_property_notify_event_t *>(event)->time;
+        free(event);
+        if (found)
+            break;
+    }
+
+    xcb_client_message_event_t message = {};
+    message.response_type = XCB_CLIENT_MESSAGE;
+    message.format = 32;
+    message.window = xcb_window_t(m_window->winId());
+    message.type = internAtom(connection, "_NET_ACTIVE_WINDOW");
+    message.data.data32[0] = 2; // from a pager or taskbar
+    message.data.data32[1] = time;
+    xcb_send_event(connection, 0, root,
+                   XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
+                   reinterpret_cast<const char *>(&message));
+    xcb_destroy_window(connection, clock);
+    xcb_flush(connection);
+    xcb_disconnect(connection);
+#endif
 }
 
 void TaskbarHint::apply()

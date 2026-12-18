@@ -34,8 +34,31 @@ static QString optionValue(const QStringList &args, const QString &name, const Q
     return index != -1 && index + 1 < args.size() ? args[index + 1] : defaultValue;
 }
 
+// Commands for a carat that is already running; without one, a new launch shows the terminal.
+static QByteArray commandFromArguments(int argc, char *argv[])
+{
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-e"))
+            break;
+        if (!strcmp(argv[i], "--toggle"))
+            return "toggle";
+        if (!strcmp(argv[i], "--show"))
+            return "show";
+        if (!strcmp(argv[i], "--hide"))
+            return "hide";
+    }
+    return "show";
+}
+
 int main(int argc, char *argv[])
 {
+    // On Wayland carat runs through XWayland: only there can a window put itself at the edge of the
+    // screen, above the others and out of the taskbar, as a drop-down terminal does. (QT_QPA_PLATFORM
+    // set by the user wins: QT_QPA_PLATFORM=wayland runs it natively, without those.)
+    if (GlobalShortcut::isWaylandSession() && qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")
+            && !qEnvironmentVariableIsEmpty("DISPLAY"))
+        qputenv("QT_QPA_PLATFORM", "xcb");
+
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::Round);
 
 #if defined(Q_OS_MAC)
@@ -52,7 +75,9 @@ int main(int argc, char *argv[])
 
     if (argc>1 && (!strcmp(argv[1],"-h") || !strcmp(argv[1],"--help"))) {
         QTextStream cout(stdout, QIODevice::WriteOnly);
-        cout << "Usage: " << argv[0] << " [--default-settings] [--workdir <dir>] [-p|--profile <prof>] [--hidden] [--verbose] [-h|--help] [-v|--version] [-e <cmd>]" << Qt::endl;
+        cout << "Usage: " << argv[0] << " [--toggle|--show|--hide] [--default-settings] [--workdir <dir>] [-p|--profile <prof>] [--hidden] [--verbose] [-h|--help] [-v|--version] [-e <cmd>]" << Qt::endl;
+        cout << "  --toggle            Show or hide the running carat (to bind to a key in the system settings, e.g. on Wayland)." << Qt::endl;
+        cout << "  --show, --hide      Show or hide the running carat." << Qt::endl;
         cout << "  --default-settings  Run carat with the default settings; the saved ones are left alone." << Qt::endl;
         cout << "  --workdir <dir>     Change working directory to 'dir'" << Qt::endl;
         cout << "  -e <cmd>            Command to execute. This option will catch all following arguments, so use it as the last option." << Qt::endl;
@@ -84,8 +109,9 @@ int main(int argc, char *argv[])
 
     KDSingleApplication singleApp(QStringLiteral("carat"));
 
+    const QByteArray instanceCommand = commandFromArguments(argc, argv);
     if (!singleApp.isPrimaryInstance()) {
-        if (singleApp.sendMessage("new-window"))
+        if (singleApp.sendMessage(instanceCommand))
             return 0;
         qWarning() << "KDSingleApplication: primary not reachable, continuing as independent instance.";
     }
@@ -154,15 +180,17 @@ int main(int argc, char *argv[])
     // Quit the application when the engine closes.
     QObject::connect(&engine, &QQmlApplicationEngine::quit, &app, &QCoreApplication::quit);
 
-    // `carat` launched while already running: the running one shows its window.
-    auto showWindow = [&engine]() {
-        QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "showWindow", Qt::QueuedConnection);
+    // `carat` launched while already running: the running one shows its window, or does what
+    // --toggle, --show or --hide asks.
+    auto runCommand = [&engine](const QByteArray &message) {
+        QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "runCommand", Qt::QueuedConnection,
+                                  Q_ARG(QVariant, QString::fromUtf8(message)));
     };
-    QObject::connect(&singleApp, &KDSingleApplication::messageReceived, &app, showWindow);
+    QObject::connect(&singleApp, &KDSingleApplication::messageReceived, &app, runCommand);
 
 #if defined(Q_OS_MAC)
     QMenu *dockMenu = new QMenu(nullptr);
-    dockMenu->addAction(QObject::tr("Show"), showWindow);
+    dockMenu->addAction(QObject::tr("Show"), [runCommand]() { runCommand("show"); });
     dockMenu->setAsDockMenu();
 #endif
 

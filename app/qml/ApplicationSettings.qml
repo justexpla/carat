@@ -55,7 +55,7 @@ QtObject {
 
     // CARAT SETTINGS /////////////////////////////////////////////////////////
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
-    property string toggleShortcut: "F10"
+    property string toggleShortcut: "F12"
     // The drop-down window, like in Guake: its size in percent of the screen, at the top or the
     // bottom edge, and at the left, in the middle or at the right when narrower than the screen.
     property real windowHeightPercent: 50
