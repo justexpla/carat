@@ -10,13 +10,13 @@
 
 namespace {
 
-// The program to start: the AppImage file when running from one (APPIMAGE is set by its runtime),
-// otherwise the executable itself.
 QString executablePath()
 {
-    const QString appImage = qEnvironmentVariable("APPIMAGE");
-    return appImage.isEmpty() ? QCoreApplication::applicationFilePath() : appImage;
+    return Autostart::programPath();
 }
+
+// Marks the applications menu entry written by carat (see Autostart::addToApplicationsMenu()).
+const QLatin1String kMenuEntryMark("X-carat-AppImage=true");
 
 // Quoting rules of the Exec key in the Desktop Entry Specification.
 QString quoteForExec(const QString &argument)
@@ -45,6 +45,77 @@ QString programOfEntry(const QString &entry)
 }
 
 } // namespace
+
+QString Autostart::programPath()
+{
+    // APPIMAGE is set by the runtime of the AppImage.
+    static const QString path = [] {
+        const QString appImage = qEnvironmentVariable("APPIMAGE");
+        return appImage.isEmpty() ? QCoreApplication::applicationFilePath() : appImage;
+    }();
+    return path;
+}
+
+void Autostart::forgetAppImageEnvironment()
+{
+    programPath();
+    for (const char *name : { "APPIMAGE", "APPDIR", "ARGV0", "OWD" })
+        qunsetenv(name);
+}
+
+void Autostart::addToApplicationsMenu()
+{
+#if defined(Q_OS_LINUX)
+    if (qEnvironmentVariableIsEmpty("APPIMAGE"))
+        return;
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    const QString entryPath = dataDir + QLatin1String("/applications/carat.desktop");
+
+    QFile existing(entryPath);
+    if (existing.open(QIODevice::ReadOnly)) {
+        const QString entry = QString::fromUtf8(existing.readAll());
+        existing.close();
+        const QString program = programOfEntry(entry);
+        if (!entry.contains(kMenuEntryMark) || (!program.isEmpty() && QFileInfo::exists(program)))
+            return;
+    }
+
+    // The icon, in the sizes carat has, where the desktop looks for "carat".
+    for (int size : { 32, 64, 128, 256 }) {
+        const QString iconDir = dataDir + QStringLiteral("/icons/hicolor/%1x%1/apps").arg(size);
+        QDir().mkpath(iconDir);
+        const QString iconPath = iconDir + QLatin1String("/carat.png");
+        QFile::remove(iconPath);
+        QFile::copy(QStringLiteral(":/icons/carat-%1.png").arg(size), iconPath);
+        QFile::setPermissions(iconPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup
+                                        | QFileDevice::ReadOther);
+    }
+
+    const QString program = quoteForExec(programPath());
+    const QString entry = QStringLiteral(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=carat\n"
+            "GenericName=Terminal emulator\n"
+            "Comment=CRT-style drop-down terminal\n"
+            "Exec=%1\n"
+            "Icon=carat\n"
+            "Terminal=false\n"
+            "Categories=System;TerminalEmulator;\n"
+            "Keywords=shell;prompt;command;commandline;terminal;\n"
+            "StartupWMClass=carat\n"
+            "Actions=toggle;\n"
+            "%2\n"
+            "\n"
+            "[Desktop Action toggle]\n"
+            "Name=Show / hide\n"
+            "Exec=%1 --toggle\n").arg(program, kMenuEntryMark);
+    QDir().mkpath(QFileInfo(entryPath).absolutePath());
+    QSaveFile file(entryPath);
+    if (file.open(QIODevice::WriteOnly) && file.write(entry.toUtf8()) >= 0)
+        file.commit();
+#endif
+}
 
 Autostart::Autostart(QObject *parent)
     : QObject(parent)

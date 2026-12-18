@@ -1,4 +1,5 @@
 #include "globalshortcut.h"
+#include "autostart.h"
 #include "portalshortcut.h"
 #include "x11connection.h"
 
@@ -360,10 +361,8 @@ void GlobalShortcut::updateGrab()
         return;
     }
     if (m_backend == QLatin1String("none")) {
-        // The command to bind: the AppImage itself (APPIMAGE), not the program mounted inside it.
-        QString program = QString::fromLocal8Bit(qgetenv("APPIMAGE"));
-        if (program.isEmpty())
-            program = QCoreApplication::applicationFilePath();
+        // The command to bind: the AppImage itself, not the program mounted inside it.
+        const QString program = Autostart::programPath();
         setStatus(false, tr("Global hotkeys are not available here: assign “%1 --toggle” to a key "
                             "in the keyboard settings of the system.").arg(program));
         return;

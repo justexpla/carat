@@ -17,6 +17,18 @@ class Autostart : public QObject
 public:
     explicit Autostart(QObject *parent = nullptr);
 
+    // The program to start: the AppImage file when running from one, otherwise the executable.
+    // Read once: main() then removes the AppImage variables, which shells started by carat must
+    // not inherit (programs started from them would take carat's AppImage for their own).
+    static QString programPath();
+    static void forgetAppImageEnvironment();
+
+    // Running from an AppImage, nothing puts carat in the applications menu: it adds itself there
+    // (~/.local/share/applications/carat.desktop and its icon), the way many AppImages do. Like the
+    // autostart entry, an entry of a program that still exists is left alone, and one without
+    // carat's mark (edited by hand, or from a package) is never touched.
+    static void addToApplicationsMenu();
+
     bool enabled() const;
     void setEnabled(bool enabled);
     bool supported() const;
