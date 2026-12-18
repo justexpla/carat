@@ -52,6 +52,15 @@ ShaderTerminal {
         onFindFinished: (found, index, total) => mainShader.findFinished(found, index, total)
     }
 
+    // Over the screen, not through the effects (see TerminalScrollbar.qml).
+    TerminalScrollbar {
+        terminal: terminal.mainTerminal
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.margins: 2
+    }
+
     // See PreprocessedTerminal.find().
     function find(text, direction) {
         terminal.find(text, direction)

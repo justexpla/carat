@@ -91,6 +91,8 @@ QtObject {
     property bool showInTaskbar: false
     // Lines kept above the screen for scrolling back, in every tab (Guake's "scrollback lines").
     property int scrollbackLines: 1000
+    // The terminal's scroll bar: "auto" (while scrolling, or with the pointer over it), "always" or "off".
+    property string scrollbarMode: "auto"
     // Mouse wheel step = this many lines; touchpad scrolling follows proportionally.
     property int scrollLinesPerWheelStep: 3
     // Button with the context menu at the very edge of the tab bar: "left", "right" or "off".
@@ -263,6 +265,7 @@ QtObject {
         "showInTaskbar",
         "scrollLinesPerWheelStep",
         "scrollbackLines",
+        "scrollbarMode",
         "menuButtonPosition",
         "workspacesEnabled",
         "workspacesButtonPosition",
