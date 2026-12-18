@@ -89,6 +89,8 @@ QtObject {
     property bool showTrayIcon: true
     // Like Guake, the terminal is not in the taskbar by default.
     property bool showInTaskbar: false
+    // Lines kept above the screen for scrolling back, in every tab (Guake's "scrollback lines").
+    property int scrollbackLines: 1000
     // Mouse wheel step = this many lines; touchpad scrolling follows proportionally.
     property int scrollLinesPerWheelStep: 3
     // Button with the context menu at the very edge of the tab bar: "left", "right" or "off".
@@ -260,6 +262,7 @@ QtObject {
         "showTrayIcon",
         "showInTaskbar",
         "scrollLinesPerWheelStep",
+        "scrollbackLines",
         "menuButtonPosition",
         "workspacesEnabled",
         "workspacesButtonPosition",

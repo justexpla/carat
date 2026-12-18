@@ -139,6 +139,7 @@ Item{
 
         session: QMLTermSession {
             id: ksession
+            historySize: appSettings.scrollbackLines
 
             onFinished: {
                 terminalContainer.sessionFinished()

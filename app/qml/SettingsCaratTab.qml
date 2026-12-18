@@ -139,6 +139,27 @@ SettingsPage {
             }
 
             Label {
+                text: qsTr("Scrollback lines")
+            }
+            RowLayout {
+                SpinBox {
+                    id: scrollbackBox
+                    from: 100
+                    to: 100000
+                    stepSize: 1000
+                    editable: true
+                    value: appSettings.scrollbackLines
+                    onValueModified: appSettings.scrollbackLines = value
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("Kept in memory for every tab: a few thousand lines take a few MB.")
+                }
+            }
+
+            Label {
                 text: qsTr("Open new tabs")
             }
             ComboBox {
@@ -159,7 +180,8 @@ SettingsPage {
             }
 
             Label {
-                text: qsTr("Find bar (Ctrl+Shift+F)")
+                text: appSettings.hotkeyList.sequences.find !== ""
+                      ? qsTr("Find bar (%1)").arg(appSettings.hotkeyList.sequences.find) : qsTr("Find bar")
             }
             ComboBox {
                 Layout.fillWidth: true

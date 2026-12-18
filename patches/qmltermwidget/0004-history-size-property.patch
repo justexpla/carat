@@ -1,0 +1,12 @@
+carat: the scrollback size (lines kept above the screen) can be set from QML.
+
+--- a/lib/ksession.h
++++ b/lib/ksession.h
+@@ -42,6 +42,7 @@
+     Q_PROPERTY(QString  shellProgram READ getShellProgram WRITE setShellProgram)
+     Q_PROPERTY(QStringList  shellProgramArgs READ getShellProgramArgs WRITE setArgs)
+     Q_PROPERTY(QString  history READ getHistory)
++    Q_PROPERTY(int  historySize READ historySize WRITE setHistorySize NOTIFY historySizeChanged)
+     Q_PROPERTY(bool hasActiveProcess READ hasActiveProcess)
+     Q_PROPERTY(QString foregroundProcessName READ foregroundProcessName)
+     Q_PROPERTY(QString currentDir READ currentDir)
