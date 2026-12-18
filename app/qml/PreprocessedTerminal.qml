@@ -187,13 +187,18 @@ Item{
             if (defaultCmd) {
                 ksession.setShellProgram(defaultCmd);
                 ksession.setArgs(defaultCmdArgs);
-            } else if (appSettings.useCustomCommand) {
+            } else if (appSettings.useCustomCommand && appSettings.customCommand.trim() !== "") {
                 var args = Utils.tokenizeCommandLine(appSettings.customCommand);
                 ksession.setShellProgram(args[0]);
                 ksession.setArgs(args.slice(1));
             } else if (appSettings.isMacOS) {
                 // OSX Requires the following default parameters for auto login.
                 ksession.setArgs(["-i", "-l"]);
+            } else {
+                // A shell that is gone falls back to $SHELL (see Session::run of qmltermwidget).
+                var shell = appSettings.shellProgram || shells.systemShell;
+                ksession.setShellProgram(shell);
+                ksession.setArgs(appSettings.loginShell ? shells.loginArguments(shell) : []);
             }
 
             // A shell does not start in a folder that is gone (e.g. a restored tab of a deleted

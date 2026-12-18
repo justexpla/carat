@@ -120,6 +120,10 @@ QtObject {
     property real contrast: 0.80
     property real brightness: 0.5
 
+    // The shell of new tabs: empty for $SHELL, else the path of one (see Shells in shells.h);
+    // or, with useCustomCommand, a command line of the user's own.
+    property string shellProgram: ""
+    property bool loginShell: false
     property bool useCustomCommand: false
     property string customCommand: ""
 
@@ -245,6 +249,8 @@ QtObject {
         "activeProfileName",
         "useCustomCommand",
         "customCommand",
+        "shellProgram",
+        "loginShell",
         "toggleShortcut",
         "windowHeightPercent",
         "windowWidthPercent",

@@ -89,10 +89,6 @@ ApplicationWindow {
                 padding: tabButtonPadding
                 text: qsTr("Hotkeys")
             }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Advanced")
-            }
         }
 
         StackLayout {
@@ -110,7 +106,6 @@ ApplicationWindow {
             SettingsCaratTab { }
             SettingsWorkspacesTab { }
             SettingsHotkeysTab { }
-            SettingsAdvancedTab { }
         }
     }
 }

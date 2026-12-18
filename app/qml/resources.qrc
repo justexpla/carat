@@ -16,7 +16,6 @@
         <file>fonts/apple2/PrintChar21.ttf</file>
         <file>fonts/ibm-3278/3270NerdFontMono-Regular.ttf</file>
         <file>Storage.qml</file>
-        <file>SettingsAdvancedTab.qml</file>
         <file>SettingsCaratTab.qml</file>
         <file>SettingsProfilesTab.qml</file>
         <file>ShortcutButton.qml</file>

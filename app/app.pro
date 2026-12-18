@@ -21,6 +21,7 @@ HEADERS += \
     apptheme.h \
     autostart.h \
     configfiles.h \
+    shells.h \
     globalshortcut.h \
     taskbarhint.h \
     trayicon.h \
@@ -32,6 +33,7 @@ SOURCES += main.cpp \
     apptheme.cpp \
     autostart.cpp \
     configfiles.cpp \
+    shells.cpp \
     globalshortcut.cpp \
     taskbarhint.cpp \
     trayicon.cpp \
