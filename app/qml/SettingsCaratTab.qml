@@ -160,6 +160,17 @@ SettingsPage {
             }
 
             Label {
+                text: qsTr("Scroll bar")
+            }
+            ComboBox {
+                readonly property var modes: ["auto", "always", "off"]
+                Layout.fillWidth: true
+                model: [qsTr("Shown while scrolling or under the pointer"), qsTr("Always shown"), qsTr("Hidden")]
+                currentIndex: Math.max(0, modes.indexOf(appSettings.scrollbarMode))
+                onActivated: (index) => appSettings.scrollbarMode = modes[index]
+            }
+
+            Label {
                 text: qsTr("Open new tabs")
             }
             ComboBox {

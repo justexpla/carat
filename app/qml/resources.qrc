@@ -24,6 +24,7 @@
         <file>HotkeyDialog.qml</file>
         <file>FindBar.qml</file>
         <file>TerminalContainer.qml</file>
+        <file>TerminalScrollbar.qml</file>
         <file>TerminalTabs.qml</file>
         <file>TabTerminal.qml</file>
         <file>TabsBar.qml</file>
