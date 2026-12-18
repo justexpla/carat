@@ -4,6 +4,7 @@
 #include <QAbstractNativeEventFilter>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 
 // A system-wide hotkey: it fires even when none of the application's windows has focus.
 // Only X11 is supported for now; elsewhere `registered` stays false and `errorString` says why.
@@ -28,7 +29,10 @@ public:
     QString errorString() const;
 
     // Turns a QML key event into a sequence string; empty while only modifiers are pressed.
-    Q_INVOKABLE QString sequenceFromKeyEvent(int key, int modifiers) const;
+    // The same keys give the same string whatever the keyboard layout: see the .cpp.
+    Q_INVOKABLE QString sequenceFromKeyEvent(int key, int modifiers, quint32 scanCode) const;
+    // Keys that are needed for typing: a hotkey made of them would take them from the shell.
+    Q_INVOKABLE bool isTypingKey(int key, int modifiers) const;
 
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override;
 
@@ -53,6 +57,8 @@ private:
     // To tell auto-repeat from real presses: see nativeEventFilter().
     bool m_keyDown = false;
     quint32 m_lastReleaseTime = 0;
+    // Waits for a key that is still held down before grabbing it: see updateGrab().
+    QTimer m_grabTimer;
 };
 
 #endif // GLOBALSHORTCUT_H

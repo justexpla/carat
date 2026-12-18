@@ -268,20 +268,13 @@ RowLayout {
                         Layout.preferredWidth: 150
                     }
                     ShortcutButton {
-                        id: profileShortcutButton
-                        sequence: appSettings.profileShortcut(appSettings.activeProfileName)
-                        onRecorded: (sequence) => {
-                            profilesTab.errorText = ""
-                            appSettings.setProfileShortcut(appSettings.activeProfileName, sequence)
-                        }
+                        hotkeyId: appSettings.hotkeyList.profileId(appSettings.activeProfileName)
                     }
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         opacity: 0.6
-                        text: profileShortcutButton.recording
-                              ? qsTr("Press the new hotkey. Esc cancels, Backspace removes the hotkey.")
-                              : qsTr("Switches to this profile in the terminal; pressed again, back to the previous one.")
+                        text: qsTr("Switches to this profile in the terminal; pressed again, back to the previous one.")
                     }
                 }
 

@@ -170,8 +170,9 @@ Item {
             workspacesModel.setProperty(w, "lastTab", tab.uid)
     }
 
-    function addTab() {
-        var dir = newTabDir(currentIndex)
+    // folder: where the tab starts; without it, as the Carat settings say.
+    function addTab(folder) {
+        var dir = folder || newTabDir(currentIndex)
         var siblings = tabsOf(currentWorkspace)
         var position = appSettings.newTabPosition === "afterCurrent" && currentIndex >= 0 && currentIndex < tabsModel.count
                 ? currentIndex + 1
@@ -181,11 +182,23 @@ Item {
         appRoot.scheduleSessionSave()
     }
 
-    // Alt+1..9: the n-th tab of the current workspace (from 0).
+    // The n-th tab of the current workspace (from 0).
     function selectTabInWorkspace(n) {
         var list = tabsOf(currentWorkspace)
         if (n >= 0 && n < list.length)
             currentIndex = list[n]
+    }
+
+    // Next (1) or previous (-1) tab of the current workspace, round the list.
+    function switchTabBy(step) {
+        var list = tabsOf(currentWorkspace)
+        var n = list.length
+        currentIndex = list[((list.indexOf(currentIndex) + step) % n + n) % n]
+    }
+
+    // Moves the current tab one place to the right (1) or left (-1) in its workspace.
+    function moveCurrentTabBy(step) {
+        moveTab(currentIndex, neighbourInWorkspace(currentIndex, step))
     }
 
     function renameTab(index) {

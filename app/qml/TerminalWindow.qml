@@ -179,7 +179,7 @@ ApplicationWindow {
         id: fullscreenAction
         text: qsTr("Fullscreen")
         enabled: !appSettings.isMacOS
-        shortcut: StandardKey.FullScreen
+        shortcut: appSettings.hotkeyList.sequences.fullscreen
         onTriggered: fullscreen = !fullscreen
         checkable: true
         checked: fullscreen
@@ -187,40 +187,41 @@ ApplicationWindow {
     Action {
         id: quitAction
         text: qsTr("Quit")
-        shortcut: appSettings.isMacOS ? StandardKey.Close : "Ctrl+Shift+Q"
+        shortcut: appSettings.hotkeyList.sequences.quit
         onTriggered: appRoot.quit()
     }
     Action {
         id: showsettingsAction
         text: qsTr("Settings")
+        shortcut: appSettings.hotkeyList.sequences.settings
         onTriggered: showDialog(settingsWindow)
     }
     Action {
         id: copyAction
         text: qsTr("Copy")
-        shortcut: appSettings.isMacOS ? StandardKey.Copy : "Ctrl+Shift+C"
+        shortcut: appSettings.hotkeyList.sequences.copy
     }
     Action {
         id: pasteAction
         text: qsTr("Paste")
-        shortcut: appSettings.isMacOS ? StandardKey.Paste : "Ctrl+Shift+V"
+        shortcut: appSettings.hotkeyList.sequences.paste
     }
     Action {
         id: findAction
         text: qsTr("Find...")
-        shortcut: appSettings.isMacOS ? StandardKey.Find : "Ctrl+Shift+F"
+        shortcut: appSettings.hotkeyList.sequences.find
         onTriggered: terminalTabs.openFind()
     }
     Action {
         id: zoomIn
         text: qsTr("Zoom In")
-        shortcut: StandardKey.ZoomIn
+        shortcut: appSettings.hotkeyList.sequences.zoomIn
         onTriggered: appSettings.incrementScaling()
     }
     Action {
         id: zoomOut
         text: qsTr("Zoom Out")
-        shortcut: StandardKey.ZoomOut
+        shortcut: appSettings.hotkeyList.sequences.zoomOut
         onTriggered: appSettings.decrementScaling()
     }
     Action {
@@ -231,13 +232,13 @@ ApplicationWindow {
     Action {
         id: newTabAction
         text: qsTr("New Tab")
-        shortcut: appSettings.isMacOS ? "Meta+T" : "Ctrl+Shift+T"
+        shortcut: appSettings.hotkeyList.sequences.newTab
         onTriggered: terminalTabs.addTab()
     }
     Action {
         id: closeTabAction
         text: qsTr("Close Tab")
-        shortcut: appSettings.isMacOS ? "Meta+W" : "Ctrl+Shift+W"
+        shortcut: appSettings.hotkeyList.sequences.closeTab
         onTriggered: terminalTabs.closeTab(terminalTabs.currentIndex)
     }
     // Profile hotkeys (see appSettings.profileShortcuts), as many as there are. Each Shortcut sits
@@ -254,30 +255,45 @@ ApplicationWindow {
             }
         }
     }
-    // Alt+1..9: the n-th tab (of the current workspace).
+    // The hotkeys without a menu item of their own (the others are in the actions above): what they
+    // do, by their names in Hotkeys.qml.
+    readonly property var hotkeyHandlers: ({
+        "newTabHome": () => terminalTabs.addTab(homeDir),
+        "renameTab": () => terminalTabs.renameTab(terminalTabs.currentIndex),
+        "previousTab": () => terminalTabs.switchTabBy(-1),
+        "previousTabAlt": () => terminalTabs.switchTabBy(-1),
+        "nextTab": () => terminalTabs.switchTabBy(1),
+        "nextTabAlt": () => terminalTabs.switchTabBy(1),
+        "moveTabLeft": () => terminalTabs.moveCurrentTabBy(-1),
+        "moveTabRight": () => terminalTabs.moveCurrentTabBy(1),
+        "zoomInAlt": () => appSettings.incrementScaling(),
+        "previousWorkspace": () => terminalTabs.switchWorkspaceBy(-1),
+        "nextWorkspace": () => terminalTabs.switchWorkspaceBy(1),
+        "newWorkspace": () => terminalTabs.createWorkspace()
+    })
+    Repeater {
+        model: Object.keys(terminalWindow.hotkeyHandlers)
+        delegate: Item {
+            required property string modelData
+            Shortcut {
+                sequence: appSettings.hotkeyList.sequences[modelData]
+                enabled: appSettings.workspacesEnabled || !modelData.endsWith("Workspace")
+                context: Qt.WindowShortcut
+                onActivated: terminalWindow.hotkeyHandlers[modelData]()
+            }
+        }
+    }
+    // The n-th tab (of the current workspace).
     Repeater {
         model: 9
         delegate: Item {
             required property int index
             Shortcut {
-                sequence: (appSettings.isMacOS ? "Meta+" : "Alt+") + (index + 1)
+                sequence: appSettings.hotkeyList.sequences["tab" + (index + 1)]
                 context: Qt.WindowShortcut
                 onActivated: terminalTabs.selectTabInWorkspace(index)
             }
         }
-    }
-    // Previous / next workspace.
-    Shortcut {
-        sequence: "Ctrl+Alt+PgUp"
-        enabled: appSettings.workspacesEnabled
-        context: Qt.WindowShortcut
-        onActivated: terminalTabs.switchWorkspaceBy(-1)
-    }
-    Shortcut {
-        sequence: "Ctrl+Alt+PgDown"
-        enabled: appSettings.workspacesEnabled
-        context: Qt.WindowShortcut
-        onActivated: terminalTabs.switchWorkspaceBy(1)
     }
     TerminalTabs {
         id: terminalTabs

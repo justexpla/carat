@@ -4,6 +4,9 @@ FROM ubuntu:22.04
 
 ARG QT_VERSION=6.10.0
 ARG AQT_VERSION=3.3.0
+# A fixed mirror: download.qt.io redirects to a nearby one, and some refuse the installer
+# (ftp.icm.edu.pl answers it with 403, which aqt reports as a corrupted archive).
+ARG QT_BASE=https://ftp.fau.de/qtproject/
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -23,7 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN pip3 install --no-cache-dir "aqtinstall==${AQT_VERSION}" \
     && cd /tmp \
-    && aqt install-qt linux desktop "${QT_VERSION}" linux_gcc_64 \
+    && aqt install-qt --base "${QT_BASE}" linux desktop "${QT_VERSION}" linux_gcc_64 \
         -m qt5compat qtshadertools -O /opt/Qt \
     && ln -s "/opt/Qt/${QT_VERSION}/gcc_64" /opt/qt \
     && rm -f /tmp/aqtinstall.log
