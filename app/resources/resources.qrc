@@ -1,0 +1,84 @@
+<RCC>
+    <qresource prefix="/">
+        <file>fonts/apple2/PrintChar21.ttf</file>
+        <file>fonts/ibm-3278/3270NerdFontMono-Regular.ttf</file>
+        <file>images/menu.svg</file>
+        <file>images/workspaces.svg</file>
+        <file>images/allNoise512.png</file>
+        <file>fonts/fixedsys-excelsior/FSEX301-L2.ttf</file>
+        <file>fonts/cozette/CozetteVector.ttf</file>
+        <file>fonts/greybeard/Greybeard-16px.ttf</file>
+        <file>fonts/gohu/GohuFont11NerdFontMono-Regular.ttf</file>
+        <file>fonts/hack/HackNerdFontMono-Regular.ttf</file>
+        <file>fonts/fira-code/FiraCodeNerdFontMono-Regular.ttf</file>
+        <file>fonts/bigblue-terminal/BigBlueTerm437NerdFontMono-Regular.ttf</file>
+        <file>fonts/iosevka/IosevkaTermNerdFontMono-Regular.ttf</file>
+        <file>fonts/fonts.json</file>
+        <file>fonts/jetbrains-mono/JetBrainsMonoNerdFontMono-Regular.ttf</file>
+        <file alias="color-schemes/BlackOnLightYellow.colorscheme">color-schemes/BlackOnLightYellow.colorscheme</file>
+        <file alias="color-schemes/BlackOnRandomLight.colorscheme">color-schemes/BlackOnRandomLight.colorscheme</file>
+        <file alias="color-schemes/BlackOnWhite.colorscheme">color-schemes/BlackOnWhite.colorscheme</file>
+        <file alias="color-schemes/BreezeModified.colorscheme">color-schemes/BreezeModified.colorscheme</file>
+        <file alias="color-schemes/DarkPastels.colorscheme">color-schemes/DarkPastels.colorscheme</file>
+        <file alias="color-schemes/Falcon.colorscheme">color-schemes/Falcon.colorscheme</file>
+        <file alias="color-schemes/GreenOnBlack.colorscheme">color-schemes/GreenOnBlack.colorscheme</file>
+        <file alias="color-schemes/Linux.colorscheme">color-schemes/Linux.colorscheme</file>
+        <file alias="color-schemes/Solarized.colorscheme">color-schemes/Solarized.colorscheme</file>
+        <file alias="color-schemes/SolarizedLight.colorscheme">color-schemes/SolarizedLight.colorscheme</file>
+        <file alias="color-schemes/Tango.colorscheme">color-schemes/Tango.colorscheme</file>
+        <file alias="color-schemes/ThayerBright.colorscheme">color-schemes/ThayerBright.colorscheme</file>
+        <file alias="color-schemes/Ubuntu.colorscheme">color-schemes/Ubuntu.colorscheme</file>
+        <file alias="color-schemes/WhiteOnBlack.colorscheme">color-schemes/WhiteOnBlack.colorscheme</file>
+        <file alias="color-schemes/cool-retro-term.colorscheme">color-schemes/cool-retro-term.colorscheme</file>
+        <file alias="profiles/carat/01-emerald.json">profiles/carat/01-emerald.json</file>
+        <file alias="profiles/carat/02-graphite.json">profiles/carat/02-graphite.json</file>
+        <file alias="profiles/carat/03-onyx.json">profiles/carat/03-onyx.json</file>
+        <file alias="profiles/carat/04-sapphire.json">profiles/carat/04-sapphire.json</file>
+        <file alias="profiles/carat/05-ruby.json">profiles/carat/05-ruby.json</file>
+        <file alias="profiles/carat/06-topaz.json">profiles/carat/06-topaz.json</file>
+        <file alias="profiles/carat/07-pearl.json">profiles/carat/07-pearl.json</file>
+        <file alias="profiles/carat/08-amethyst.json">profiles/carat/08-amethyst.json</file>
+        <file alias="profiles/carat/09-vault.json">profiles/carat/09-vault.json</file>
+        <file alias="profiles/carat/10-mother.json">profiles/carat/10-mother.json</file>
+        <file alias="profiles/carat/11-joshua.json">profiles/carat/11-joshua.json</file>
+        <file alias="profiles/carat/12-replicant.json">profiles/carat/12-replicant.json</file>
+        <file alias="profiles/carat/13-dead-air.json">profiles/carat/13-dead-air.json</file>
+        <file alias="profiles/carat/14-electronica.json">profiles/carat/14-electronica.json</file>
+        <file alias="profiles/carat/15-press-start.json">profiles/carat/15-press-start.json</file>
+        <file alias="profiles/carat/16-pwned.json">profiles/carat/16-pwned.json</file>
+        <file alias="profiles/carat/17-oops.json">profiles/carat/17-oops.json</file>
+        <file alias="profiles/carat/18-comic-relief.json">profiles/carat/18-comic-relief.json</file>
+        <file alias="profiles/cool-retro-term/01-default-amber.json">profiles/cool-retro-term/01-default-amber.json</file>
+        <file alias="profiles/cool-retro-term/02-monochrome-green.json">profiles/cool-retro-term/02-monochrome-green.json</file>
+        <file alias="profiles/cool-retro-term/03-deep-blue.json">profiles/cool-retro-term/03-deep-blue.json</file>
+        <file alias="profiles/cool-retro-term/04-commodore-64.json">profiles/cool-retro-term/04-commodore-64.json</file>
+        <file alias="profiles/cool-retro-term/05-commodore-pet.json">profiles/cool-retro-term/05-commodore-pet.json</file>
+        <file alias="profiles/cool-retro-term/06-apple.json">profiles/cool-retro-term/06-apple.json</file>
+        <file alias="profiles/cool-retro-term/07-atari-400.json">profiles/cool-retro-term/07-atari-400.json</file>
+        <file alias="profiles/cool-retro-term/08-ibm-vga-8x16.json">profiles/cool-retro-term/08-ibm-vga-8x16.json</file>
+        <file alias="profiles/cool-retro-term/09-ibm-3278-reborn.json">profiles/cool-retro-term/09-ibm-3278-reborn.json</file>
+        <file alias="profiles/cool-retro-term/10-neon-cyan.json">profiles/cool-retro-term/10-neon-cyan.json</file>
+        <file alias="profiles/cool-retro-term/11-ghost-terminal.json">profiles/cool-retro-term/11-ghost-terminal.json</file>
+        <file alias="profiles/cool-retro-term/12-plasma.json">profiles/cool-retro-term/12-plasma.json</file>
+        <file alias="profiles/cool-retro-term/13-boring.json">profiles/cool-retro-term/13-boring.json</file>
+        <file alias="profiles/cool-retro-term/14-e-ink.json">profiles/cool-retro-term/14-e-ink.json</file>
+        <file alias="icons/carat-32.png">icons/32x32/carat.png</file>
+        <file alias="icons/carat-64.png">icons/64x64/carat.png</file>
+        <file alias="icons/carat-128.png">icons/128x128/carat.png</file>
+        <file alias="icons/carat-256.png">icons/256x256/carat.png</file>
+        <file>fonts/atari-400-800/AtariClassic-Regular.ttf</file>
+        <file>fonts/pet-me/PetMe64.ttf</file>
+        <file>fonts/pet-me/PetMe.ttf</file>
+        <file>fonts/press-start-2p/PressStart2P-Regular.ttf</file>
+        <file>fonts/comic-mono/ComicMono.ttf</file>
+        <file>fonts/terminus/TerminessNerdFontMono-Regular.ttf</file>
+        <file>fonts/departure-mono/DepartureMonoNerdFontMono-Regular.otf</file>
+        <file>fonts/opendyslexic/OpenDyslexicMNerdFontMono-Regular.otf</file>
+        <file>fonts/source-code-pro/SauceCodeProNerdFontMono-Regular.ttf</file>
+        <file>fonts/unscii/unscii-8-thin.ttf</file>
+        <file>fonts/unscii/unscii-16-full.ttf</file>
+        <file>fonts/unscii/unscii-8.ttf</file>
+        <file>fonts/oldschool-pc-fonts/PxPlus_IBM_EGA_8x8.ttf</file>
+        <file>fonts/oldschool-pc-fonts/PxPlus_IBM_VGA_8x16.ttf</file>
+    </qresource>
+</RCC>

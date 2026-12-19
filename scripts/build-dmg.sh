@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build carat.app and its DMG on macOS (Apple Silicon). Needs Qt 6 (qmake in PATH, with the
-# qtshadertools and qt5compat modules) and the Xcode command line tools.
+# Build carat.app and its DMG on macOS (Apple Silicon). Needs Qt 6 (qmake in PATH, to find it;
+# with the qtshadertools and qt5compat modules), CMake and the Xcode command line tools.
 #
 # The terminal engine, libghostty-vt, is built here with Zig, of the versions docker/Dockerfile
 # uses for Linux; GHOSTTY_VT_DIR=/prefix uses one built elsewhere instead.
@@ -74,19 +74,17 @@ if [ -z "${GHOSTTY_VT_DIR:-}" ]; then
     fi
 fi
 
-# app.pro takes it from the environment too: the subproject's qmake may not get the argument.
-export GHOSTTY_VT_DIR
-
 DMG_OUT="carat-${VERSION}-arm64.dmg"
 rm -f "$BUILD_DIR/$DMG_OUT"
 rm -rf "${BUILD_DIR:?}/$APP"
-pushd "$BUILD_DIR"
 
-# -r regenerates the Makefiles of the subprojects too, so that APP_VERSION is up to date.
-"$QT_BIN/qmake" -r CONFIG+=release GHOSTTY_VT_DIR="$GHOSTTY_VT_DIR" "$REPO_ROOT/cool-retro-term.pro"
-# APP_VERSION is baked into main.o, and make does not rebuild it when only the define changes.
-rm -f app/main.o
-make -j"$JOBS"
+cmake -S "$REPO_ROOT" -B "$BUILD_DIR/cmake" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$QT_DIR" -DGHOSTTY_VT_DIR="$GHOSTTY_VT_DIR"
+cmake --build "$BUILD_DIR/cmake" -j "$JOBS"
+# carat.app into the build folder.
+cmake --install "$BUILD_DIR/cmake" --prefix "$BUILD_DIR"
+
+pushd "$BUILD_DIR"
 
 "$QT_BIN/macdeployqt" "$APP" -qmldir="$QML_DIR"
 

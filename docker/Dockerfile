@@ -68,3 +68,7 @@ ENV PATH=/opt/qt/bin:$PATH \
     LD_LIBRARY_PATH=/opt/qt/lib \
     # There is no FUSE in the container: linuxdeploy has to unpack itself.
     APPIMAGE_EXTRACT_AND_RUN=1
+
+# CMake and Ninja for carat's own build (Ubuntu 22.04 has an older CMake). Last, so that adding
+# them did not invalidate the layers of Qt and libghostty-vt.
+RUN pip3 install --no-cache-dir "cmake==3.31.*" ninja

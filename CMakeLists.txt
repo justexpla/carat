@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.21)
+
+# carat's version: the VERSION file. A change of it reconfigures the build.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" CARAT_VERSION LIMIT_COUNT 1)
+if(NOT CARAT_VERSION)
+    set(CARAT_VERSION "unknown")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+
+project(carat LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network DBus Qml Quick QuickControls2 ShaderTools)
+qt_standard_project_setup(REQUIRES 6.8)
+
+add_subdirectory(app)

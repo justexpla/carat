@@ -23,15 +23,10 @@ mkdir -p "$BUILD_DIR"
 rm -rf "$APPDIR"
 pushd "$BUILD_DIR"
 
-# -r regenerates the Makefiles of the subprojects too, so that APP_VERSION is up to date.
-qmake -r "$REPO_ROOT/cool-retro-term.pro"
-# APP_VERSION is baked into main.o, and make does not rebuild it when only the define changes.
-rm -f app/main.o
-make -j"$(nproc)"
-
-# Install targets from subprojects (the top-level install only installs the desktop file).
-make -C app install INSTALL_ROOT="$APPDIR"
-make install INSTALL_ROOT="$APPDIR"
+cmake -S "$REPO_ROOT" -B "$BUILD_DIR/cmake" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$QTDIR" -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build "$BUILD_DIR/cmake" -j "$(nproc)"
+DESTDIR="$APPDIR" cmake --install "$BUILD_DIR/cmake"
 
 popd
 
@@ -56,7 +51,7 @@ fi
 export QML_SOURCES_PATHS="$REPO_ROOT/app"
 
 # linuxdeploy wants the icon file named after the Icon= key of the desktop file.
-cp "$REPO_ROOT/app/icons/256x256/carat.png" "$BUILD_DIR/carat.png"
+cp "$REPO_ROOT/app/resources/icons/256x256/carat.png" "$BUILD_DIR/carat.png"
 
 pushd "$BUILD_DIR"
 

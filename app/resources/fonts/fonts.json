@@ -1,0 +1,30 @@
+{
+  "fonts": [
+    {"id": "TERMINESS_SCALED", "title": "Terminess", "file": "terminus/TerminessNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 12, "lowResolution": true},
+    {"id": "BIGBLUE_TERMINAL_SCALED", "title": "BigBlue Terminal", "file": "bigblue-terminal/BigBlueTerm437NerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 12, "lowResolution": true},
+    {"id": "EXCELSIOR_SCALED", "title": "Fixedsys Excelsior", "file": "fixedsys-excelsior/FSEX301-L2.ttf", "baseWidth": 1.0, "pixelSize": 16, "lowResolution": true, "fallback": "UNSCII_16_SCALED"},
+    {"id": "GREYBEARD_SCALED", "title": "Greybeard", "file": "greybeard/Greybeard-16px.ttf", "baseWidth": 1.0, "pixelSize": 16, "lowResolution": true, "fallback": "UNSCII_16_SCALED"},
+    {"id": "COMMODORE_PET_SCALED", "title": "Commodore PET", "file": "pet-me/PetMe.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "GOHU_11_SCALED", "title": "Gohu 11", "file": "gohu/GohuFont11NerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 11, "lowResolution": true},
+    {"id": "COZETTE_SCALED", "title": "Cozette", "file": "cozette/CozetteVector.ttf", "baseWidth": 1.0, "pixelSize": 13, "lowResolution": true},
+    {"id": "UNSCII_8_SCALED", "title": "Unscii 8", "file": "unscii/unscii-8.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "UNSCII_8_THIN_SCALED", "title": "Unscii 8 Thin", "file": "unscii/unscii-8-thin.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "UNSCII_16_SCALED", "title": "Unscii 16", "file": "unscii/unscii-16-full.ttf", "baseWidth": 1.0, "pixelSize": 16, "lowResolution": true, "fallback": "UNSCII_16_SCALED"},
+    {"id": "APPLE_II_SCALED", "title": "Apple ][", "file": "apple2/PrintChar21.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "ATARI_400_SCALED", "title": "Atari 400-800", "file": "atari-400-800/AtariClassic-Regular.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "COMMODORE_64_SCALED", "title": "Commodore 64", "file": "pet-me/PetMe64.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "PRESS_START_2P_SCALED", "title": "Press Start 2P", "file": "press-start-2p/PressStart2P-Regular.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED", "cellAspect": 1.0},
+    {"id": "IBM_EGA_8x8", "title": "IBM EGA 8x8", "file": "oldschool-pc-fonts/PxPlus_IBM_EGA_8x8.ttf", "baseWidth": 0.5, "pixelSize": 8, "lowResolution": true, "fallback": "UNSCII_8_SCALED"},
+    {"id": "IBM_VGA_8x16", "title": "IBM VGA 8x16", "file": "oldschool-pc-fonts/PxPlus_IBM_VGA_8x16.ttf", "baseWidth": 1.0, "pixelSize": 16, "lowResolution": true, "fallback": "UNSCII_16_SCALED"},
+    {"id": "TERMINESS", "title": "Terminess", "file": "terminus/TerminessNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "HACK", "title": "Hack", "file": "hack/HackNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "FIRA_CODE", "title": "Fira Code", "file": "fira-code/FiraCodeNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "IOSEVKA", "title": "Iosevka", "file": "iosevka/IosevkaTermNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "JETBRAINS_MONO", "title": "JetBrains Mono", "file": "jetbrains-mono/JetBrainsMonoNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "IBM_3278", "title": "IBM 3278", "file": "ibm-3278/3270NerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "SOURCE_CODE_PRO", "title": "Source Code Pro", "file": "source-code-pro/SauceCodeProNerdFontMono-Regular.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "DEPARTURE_MONO_SCALED", "title": "Departure Mono", "file": "departure-mono/DepartureMonoNerdFontMono-Regular.otf", "baseWidth": 1.0, "pixelSize": 11, "lowResolution": true},
+    {"id": "COMIC_MONO", "title": "Comic Mono", "file": "comic-mono/ComicMono.ttf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false},
+    {"id": "OPENDYSLEXIC", "title": "OpenDyslexic", "file": "opendyslexic/OpenDyslexicMNerdFontMono-Regular.otf", "baseWidth": 1.0, "pixelSize": 32, "lowResolution": false}
+  ]
+}

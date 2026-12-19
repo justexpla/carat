@@ -1,62 +1,32 @@
-# C++ objects and libs
+# Builds
+/build/
+*.AppImage
+*.dmg
+*.app
 
-*.slo
-*.lo
+# Shaders compiled by the build (Qt Shader Baker)
+/app/shaders/*.qsb
+
+# Compiler and qmake output
 *.o
 *.a
-*.la
-*.lai
 *.so
-*.dll
 *.dylib
-
-# Qt-es
-
-/.qmake.cache
-/.qmake.stash
-*.pro.user
-*.pro.user.*
-*.moc
 moc_*.cpp
 moc_*.h
 qrc_*.cpp
-ui_*.h
 Makefile*
-*-build-*
+/.qmake.cache
+/.qmake.stash
+/app/carat
 
-# QtCreator
-
+# Editors
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
 *.autosave
+.vscode/
+.idea/
 
-# QtCtreator Qml
-*.qmlproject.user
-*.qmlproject.user.*
-
-# Others
-
-*.xcf
-
-# Ubuntu SDk
-*.excludes
-*.json
-
-# Excludes compiled files
-
-imports
-cool-retro-term
-carat
-build
-
-# Linux
-
-*.AppImage
-
-# Mac OSX
-
+# macOS
 .DS_Store
-*.app
-*.dmg
-
-# The built-in profiles: their folder names and *.json match the patterns above.
-!app/profiles/*/
-!app/profiles/*/*.json

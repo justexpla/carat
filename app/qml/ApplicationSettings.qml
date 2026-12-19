@@ -19,7 +19,7 @@
 *******************************************************************************/
 import QtQuick
 import QtQuick.Controls
-import CoolRetroTerm 1.0
+import Carat
 
 import "utils.js" as Utils
 
@@ -33,7 +33,6 @@ QtObject {
     readonly property real minimumFontScaling: 0.25
     readonly property real maximumFontScaling: 2.50
 
-    readonly property int defaultMargin: 16
 
     readonly property real minBurnInFadeTime: 0.16
     readonly property real maxBurnInFadeTime: 1.6
@@ -128,10 +127,10 @@ QtObject {
 
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
-    // The 16 terminal colors: a .colorscheme file of qmltermwidget (app/color-schemes holds ours).
+    // The 16 terminal colors: a .colorscheme file (app/resources/color-schemes, or the user's folder).
     readonly property string defaultColorScheme: "cool-retro-term"
     property string colorScheme: defaultColorScheme
-    // Filled in by the first terminal (qmltermwidget knows the palettes), for the settings.
+    // Filled in by the first terminal (it knows the palettes), for the settings.
     property var availableColorSchemes: []
     property real windowOpacity: 1.0
     property real ambientLight: 0.2
@@ -311,9 +310,9 @@ QtObject {
         "hotkeys"
     ]
 
-    // What a profile holds: name in the file -> property. They are loaded in this order, and the
-    // font name has to come after the rendering and the font source: these limit the fonts to
-    // choose from, and FontManager replaces a name that is not among them.
+    // What a profile holds: name in the file -> property. The font name is loaded last, after
+    // the rendering and the font source: these limit the fonts to choose from, and FontManager
+    // replaces a name that is not among them (see loadProfileObject).
     readonly property var storedProfile: ({
         "backgroundColor": "_backgroundColor",
         "fontColor": "_fontColor",
@@ -412,7 +411,11 @@ QtObject {
     }
 
     function loadProfileObject(profile) {
-        for (var key in storedProfile) {
+        // The font name last (see storedProfile). Explicitly: compiled QML does not keep the
+        // order of the keys of storedProfile.
+        var keys = Object.keys(storedProfile).filter((key) => key !== "fontName").concat(["fontName"])
+        for (var i = 0; i < keys.length; i++) {
+            var key = keys[i]
             var value = profile[key] !== undefined ? profile[key] : profileDefaults[key]
             if (value !== undefined)
                 settingsRoot[storedProfile[key]] = value
@@ -426,7 +429,7 @@ QtObject {
         }))
     }
 
-    // The profiles that come with carat: app/profiles/<group>/*.json in the resources, the folder
+    // The profiles that come with carat: app/resources/profiles/<group>/*.json in the resources, the folder
     // being the group in the lists and the files loaded in name order (so 01-emerald.json first:
     // a carat without settings starts with the first profile). A file is like a custom profile's:
     // { "name": ..., ...the settings of the profile }.
