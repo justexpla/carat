@@ -1,3 +1,5 @@
+include(GNUInstallDirs)
+
 qt_add_executable(carat
     src/main.cpp
     src/platform/apptheme.cpp src/platform/apptheme.h
@@ -57,6 +59,15 @@ endif()
 target_include_directories(carat PRIVATE ${GHOSTTY_VT_DIR}/include)
 target_compile_definitions(carat PRIVATE GHOSTTY_STATIC)
 target_link_libraries(carat PRIVATE ${GHOSTTY_VT_DIR}/lib/libghostty-vt.a)
+# Its version, for the About window: from its pkg-config file.
+set(GHOSTTY_VT_VERSION "")
+file(GLOB GHOSTTY_VT_PC ${GHOSTTY_VT_DIR}/lib/pkgconfig/*.pc)
+if(GHOSTTY_VT_PC)
+    list(GET GHOSTTY_VT_PC 0 GHOSTTY_VT_PC)
+    file(STRINGS ${GHOSTTY_VT_PC} GHOSTTY_VT_VERSION REGEX "^Version:")
+    string(REGEX REPLACE "^Version: *" "" GHOSTTY_VT_VERSION "${GHOSTTY_VT_VERSION}")
+endif()
+target_compile_definitions(carat PRIVATE GHOSTTY_VT_VERSION="${GHOSTTY_VT_VERSION}")
 
 if(UNIX AND NOT APPLE)
     # forkpty() comes from libutil; the global hotkey talks to X11 through xcb.
@@ -124,6 +135,61 @@ foreach(rgb 0 1)
     endforeach()
 endforeach()
 
+# CREDITS: resources/credits.json lists every part of carat made by others, with the files of
+# their licenses. These are built in (the Credits window shows them) and installed next to the
+# program. A file it names that does not exist stops the build.
+set(CREDITS_JSON ${CMAKE_CURRENT_SOURCE_DIR}/resources/credits.json)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CREDITS_JSON})
+file(READ ${CREDITS_JSON} CREDITS)
+set(CREDITS_FILES)
+string(JSON section_count LENGTH "${CREDITS}" sections)
+math(EXPR last_section "${section_count} - 1")
+foreach(s RANGE ${last_section})
+    string(JSON item_count LENGTH "${CREDITS}" sections ${s} items)
+    math(EXPR last_item "${item_count} - 1")
+    foreach(i RANGE ${last_item})
+        string(JSON file_count LENGTH "${CREDITS}" sections ${s} items ${i} files)
+        math(EXPR last_file "${file_count} - 1")
+        foreach(f RANGE ${last_file})
+            string(JSON path GET "${CREDITS}" sections ${s} items ${i} files ${f})
+            list(APPEND CREDITS_FILES "${path}")
+        endforeach()
+    endforeach()
+endforeach()
+list(REMOVE_DUPLICATES CREDITS_FILES)
+
+set_source_files_properties(resources/credits.json PROPERTIES QT_RESOURCE_ALIAS credits.json)
+set(CREDITS_RESOURCES resources/credits.json)
+foreach(path IN LISTS CREDITS_FILES)
+    # Paths are those in the resources: "LICENSE" is carat's own, at the root of the repository.
+    if(path STREQUAL "LICENSE")
+        set(source ${CMAKE_SOURCE_DIR}/LICENSE)
+    else()
+        set(source ${CMAKE_CURRENT_SOURCE_DIR}/resources/${path})
+    endif()
+    if(NOT EXISTS "${source}")
+        message(FATAL_ERROR "resources/credits.json names \"${path}\", but there is no such file")
+    endif()
+    set_source_files_properties("${source}" PROPERTIES QT_RESOURCE_ALIAS "${path}")
+    list(APPEND CREDITS_RESOURCES "${source}")
+    get_filename_component(folder "${path}" DIRECTORY)
+    if(UNIX AND NOT APPLE)
+        install(FILES "${source}" DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/carat/${folder})
+    elseif(APPLE)
+        target_sources(carat PRIVATE "${source}")
+        set_source_files_properties("${source}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources/doc/${folder})
+    endif()
+endforeach()
+qt_add_resources(carat "credits" PREFIX "/" FILES ${CREDITS_RESOURCES})
+# Atari Classic may only be given away with its Read Me: the PDF itself goes along too.
+set(ATARI_README "${CMAKE_CURRENT_SOURCE_DIR}/resources/fonts/atari-400-800/Read Me.pdf")
+if(UNIX AND NOT APPLE)
+    install(FILES "${ATARI_README}" DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/carat/fonts/atari-400-800)
+elseif(APPLE)
+    target_sources(carat PRIVATE "${ATARI_README}")
+    set_source_files_properties("${ATARI_README}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources/doc/fonts/atari-400-800)
+endif()
+
 # macOS: carat.app with its icon.
 set_target_properties(carat PROPERTIES
     MACOSX_BUNDLE TRUE
@@ -139,7 +205,6 @@ if(APPLE)
 endif()
 
 # INSTALL (Linux: the AppImage is made from it)
-include(GNUInstallDirs)
 install(TARGETS carat
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

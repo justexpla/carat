@@ -41,6 +41,10 @@ QtObject {
         visible: false
     }
 
+    property CreditsWindow creditsWindow: CreditsWindow {
+        visible: false
+    }
+
     property Component windowComponent: Component {
         TerminalWindow { }
     }
@@ -112,7 +116,8 @@ QtObject {
 
     function hideOnFocusLoss() {
         if (!appSettings.hideOnFocusLoss || !window || !window.visible || window.active
-                || Qt.application.state === Qt.ApplicationActive || settingsWindow.visible || aboutDialog.visible)
+                || Qt.application.state === Qt.ApplicationActive || settingsWindow.visible || aboutDialog.visible
+                || creditsWindow.visible)
             return
         window.hide()
         hiddenOnFocusLossAt = Date.now()

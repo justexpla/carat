@@ -1,0 +1,99 @@
+{
+  "sections": [
+    {
+      "title": "carat",
+      "items": [
+        { "name": "carat", "by": "justexpla", "url": "https://github.com/justexpla/carat",
+          "license": "GPL-3.0-or-later", "files": ["LICENSE"] },
+        { "name": "cool-retro-term", "by": "Filippo Scognamiglio and contributors",
+          "url": "https://github.com/Swordfish90/cool-retro-term",
+          "note": "CRT effects, the cool-retro-term profiles; carat started as its fork",
+          "license": "GPL-3.0-or-later", "files": ["LICENSE"] }
+      ]
+    },
+    {
+      "title": "Terminal engine",
+      "items": [
+        { "name": "libghostty-vt", "by": "Mitchell Hashimoto, Ghostty contributors", "url": "https://ghostty.org",
+          "license": "MIT", "files": ["licenses/libghostty-vt.txt"] },
+        { "name": "Highway", "by": "The Highway Project Authors", "url": "https://github.com/google/highway",
+          "license": "Apache-2.0 or BSD-3-Clause", "files": ["licenses/Apache-2.0.txt", "licenses/highway-BSD-3-Clause.txt"] },
+        { "name": "simdutf", "by": "The simdutf authors", "url": "https://github.com/simdutf/simdutf",
+          "license": "MIT or Apache-2.0", "files": ["licenses/simdutf-MIT.txt", "licenses/Apache-2.0.txt"] },
+        { "name": "Wuffs", "by": "The Wuffs Authors", "url": "https://github.com/google/wuffs",
+          "license": "MIT or Apache-2.0", "files": ["licenses/wuffs.txt"] },
+        { "name": "uucode", "by": "Jacob Sandlund", "url": "https://github.com/jacobsandlund/uucode",
+          "license": "MIT", "files": ["licenses/uucode.txt", "licenses/utf8-decoder-Hoehrmann.txt"] },
+        { "name": "Unicode Character Database", "by": "Unicode, Inc.", "url": "https://www.unicode.org",
+          "license": "Unicode-3.0", "files": ["licenses/Unicode-3.0.txt"] },
+        { "name": "Zig standard library", "by": "Zig contributors", "url": "https://ziglang.org",
+          "license": "MIT", "files": ["licenses/zig.txt"] }
+      ]
+    },
+    {
+      "title": "Libraries",
+      "items": [
+        { "name": "Qt", "by": "The Qt Company Ltd. and contributors", "url": "https://www.qt.io",
+          "note": "Source: https://download.qt.io/archive/qt/. Third-party parts of Qt: https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+          "license": "LGPL-3.0", "files": ["licenses/LGPL-3.0.txt", "LICENSE"] },
+        { "name": "KDSingleApplication", "by": "KDAB", "url": "https://github.com/KDAB/KDSingleApplication",
+          "license": "MIT", "files": ["licenses/KDSingleApplication.txt"] }
+      ]
+    },
+    {
+      "title": "Fonts",
+      "items": [
+        { "name": "Terminess", "by": "Dimitar Zhekov (Terminus), patched by Nerd Fonts", "url": "https://www.nerdfonts.com",
+          "license": "OFL-1.1", "files": ["fonts/terminus/LICENSE-Terminess.txt"] },
+        { "name": "BigBlue Terminal", "by": "VileR, patched by Nerd Fonts", "url": "https://int10h.org",
+          "license": "CC BY-SA 4.0", "files": ["fonts/bigblue-terminal/LICENSE.TXT"] },
+        { "name": "Fixedsys Excelsior", "by": "Darien Valentine", "url": "http://www.fixedsysexcelsior.com",
+          "license": "Public domain", "files": ["fonts/fixedsys-excelsior/NOTICE.txt"] },
+        { "name": "Greybeard", "by": "Andy Walker, after UW ttyp0 by Uwe Waldmann", "url": "https://github.com/flowchartsman/greybeard",
+          "license": "MIT", "files": ["fonts/greybeard/LICENSE"] },
+        { "name": "Pet Me (Commodore PET, Commodore 64)", "by": "Kreative Software", "url": "https://www.kreativekorp.com/software/fonts/c64/",
+          "license": "Kreative Software Relay Fonts Free Use License", "files": ["fonts/pet-me/FreeLicense.txt"] },
+        { "name": "Gohu", "by": "Hugo Chargois, patched by Nerd Fonts", "url": "https://font.gohu.org",
+          "license": "WTFPL", "files": ["fonts/gohu/LICENSE"] },
+        { "name": "Cozette", "by": "Samhain and contributors", "url": "https://github.com/the-moonwitch/Cozette",
+          "license": "MIT", "files": ["fonts/cozette/LICENSE"] },
+        { "name": "Unscii", "by": "Ville-Matias Heikkilä (viznut)", "url": "http://viznut.fi/unscii/",
+          "note": "Unscii 16 contains parts of GNU Unifont, which is under the GPL",
+          "license": "Public domain; GPL for Unscii 16", "files": ["fonts/unscii/LICENSE"] },
+        { "name": "Print Char 21 (Apple ][)", "by": "Kreative Software", "url": "https://www.kreativekorp.com/software/fonts/apple2/",
+          "license": "Kreative Software Relay Fonts Free Use License", "files": ["fonts/apple2/FreeLicense.txt"] },
+        { "name": "Atari Classic", "by": "Mark Simonson", "url": "https://www.marksimonson.com",
+          "license": "Freeware (see its Read Me)", "files": ["fonts/atari-400-800/Read Me.txt"] },
+        { "name": "Press Start 2P", "by": "CodeMan38", "url": "https://www.zone38.net/font/",
+          "license": "OFL-1.1", "files": ["fonts/press-start-2p/OFL.txt"] },
+        { "name": "Ultimate Oldschool PC Font Pack (IBM EGA, IBM VGA)", "by": "VileR", "url": "https://int10h.org/oldschool-pc-fonts/",
+          "license": "CC BY-SA 4.0", "files": ["fonts/oldschool-pc-fonts/LICENSE.TXT"] },
+        { "name": "Hack", "by": "Source Foundry, patched by Nerd Fonts", "url": "https://sourcefoundry.org/hack/",
+          "license": "MIT and Bitstream Vera License", "files": ["fonts/hack/LICENSE.txt"] },
+        { "name": "Fira Code", "by": "The Fira Code Project Authors, patched by Nerd Fonts", "url": "https://github.com/tonsky/FiraCode",
+          "license": "OFL-1.1", "files": ["fonts/fira-code/LICENSE.txt"] },
+        { "name": "Iosevka", "by": "Renzhi Li (Belleve Invis), patched by Nerd Fonts", "url": "https://github.com/be5invis/Iosevka",
+          "license": "OFL-1.1", "files": ["fonts/iosevka/LICENSE.txt"] },
+        { "name": "JetBrains Mono", "by": "JetBrains, patched by Nerd Fonts", "url": "https://www.jetbrains.com/lp/mono/",
+          "license": "OFL-1.1", "files": ["fonts/jetbrains-mono/LICENSE.txt"] },
+        { "name": "3270 (IBM 3278)", "by": "Ricardo Banffy and the 3270font authors, patched by Nerd Fonts", "url": "https://github.com/rbanffy/3270font",
+          "license": "BSD-3-Clause", "files": ["fonts/ibm-3278/LICENSE.txt"] },
+        { "name": "Sauce Code Pro (Source Code Pro)", "by": "Adobe, patched by Nerd Fonts", "url": "https://github.com/adobe-fonts/source-code-pro",
+          "license": "OFL-1.1", "files": ["fonts/source-code-pro/LICENSE.txt"] },
+        { "name": "Departure Mono", "by": "Helena Zhang, patched by Nerd Fonts", "url": "https://departuremono.com",
+          "license": "OFL-1.1", "files": ["fonts/departure-mono/LICENSE"] },
+        { "name": "Comic Mono", "by": "dtinth, after Comic Shanns by Shannon Miwa", "url": "https://dtinth.github.io/comic-mono-font/",
+          "license": "MIT", "files": ["fonts/comic-mono/LICENSE"] },
+        { "name": "OpenDyslexic", "by": "Abbie Gonzalez, patched by Nerd Fonts", "url": "https://opendyslexic.org",
+          "license": "Bitstream Vera License", "files": ["fonts/opendyslexic/LICENSE.txt"] }
+      ]
+    },
+    {
+      "title": "Color schemes",
+      "items": [
+        { "name": "Color schemes", "by": "Konsole (KDE) and qmltermwidget authors", "url": "https://konsole.kde.org",
+          "license": "GPL-2.0-or-later", "files": ["licenses/GPL-2.0.txt"] }
+      ]
+    }
+  ]
+}

@@ -30,10 +30,7 @@ DESTDIR="$APPDIR" cmake --install "$BUILD_DIR/cmake"
 
 popd
 
-# The license of the terminal engine (MIT: its notice travels with the program).
-GHOSTTY_VT_DIR="${GHOSTTY_VT_DIR:-/opt/ghostty-vt}"
-mkdir -p "$APPDIR/usr/share/doc/carat"
-cp "$GHOSTTY_VT_DIR/share/licenses/libghostty-vt.txt" "$APPDIR/usr/share/doc/carat/libghostty-vt-LICENSE.txt"
+# The licenses of carat and of its parts come with the install (see resources/credits.json).
 
 # Build AppImage using linuxdeploy and linuxdeploy-plugin-qt.
 mkdir -p "$TOOLS_DIR"

@@ -5,7 +5,7 @@ The name keeps the CRT in its consonants: **c**a**r**a**t**.
 
 carat is a modified version of [cool-retro-term](https://github.com/Swordfish90/cool-retro-term)
 by Filippo Scognamiglio, forked from version 2.0.0-beta2 on 2026-12-12.
-Like the original, it is free software under the GNU General Public License v3 (see `gpl-3.0.txt`).
+Like the original, it is free software under the GNU General Public License v3 (see `LICENSE`).
 
 Changes from cool-retro-term:
 - the terminal window has no title bar or borders;
