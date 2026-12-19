@@ -4,6 +4,7 @@
 #include <QtQml/qqmlregistration.h>
 #include <QObject>
 
+class QAction;
 class QMenu;
 class QSystemTrayIcon;
 
@@ -31,7 +32,15 @@ signals:
     void aboutRequested();
     void quitRequested();
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
+    void retranslate();
+    QAction *m_toggleAction = nullptr;
+    QAction *m_settingsAction = nullptr;
+    QAction *m_aboutAction = nullptr;
+    QAction *m_quitAction = nullptr;
     QSystemTrayIcon *m_icon = nullptr;
     QMenu *m_menu = nullptr;
 };

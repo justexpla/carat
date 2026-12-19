@@ -33,6 +33,13 @@ ApplicationWindow {
         return list
     }
     property int current: 0
+    // The titles of the sections of credits.json, translated.
+    readonly property var sectionTitles: ({
+        "Terminal engine": qsTr("Terminal engine"),
+        "Libraries": qsTr("Libraries"),
+        "Fonts": qsTr("Fonts"),
+        "Color schemes": qsTr("Color schemes")
+    })
     readonly property var item: items.length > 0 ? items[current] : null
 
     // The list on the left, as a ListModel: a ListView groups only those into sections.
@@ -78,7 +85,7 @@ ApplicationWindow {
                         leftPadding: 8
                         topPadding: 8
                         bottomPadding: 2
-                        text: section
+                        text: creditsWindow.sectionTitles[section] || section
                         font.bold: true
                         opacity: 0.6
                     }

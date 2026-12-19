@@ -72,9 +72,11 @@ ApplicationWindow {
                 opacity: 0.7
             }
             Label {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
                 Layout.topMargin: 6
-                text: qsTr("A drop-down terminal with the look of an old CRT.")
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("A fast drop-down terminal with tabs, workspaces and retro CRT effects.")
             }
             Label {
                 Layout.alignment: Qt.AlignHCenter

@@ -2,6 +2,7 @@ include(GNUInstallDirs)
 
 qt_add_executable(carat
     src/main.cpp
+    src/translator.cpp src/translator.h
     src/platform/apptheme.cpp src/platform/apptheme.h
     src/platform/autostart.cpp src/platform/autostart.h
     src/platform/configfiles.cpp src/platform/configfiles.h
@@ -27,6 +28,7 @@ set_target_properties(carat PROPERTIES AUTORCC ON)
 
 target_compile_definitions(carat PRIVATE APP_VERSION="${CARAT_VERSION}")
 target_include_directories(carat PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/platform
     ${CMAKE_CURRENT_SOURCE_DIR}/src/fonts
     ${CMAKE_CURRENT_SOURCE_DIR}/src/terminal
@@ -170,7 +172,7 @@ foreach(path IN LISTS CREDITS_FILES)
     if(NOT EXISTS "${source}")
         message(FATAL_ERROR "resources/credits.json names \"${path}\", but there is no such file")
     endif()
-    set_source_files_properties("${source}" PROPERTIES QT_RESOURCE_ALIAS "${path}")
+    set_source_files_properties("${source}" PROPERTIES QT_RESOURCE_ALIAS "${path}" QT_EXCLUDE_FROM_TRANSLATION ON)
     list(APPEND CREDITS_RESOURCES "${source}")
     get_filename_component(folder "${path}" DIRECTORY)
     if(UNIX AND NOT APPLE)
@@ -183,6 +185,7 @@ endforeach()
 qt_add_resources(carat "credits" PREFIX "/" FILES ${CREDITS_RESOURCES})
 # Atari Classic may only be given away with its Read Me: the PDF itself goes along too.
 set(ATARI_README "${CMAKE_CURRENT_SOURCE_DIR}/resources/fonts/atari-400-800/Read Me.pdf")
+set_source_files_properties("${ATARI_README}" PROPERTIES QT_EXCLUDE_FROM_TRANSLATION ON)
 if(UNIX AND NOT APPLE)
     install(FILES "${ATARI_README}" DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/carat/fonts/atari-400-800)
 elseif(APPLE)
@@ -216,3 +219,15 @@ if(UNIX AND NOT APPLE)
             DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
     endforeach()
 endif()
+
+# Translations: app/i18n/carat_<language>.ts, built in at qrc:/i18n (see Translator). The target
+# update_translations collects new and changed texts of the sources into them; carat_en.ts only
+# holds the English plural forms ("1 tab", "2 tabs"). Last, once every source is added.
+qt_add_translations(TARGETS carat
+    TS_FILE_DIR i18n
+    TS_FILE_BASE carat
+    RESOURCE_PREFIX /i18n
+    # Texts removed from the sources leave the files too.
+    LUPDATE_OPTIONS -no-obsolete
+    IMMEDIATE_CALL
+)

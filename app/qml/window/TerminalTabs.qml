@@ -106,7 +106,7 @@ Item {
     }
 
     function tabCountText(n) {
-        return n === 1 ? qsTr("1 tab") : qsTr("%1 tabs").arg(n)
+        return qsTr("%n tab(s)", "", n)
     }
 
     function workspaceIndex(uid) {

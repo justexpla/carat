@@ -306,10 +306,10 @@ RowLayout {
                 SettingRow {
                     label: qsTr("Palette")
                     help: qsTr("The 16 terminal colors.")
-                    ComboBox {
+                    SettingsComboBox {
                         Layout.fillWidth: true
                         model: appSettings.availableColorSchemes
-                        currentIndex: appSettings.availableColorSchemes.indexOf(appSettings.colorScheme)
+                        selected: appSettings.availableColorSchemes.indexOf(appSettings.colorScheme)
                         onActivated: (index) => appSettings.colorScheme = appSettings.availableColorSchemes[index]
                     }
                 }
@@ -379,10 +379,10 @@ RowLayout {
                 SettingRow {
                     label: qsTr("Rendering")
                     enabled: appSettings.fontSource === appSettings.bundled_fonts
-                    ComboBox {
+                    SettingsComboBox {
                         Layout.fillWidth: true
                         model: [qsTr("Default"), qsTr("Scanlines"), qsTr("Pixels"), qsTr("Sub-Pixels"), qsTr("Modern")]
-                        currentIndex: appSettings.rasterization
+                        selected: appSettings.rasterization
                         onActivated: (index) => appSettings.rasterization = index
                     }
                 }

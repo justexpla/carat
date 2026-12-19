@@ -1,0 +1,1898 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ru" sourcelanguage="en">
+    <context>
+        <name>AboutDialog</name>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="29" />
+            <location filename="../qml/AboutDialog.qml" line="132" />
+            <source>About</source>
+            <translation>О программе</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="71" />
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="77" />
+            <source>A fast drop-down terminal with tabs, workspaces and retro CRT effects.</source>
+            <translation>Быстрый выпадающий терминал с вкладками, пространствами и ретро-эффектами ЭЛТ.</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="83" />
+            <source>Terminal engine: libghostty-vt %1</source>
+            <translation>Движок терминала: libghostty-vt %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="84" />
+            <source>Qt %1</source>
+            <translation>Qt %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="93" />
+            <source>CRT effects from cool-retro-term by Filippo Scognamiglio.</source>
+            <translation>Эффекты ЭЛТ взяты из cool-retro-term (автор — Filippo Scognamiglio).</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="105" />
+            <source>License: GPL-3.0-or-later</source>
+            <translation>Лицензия: GPL-3.0-or-later</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="128" />
+            <source>Credits</source>
+            <translation>Благодарности</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="132" />
+            <source>License</source>
+            <translation>Лицензия</translation>
+        </message>
+        <message>
+            <location filename="../qml/AboutDialog.qml" line="137" />
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+    </context>
+    <context>
+        <name>ApplicationSettings</name>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="523" />
+            <source>My profiles</source>
+            <translation>Мои профили</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="525" />
+            <source>carat</source>
+            <translation>carat</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="526" />
+            <source>cool-retro-term</source>
+            <translation>cool-retro-term</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="615" />
+            <source>(copy)</source>
+            <translation>(копия)</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="615" />
+            <location filename="../qml/ApplicationSettings.qml" line="650" />
+            <source>My profile</source>
+            <translation>Мой профиль</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="683" />
+            <source>Built-in profiles cannot be renamed.</source>
+            <translation>Встроенные профили нельзя переименовать.</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="685" />
+            <source>The name cannot be empty.</source>
+            <translation>Название не может быть пустым.</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="689" />
+            <source>There is already a profile with this name.</source>
+            <translation>Профиль с таким названием уже есть.</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="720" />
+            <source>The file is not a profile.</source>
+            <translation>Этот файл — не профиль.</translation>
+        </message>
+        <message>
+            <location filename="../qml/ApplicationSettings.qml" line="730" />
+            <source>The file could not be read as a profile: </source>
+            <translation>Не удалось прочитать файл как профиль: </translation>
+        </message>
+    </context>
+    <context>
+        <name>Autostart</name>
+        <message>
+            <location filename="../src/platform/autostart.cpp" line="199" />
+            <source>Could not remove %1</source>
+            <translation>Не удалось удалить %1</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/autostart.cpp" line="213" />
+            <source>Could not write %1</source>
+            <translation>Не удалось записать %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CreditsWindow</name>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="10" />
+            <source>Credits</source>
+            <translation>Благодарности</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="38" />
+            <source>Terminal engine</source>
+            <translation>Движок терминала</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="39" />
+            <source>Libraries</source>
+            <translation>Библиотеки</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="40" />
+            <source>Fonts</source>
+            <translation>Шрифты</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="41" />
+            <source>Color schemes</source>
+            <translation>Цветовые схемы</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="140" />
+            <source>License: %1</source>
+            <translation>Лицензия: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/CreditsWindow.qml" line="160" />
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+    </context>
+    <context>
+        <name>FindBar</name>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="76" />
+            <source>Close (Esc)</source>
+            <translation>Закрыть (Esc)</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="82" />
+            <source>Find</source>
+            <translation>Найти</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="126" />
+            <source>Previous match, up (Enter)</source>
+            <translation>Предыдущее совпадение, вверх (Enter)</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="131" />
+            <source>Next match, down (Shift+Enter)</source>
+            <translation>Следующее совпадение, вниз (Shift+Enter)</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="141" />
+            <source>Match case</source>
+            <translation>Учитывать регистр</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="149" />
+            <source>Regular expression</source>
+            <translation>Регулярное выражение</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="158" />
+            <source>Whole words</source>
+            <translation>Целые слова</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="163" />
+            <source>Simple search</source>
+            <translation>Простой поиск</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/FindBar.qml" line="163" />
+            <source>Advanced search: case, regular expressions, whole words</source>
+            <translation>Расширенный поиск: регистр, регулярные выражения, целые слова</translation>
+        </message>
+    </context>
+    <context>
+        <name>FullContextMenu</name>
+        <message>
+            <location filename="../qml/window/menus/FullContextMenu.qml" line="42" />
+            <source>View</source>
+            <translation>Вид</translation>
+        </message>
+    </context>
+    <context>
+        <name>GlobalShortcut</name>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="366" />
+            <source>Global hotkeys are not available here: assign “%1 --toggle” to a key in the keyboard settings of the system.</source>
+            <translation>Глобальные горячие клавиши здесь недоступны: назначьте «%1 --toggle» на клавишу в настройках клавиатуры системы.</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="379" />
+            <source>Global hotkeys are supported only on X11 for now.</source>
+            <translation>Глобальные горячие клавиши пока работают только в X11.</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="385" />
+            <source>Invalid hotkey: %1</source>
+            <translation>Неверное сочетание: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="392" />
+            <source>This key cannot be used as a hotkey: %1</source>
+            <translation>Эту клавишу нельзя назначить: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="420" />
+            <source>%1 is already used by another application.</source>
+            <translation>%1 уже занято другим приложением.</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/globalshortcut.cpp" line="425" />
+            <source>Global hotkeys are not supported on this platform yet.</source>
+            <translation>На этой платформе глобальные горячие клавиши пока не поддерживаются.</translation>
+        </message>
+    </context>
+    <context>
+        <name>HotkeyDialog</name>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="29" />
+            <source>Hotkey already in use</source>
+            <translation>Сочетание уже занято</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="30" />
+            <source>%1 is the hotkey of: %2.
+
+Use it for %3 instead? %2 will be left without a hotkey.</source>
+            <translation>%1 уже назначено: %2.
+
+Назначить его для %3? %2 останется без сочетания.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="32" />
+            <source>Reassign</source>
+            <translation>Переназначить</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="38" />
+            <source>Reset hotkeys</source>
+            <translation>Сброс горячих клавиш</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="39" />
+            <source>Set all hotkeys on this tab back to the defaults?</source>
+            <translation>Вернуть все горячие клавиши на этой вкладке к значениям по умолчанию?</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="40" />
+            <source>These profiles use some of them and will be left without a hotkey: %1.</source>
+            <translation>Часть из них занята профилями, они останутся без сочетаний: %1.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="42" />
+            <source>Reset</source>
+            <translation>Сбросить</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/HotkeyDialog.qml" line="80" />
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+    </context>
+    <context>
+        <name>Hotkeys</name>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="17" />
+            <source>Window</source>
+            <translation>Окно</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="19" />
+            <source>Show / hide the terminal</source>
+            <translation>Показать / скрыть терминал</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="20" />
+            <source>Fullscreen</source>
+            <translation>Полноэкранный режим</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="21" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="22" />
+            <source>Quit</source>
+            <translation>Выход</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="24" />
+            <source>Terminal</source>
+            <translation>Терминал</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="25" />
+            <source>Copy</source>
+            <translation>Копировать</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="26" />
+            <source>Paste</source>
+            <translation>Вставить</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="27" />
+            <source>Find</source>
+            <translation>Найти</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="28" />
+            <source>Zoom in</source>
+            <translation>Увеличить</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="29" />
+            <source>Zoom in (second hotkey)</source>
+            <translation>Увеличить (второе сочетание)</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="30" />
+            <source>Zoom out</source>
+            <translation>Уменьшить</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="32" />
+            <source>History</source>
+            <translation>История</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="35" />
+            <source>Scroll up a page</source>
+            <translation>Страница вверх</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="36" />
+            <source>Scroll down a page</source>
+            <translation>Страница вниз</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="37" />
+            <source>Scroll to the top</source>
+            <translation>В начало</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="38" />
+            <source>Scroll to the bottom</source>
+            <translation>В конец</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="40" />
+            <source>Profiles</source>
+            <translation>Профили</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="41" />
+            <source>Next profile</source>
+            <translation>Следующий профиль</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="42" />
+            <source>Previous profile</source>
+            <translation>Предыдущий профиль</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="44" />
+            <source>Tabs</source>
+            <translation>Вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="45" />
+            <source>New tab</source>
+            <translation>Новая вкладка</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="46" />
+            <source>New tab in the home folder</source>
+            <translation>Новая вкладка в домашней папке</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="47" />
+            <source>Close tab</source>
+            <translation>Закрыть вкладку</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="48" />
+            <source>Rename tab</source>
+            <translation>Переименовать вкладку</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="49" />
+            <source>Previous tab</source>
+            <translation>Предыдущая вкладка</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="50" />
+            <source>Previous tab (second hotkey)</source>
+            <translation>Предыдущая вкладка (второе сочетание)</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="51" />
+            <source>Next tab</source>
+            <translation>Следующая вкладка</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="52" />
+            <source>Next tab (second hotkey)</source>
+            <translation>Следующая вкладка (второе сочетание)</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="53" />
+            <source>Move tab left</source>
+            <translation>Сдвинуть вкладку влево</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="54" />
+            <source>Move tab right</source>
+            <translation>Сдвинуть вкладку вправо</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="56" />
+            <source>Go to a tab</source>
+            <translation>Переход к вкладке</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="57" />
+            <source>Tab %1</source>
+            <translation>Вкладка %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="59" />
+            <source>Workspaces</source>
+            <translation>Пространства</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="60" />
+            <source>Previous workspace</source>
+            <translation>Предыдущее пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="61" />
+            <source>Next workspace</source>
+            <translation>Следующее пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="62" />
+            <source>New workspace</source>
+            <translation>Новое пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="63" />
+            <source>Rename workspace</source>
+            <translation>Переименовать пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="64" />
+            <source>Close workspace</source>
+            <translation>Закрыть пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/Hotkeys.qml" line="103" />
+            <source>Profile “%1”</source>
+            <translation>Профиль «%1»</translation>
+        </message>
+    </context>
+    <context>
+        <name>MenuButton</name>
+        <message>
+            <location filename="../qml/window/MenuButton.qml" line="35" />
+            <source>Menu</source>
+            <translation>Меню</translation>
+        </message>
+    </context>
+    <context>
+        <name>Notifications</name>
+        <message>
+            <location filename="../src/terminal/notifications.cpp" line="42" />
+            <source>Show</source>
+            <translation>Показать</translation>
+        </message>
+    </context>
+    <context>
+        <name>PortalShortcut</name>
+        <message>
+            <location filename="../src/platform/portalshortcut.cpp" line="215" />
+            <source>The desktop did not allow a global hotkey.</source>
+            <translation>Рабочий стол не разрешил глобальную горячую клавишу.</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/portalshortcut.cpp" line="239" />
+            <source>Show or hide the terminal</source>
+            <translation>Показать или скрыть терминал</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/portalshortcut.cpp" line="251" />
+            <source>The hotkey was not set.</source>
+            <translation>Горячая клавиша не задана.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilesMenu</name>
+        <message>
+            <location filename="../qml/window/menus/ProfilesMenu.qml" line="11" />
+            <source>Profiles</source>
+            <translation>Профили</translation>
+        </message>
+    </context>
+    <context>
+        <name>QObject</name>
+        <message>
+            <location filename="../src/main.cpp" line="255" />
+            <source>Show</source>
+            <translation>Показать</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsGeneralTab</name>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="23" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="59" />
+            <source>General</source>
+            <translation>Общие</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="23" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="86" />
+            <source>Window</source>
+            <translation>Окно</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="23" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="168" />
+            <source>Tabs</source>
+            <translation>Вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="23" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="251" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="254" />
+            <source>Workspaces</source>
+            <translation>Пространства</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="23" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="294" />
+            <source>Notifications</source>
+            <translation>Уведомления</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="24" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="319" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="346" />
+            <source>Shell</source>
+            <translation>Оболочка</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="24" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="389" />
+            <source>Terminal</source>
+            <translation>Терминал</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="24" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="476" />
+            <source>Startup</source>
+            <translation>Запуск</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="24" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="514" />
+            <source>Import &amp; Export</source>
+            <translation>Импорт и экспорт</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="62" />
+            <source>Language</source>
+            <translation>Язык</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="66" />
+            <source>System (%1)</source>
+            <translation>Системный (%1)</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="76" />
+            <source>System theme</source>
+            <translation>Системная тема</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="77" />
+            <source>Colors of the tab bar and dialogs from the desktop theme. The terminal keeps the colors of its profile.</source>
+            <translation>Цвета панели вкладок и диалогов берутся из темы рабочего стола. Терминал сохраняет цвета своего профиля.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="89" />
+            <source>Height</source>
+            <translation>Высота</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="90" />
+            <source>Also by dragging the edge of the terminal.</source>
+            <translation>Ещё можно перетащить край терминала.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="103" />
+            <source>Width</source>
+            <translation>Ширина</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="116" />
+            <source>Position</source>
+            <translation>Положение</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="119" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="174" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="449" />
+            <source>Top</source>
+            <translation>Сверху</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="119" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="174" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="449" />
+            <source>Bottom</source>
+            <translation>Снизу</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="125" />
+            <source>Alignment</source>
+            <translation>Выравнивание</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="130" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="215" />
+            <source>Left</source>
+            <translation>Слева</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="130" />
+            <source>Center</source>
+            <translation>По центру</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="130" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="215" />
+            <source>Right</source>
+            <translation>Справа</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="136" />
+            <source>Behavior</source>
+            <translation>Поведение</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="138" />
+            <source>Hide on focus loss</source>
+            <translation>Скрывать при потере фокуса</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="139" />
+            <source>When another window takes the focus.</source>
+            <translation>Когда фокус переходит к другому окну.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="146" />
+            <source>Delay hiding</source>
+            <translation>Скрывать с задержкой</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="147" />
+            <source>Don't hide if the focus comes back at once, e.g. when switching desktops.</source>
+            <translation>Не скрывать, если фокус сразу вернулся, например при переключении рабочих столов.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="152" />
+            <source>Show in taskbar</source>
+            <translation>Показывать на панели задач</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="157" />
+            <source>Tray icon</source>
+            <translation>Значок в трее</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="159" />
+            <source>Left click shows or hides the terminal, right click opens the menu.</source>
+            <translation>Левый клик показывает или скрывает терминал, правый открывает меню.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="160" />
+            <source>No system tray found on this desktop.</source>
+            <translation>На этом рабочем столе трей не найден.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="171" />
+            <source>Tab bar</source>
+            <translation>Панель вкладок</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="180" />
+            <source>Max tab width</source>
+            <translation>Макс. ширина вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="189" />
+            <source>characters</source>
+            <translation>символов</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="193" />
+            <source>New tabs</source>
+            <translation>Новые вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="196" />
+            <source>At the end</source>
+            <translation>В конце</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="196" />
+            <source>After the current tab</source>
+            <translation>После текущей</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="202" />
+            <source>New tab folder</source>
+            <translation>Папка новой вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="205" />
+            <source>Of the current tab</source>
+            <translation>Как у текущей</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="205" />
+            <source>Home</source>
+            <translation>Домашняя</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="211" />
+            <source>Menu button</source>
+            <translation>Кнопка меню</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="215" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="440" />
+            <source>Hidden</source>
+            <translation>Скрыта</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="221" />
+            <source>Close buttons</source>
+            <translation>Кнопки закрытия</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="222" />
+            <source>Middle click closes a tab too.</source>
+            <translation>Средний клик тоже закрывает вкладку.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="227" />
+            <source>Hide tab bar with one tab</source>
+            <translation>Скрывать панель с одной вкладкой</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="232" />
+            <source>Fullscreen</source>
+            <translation>Полноэкранный режим</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="234" />
+            <source>Show tab bar on hover</source>
+            <translation>Показывать панель при наведении</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="236" />
+            <source>When the pointer rests at the bottom edge of the screen.</source>
+            <translation>Когда указатель задерживается у нижнего края экрана.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="237" />
+            <source>When the pointer rests at the top edge of the screen.</source>
+            <translation>Когда указатель задерживается у верхнего края экрана.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="242" />
+            <source>Show tab bar on switch</source>
+            <translation>Показывать панель при переключении</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="243" />
+            <source>For a moment, when the tab or the workspace changes.</source>
+            <translation>Ненадолго, при смене вкладки или пространства.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="255" />
+            <source>Separate sets of tabs, e.g. one per project, switched with the button on the tab bar. Right click on a workspace in its list renames or closes it.</source>
+            <translation>Отдельные наборы вкладок, например по одному на проект. Переключаются кнопкой на панели вкладок. Правый клик по пространству в списке — переименовать или закрыть.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="271" />
+            <source>Button position</source>
+            <translation>Положение кнопки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="275" />
+            <source>Left of the tabs</source>
+            <translation>Слева от вкладок</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="275" />
+            <source>Right of the tabs</source>
+            <translation>Справа от вкладок</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="281" />
+            <source>Button shows</source>
+            <translation>На кнопке</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="285" />
+            <source>Icon and name</source>
+            <translation>Значок и название</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="285" />
+            <source>Icon</source>
+            <translation>Значок</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="297" />
+            <source>Activity marks</source>
+            <translation>Метки активности</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="298" />
+            <source>Marks background tabs with new output or a bell.</source>
+            <translation>Отмечает фоновые вкладки с новым выводом или звонком.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="303" />
+            <source>Progress on tabs</source>
+            <translation>Прогресс на вкладках</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="304" />
+            <source>Progress reported by programs, e.g. by package managers.</source>
+            <translation>Прогресс, о котором сообщают программы, например менеджеры пакетов.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="309" />
+            <source>Desktop notifications</source>
+            <translation>Уведомления рабочего стола</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="310" />
+            <source>From programs in tabs out of sight. A click opens the tab.</source>
+            <translation>От программ во вкладках, которых не видно. Клик открывает вкладку.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="325" />
+            <source>System default: %1</source>
+            <translation>Системная по умолчанию: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="331" />
+            <source>%1 (not found)</source>
+            <translation>%1 (не найдена)</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="332" />
+            <source>Custom command...</source>
+            <translation>Своя команда…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="369" />
+            <source>Command</source>
+            <translation>Команда</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="373" />
+            <source>e.g. tmux new -A -s main</source>
+            <translation>например, tmux new -A -s main</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="380" />
+            <source>Login shell</source>
+            <translation>Оболочка входа</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="381" />
+            <source>Reads ~/.profile and the other login files.</source>
+            <translation>Читает ~/.profile и другие файлы входа.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="392" />
+            <source>Scrollback</source>
+            <translation>История</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="393" />
+            <source>Kept in memory for every tab. A few thousand lines take a few MB.</source>
+            <translation>Хранится в памяти для каждой вкладки. Несколько тысяч строк занимают несколько МБ.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="417" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="431" />
+            <source>lines</source>
+            <translation>строк</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="421" />
+            <source>Scroll speed</source>
+            <translation>Скорость прокрутки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="422" />
+            <source>Lines per mouse wheel step.</source>
+            <translation>Строк за шаг колёсика мыши.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="435" />
+            <source>Scroll bar</source>
+            <translation>Полоса прокрутки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="436" />
+            <source>Auto: while scrolling or under the pointer.</source>
+            <translation>Авто: при прокрутке или под указателем.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="440" />
+            <source>Auto</source>
+            <translation>Авто</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="440" />
+            <source>Always</source>
+            <translation>Всегда</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="446" />
+            <source>Find bar</source>
+            <translation>Панель поиска</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="455" />
+            <source>Compress idle history</source>
+            <translation>Сжимать историю в простое</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="456" />
+            <source>Compresses the history of idle tabs to save memory.</source>
+            <translation>Сжимает историю неактивных вкладок, чтобы экономить память.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="461" />
+            <source>Built-in box drawing</source>
+            <translation>Встроенная псевдографика</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="462" />
+            <source>Draws lines and blocks (mc, htop) without gaps. Off: as the font draws them.</source>
+            <translation>Рисует линии и блоки (mc, htop) без зазоров. Если выключено — так, как их рисует шрифт.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="467" />
+            <source>Confirm multi-line paste</source>
+            <translation>Подтверждать многострочную вставку</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="468" />
+            <source>Text with line breaks would run at once.</source>
+            <translation>Текст с переносами строк выполнится сразу.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="480" />
+            <source>Start on login</source>
+            <translation>Запускать при входе</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="481" />
+            <source>Starts hidden; the hotkey shows it.</source>
+            <translation>Запускается скрытым, показывается горячей клавишей.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="497" />
+            <source>Restore tabs</source>
+            <translation>Восстанавливать вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="498" />
+            <source>Names, folders and order. Programs in the tabs are not restarted.</source>
+            <translation>Названия, папки и порядок. Программы во вкладках не перезапускаются.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="505" />
+            <source>Keep history</source>
+            <translation>Сохранять историю</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="506" />
+            <source>The text of the tabs too. Kept in ~/.local/state/carat, readable only by you.</source>
+            <translation>Ещё и текст вкладок. Хранится в ~/.local/state/carat, доступен только вам.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="519" />
+            <source>Settings, hotkeys, profiles and workspaces in one file.</source>
+            <translation>Настройки, горячие клавиши, профили и пространства в одном файле.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="523" />
+            <source>Export...</source>
+            <translation>Экспорт…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="527" />
+            <source>Import...</source>
+            <translation>Импорт…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="546" />
+            <source>Turn off workspaces</source>
+            <translation>Выключить пространства</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="557" />
+            <source>Only the current workspace stays. %1 %2 will be closed. Continue?</source>
+            <translation>Останется только текущее пространство, остальное закроется: %1 %2. Продолжить?</translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="558" />
+            <source>%n tab(s)</source>
+            <translation>
+                <numerusform>%n вкладка</numerusform>
+                <numerusform>%n вкладки</numerusform>
+                <numerusform>%n вкладок</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="559" />
+            <source>in %n other workspace(s)</source>
+            <translation>
+                <numerusform>в %n другом пространстве</numerusform>
+                <numerusform>в %n других пространствах</numerusform>
+                <numerusform>в %n других пространствах</numerusform>
+            </translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsHotkeysTab</name>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="35" />
+            <source>Filter</source>
+            <translation>Фильтр</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="39" />
+            <source>Click a row to change its hotkey. Esc: cancel, Backspace: default, Ctrl+Backspace: none. Right click: default or none. Profile hotkeys are on the Profiles tab.</source>
+            <translation>Клик по строке — изменить сочетание. Esc — отмена, Backspace — по умолчанию, Ctrl+Backspace — без сочетания. Правый клик — по умолчанию или без сочетания. Сочетания профилей — на вкладке «Профили».</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="45" />
+            <source>Reset all...</source>
+            <translation>Сбросить все…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="70" />
+            <source>Action</source>
+            <translation>Действие</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="76" />
+            <source>Hotkey</source>
+            <translation>Горячая клавиша</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="167" />
+            <source>Set in the system settings.</source>
+            <translation>Задаётся в настройках системы.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="168" />
+            <source>Works in any application.</source>
+            <translation>Работает в любом приложении.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsHotkeysTab.qml" line="186" />
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsProfilesTab</name>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="156" />
+            <source>Import...</source>
+            <translation>Импорт…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="161" />
+            <source>Open profiles folder</source>
+            <translation>Открыть папку профилей</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="188" />
+            <source>modified</source>
+            <translation>изменён</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="212" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="669" />
+            <source>Save</source>
+            <translation>Сохранить</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="218" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="669" />
+            <source>Save as copy</source>
+            <translation>Сохранить копию</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="224" />
+            <source>Revert</source>
+            <translation>Откатить</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="230" />
+            <source>Rename</source>
+            <translation>Переименовать</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="240" />
+            <source>Make a copy</source>
+            <translation>Сделать копию</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="240" />
+            <source>Copy</source>
+            <translation>Копировать</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="245" />
+            <source>Delete</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="261" />
+            <source>Hotkey</source>
+            <translation>Горячая клавиша</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="262" />
+            <source>Switches to this profile; pressed again, back to the previous one.</source>
+            <translation>Переключает на этот профиль; повторное нажатие — обратно на предыдущий.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="273" />
+            <source>Colors</source>
+            <translation>Цвета</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="274" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="347" />
+            <source>Font</source>
+            <translation>Шрифт</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="275" />
+            <source>Screen</source>
+            <translation>Экран</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="276" />
+            <source>Effects</source>
+            <translation>Эффекты</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="277" />
+            <source>Frame</source>
+            <translation>Рамка</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="278" />
+            <source>Performance</source>
+            <translation>Качество</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="289" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="291" />
+            <source>Font color</source>
+            <translation>Цвет шрифта</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="298" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="300" />
+            <source>Background</source>
+            <translation>Фон</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="307" />
+            <source>Palette</source>
+            <translation>Палитра</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="308" />
+            <source>The 16 terminal colors.</source>
+            <translation>16 цветов терминала.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="317" />
+            <source>Chroma</source>
+            <translation>Цветность</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="322" />
+            <source>Saturation</source>
+            <translation>Насыщенность</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="332" />
+            <source>Source</source>
+            <translation>Источник</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="335" />
+            <source>Bundled</source>
+            <translation>Встроенный</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="340" />
+            <source>System</source>
+            <translation>Системный</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="380" />
+            <source>Rendering</source>
+            <translation>Отрисовка</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="384" />
+            <source>Default</source>
+            <translation>Обычная</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="384" />
+            <source>Scanlines</source>
+            <translation>Строки развёртки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="384" />
+            <source>Pixels</source>
+            <translation>Пиксели</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="384" />
+            <source>Sub-Pixels</source>
+            <translation>Субпиксели</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="384" />
+            <source>Modern</source>
+            <translation>Современная</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="390" />
+            <source>Size</source>
+            <translation>Размер</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="403" />
+            <source>Width</source>
+            <translation>Ширина</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="416" />
+            <source>Line spacing</source>
+            <translation>Межстрочный интервал</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="429" />
+            <source>Blinking cursor</source>
+            <translation>Мигающий курсор</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="438" />
+            <source>Brightness</source>
+            <translation>Яркость</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="446" />
+            <source>Contrast</source>
+            <translation>Контраст</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="454" />
+            <source>Margin</source>
+            <translation>Отступ</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="462" />
+            <source>Opacity</source>
+            <translation>Непрозрачность</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="475" />
+            <source>Bloom</source>
+            <translation>Свечение</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="480" />
+            <source>Burn-in</source>
+            <translation>Выгорание</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="485" />
+            <source>Static noise</source>
+            <translation>Шум</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="490" />
+            <source>Jitter</source>
+            <translation>Дрожание</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="495" />
+            <source>Glow line</source>
+            <translation>Светящаяся линия</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="500" />
+            <source>Flickering</source>
+            <translation>Мерцание</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="505" />
+            <source>Horizontal sync</source>
+            <translation>Срыв синхронизации</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="510" />
+            <source>RGB shift</source>
+            <translation>Сдвиг RGB</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="515" />
+            <source>Ambient light</source>
+            <translation>Окружающий свет</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="524" />
+            <source>Curvature</source>
+            <translation>Кривизна</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="529" />
+            <source>Corner radius</source>
+            <translation>Радиус углов</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="537" />
+            <source>Frame size</source>
+            <translation>Размер рамки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="545" />
+            <source>Shininess</source>
+            <translation>Блеск</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="550" />
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="552" />
+            <source>Frame color</source>
+            <translation>Цвет рамки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="563" />
+            <source>Effects FPS</source>
+            <translation>Частота эффектов</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="576" />
+            <source>Texture quality</source>
+            <translation>Качество текстур</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="589" />
+            <source>Bloom quality</source>
+            <translation>Качество свечения</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="602" />
+            <source>Burn-in quality</source>
+            <translation>Качество выгорания</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="624" />
+            <source>Delete profile</source>
+            <translation>Удаление профиля</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="630" />
+            <source>Are you sure you want to delete the profile "%1"?</source>
+            <translation>Удалить профиль «%1»?</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="643" />
+            <source>Unsaved changes</source>
+            <translation>Несохранённые изменения</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="648" />
+            <source>Save the changes to the profile "%1"?</source>
+            <translation>Сохранить изменения профиля «%1»?</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="675" />
+            <source>Discard</source>
+            <translation>Не сохранять</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="680" />
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="692" />
+            <source>Import a profile</source>
+            <translation>Импорт профиля</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsProfilesTab.qml" line="693" />
+            <source>Profiles (*.json)</source>
+            <translation>Профили (*.json)</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsTransfer</name>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="73" />
+            <source>The file could not be read.</source>
+            <translation>Не удалось прочитать файл.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="78" />
+            <location filename="../qml/settings/SettingsTransfer.qml" line="81" />
+            <source>This is not a carat settings file.</source>
+            <translation>Это не файл настроек carat.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="83" />
+            <source>The file comes from a newer carat (%1): update carat first.</source>
+            <translation>Файл из более новой версии carat (%1): сначала обновите carat.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="159" />
+            <source>Imported</source>
+            <translation>Импортированный</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="175" />
+            <location filename="../qml/settings/SettingsTransfer.qml" line="202" />
+            <source>Export settings</source>
+            <translation>Экспорт настроек</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="187" />
+            <source>General settings are always included. Also:</source>
+            <translation>Общие настройки сохраняются всегда. А также:</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="191" />
+            <source>Workspaces and tabs</source>
+            <translation>Пространства и вкладки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="192" />
+            <location filename="../qml/settings/SettingsTransfer.qml" line="277" />
+            <source>Hotkeys</source>
+            <translation>Горячие клавиши</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="193" />
+            <source>Custom profiles and color schemes</source>
+            <translation>Свои профили и цветовые схемы</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="204" />
+            <location filename="../qml/settings/SettingsTransfer.qml" line="219" />
+            <source>carat settings (*.carat)</source>
+            <translation>Настройки carat (*.carat)</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="211" />
+            <source>The file could not be written.</source>
+            <translation>Не удалось записать файл.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="217" />
+            <location filename="../qml/settings/SettingsTransfer.qml" line="251" />
+            <source>Import settings</source>
+            <translation>Импорт настроек</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="264" />
+            <source>“%1”, carat %2. General settings are always imported. Also:</source>
+            <translation>«%1», carat %2. Общие настройки импортируются всегда. А также:</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="270" />
+            <source>Workspaces and tabs: %1, %2. Added to yours.</source>
+            <translation>Пространства и вкладки: %1, %2. Добавятся к имеющимся.</translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsTransfer.qml" line="271" />
+            <source>%n workspace(s)</source>
+            <translation>
+                <numerusform>%n пространство</numerusform>
+                <numerusform>%n пространства</numerusform>
+                <numerusform>%n пространств</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsTransfer.qml" line="272" />
+            <source>%n tab(s)</source>
+            <translation>
+                <numerusform>%n вкладка</numerusform>
+                <numerusform>%n вкладки</numerusform>
+                <numerusform>%n вкладок</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="282" />
+            <source>Custom profiles and color schemes: %1, %2. Same names are replaced.</source>
+            <translation>Свои профили и цветовые схемы: %1, %2. Одноимённые будут заменены.</translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsTransfer.qml" line="283" />
+            <source>%n profile(s)</source>
+            <translation>
+                <numerusform>%n профиль</numerusform>
+                <numerusform>%n профиля</numerusform>
+                <numerusform>%n профилей</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/settings/SettingsTransfer.qml" line="284" />
+            <source>%n color scheme(s)</source>
+            <translation>
+                <numerusform>%n цветовая схема</numerusform>
+                <numerusform>%n цветовые схемы</numerusform>
+                <numerusform>%n цветовых схем</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="292" />
+            <source>%1 is not installed. Tabs will use %2.</source>
+            <translation>%1 нет в системе. Во вкладках будет %2.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsTransfer.qml" line="316" />
+            <source>Settings file</source>
+            <translation>Файл настроек</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsWindow</name>
+        <message>
+            <location filename="../qml/settings/SettingsWindow.qml" line="32" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsWindow.qml" line="78" />
+            <source>General</source>
+            <translation>Общие</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsWindow.qml" line="82" />
+            <source>Profiles</source>
+            <translation>Профили</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsWindow.qml" line="86" />
+            <source>Hotkeys</source>
+            <translation>Горячие клавиши</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutButton</name>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="23" />
+            <source>Press a key...</source>
+            <translation>Нажмите клавиши…</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="23" />
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="47" />
+            <source>This key is needed for typing: add Ctrl, Alt or Super to it.</source>
+            <translation>Эта клавиша нужна для набора текста: добавьте к ней Ctrl, Alt или Super.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="49" />
+            <source>Press the new hotkey.
+Esc: cancel. Backspace: default hotkey. Ctrl+Backspace: no hotkey.</source>
+            <translation>Нажмите новое сочетание.
+Esc — отмена, Backspace — по умолчанию, Ctrl+Backspace — без сочетания.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="50" />
+            <source>Press the new hotkey.
+Esc: cancel. Backspace: no hotkey.</source>
+            <translation>Нажмите новое сочетание.
+Esc — отмена, Backspace — без сочетания.</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="61" />
+            <source>Default hotkey (%1)</source>
+            <translation>По умолчанию (%1)</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="61" />
+            <source>none</source>
+            <translation>нет</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/ShortcutButton.qml" line="68" />
+            <source>No hotkey</source>
+            <translation>Без сочетания</translation>
+        </message>
+    </context>
+    <context>
+        <name>TabsBar</name>
+        <message>
+            <location filename="../qml/window/TabsBar.qml" line="236" />
+            <source>New Tab</source>
+            <translation>Новая вкладка</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TabsBar.qml" line="240" />
+            <source>Rename...</source>
+            <translation>Переименовать…</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TabsBar.qml" line="248" />
+            <source>Move to workspace</source>
+            <translation>Перенести в пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TabsBar.qml" line="263" />
+            <source>New workspace...</source>
+            <translation>Новое пространство…</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TabsBar.qml" line="272" />
+            <source>Close Tab</source>
+            <translation>Закрыть вкладку</translation>
+        </message>
+    </context>
+    <context>
+        <name>TerminalTabs</name>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="82" />
+            <source>Terminal</source>
+            <translation>Терминал</translation>
+        </message>
+        <message numerus="yes">
+            <location filename="../qml/window/TerminalTabs.qml" line="109" />
+            <source>%n tab(s)</source>
+            <translation>
+                <numerusform>%n вкладка</numerusform>
+                <numerusform>%n вкладки</numerusform>
+                <numerusform>%n вкладок</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="129" />
+            <source>Workspace %1</source>
+            <translation>Пространство %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="636" />
+            <source>Rename tab</source>
+            <translation>Переименовать вкладку</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="636" />
+            <source>Name of the workspace</source>
+            <translation>Название пространства</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="645" />
+            <source>Folder name</source>
+            <translation>Имя папки</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="645" />
+            <source>Workspace</source>
+            <translation>Пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="650" />
+            <source>Leave empty to name the tab after its folder.</source>
+            <translation>Оставьте пустым, чтобы вкладка называлась по папке.</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="675" />
+            <source>Close workspace</source>
+            <translation>Закрыть пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalTabs.qml" line="688" />
+            <source>Close the workspace “%1” and its %2?</source>
+            <translation>Закрыть пространство «%1» вместе со вкладками (%2)?</translation>
+        </message>
+    </context>
+    <context>
+        <name>TerminalView</name>
+        <message>
+            <location filename="../qml/terminal/TerminalView.qml" line="233" />
+            <source>Paste and run?</source>
+            <translation>Вставить и выполнить?</translation>
+        </message>
+        <message>
+            <location filename="../qml/terminal/TerminalView.qml" line="245" />
+            <source>The text has line breaks: the shell will run it right away.</source>
+            <translation>В тексте есть переносы строк: оболочка сразу его выполнит.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TerminalWindow</name>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="201" />
+            <source>Fullscreen</source>
+            <translation>Полноэкранный режим</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="210" />
+            <source>Quit</source>
+            <translation>Выход</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="216" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="222" />
+            <source>Copy</source>
+            <translation>Копировать</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="227" />
+            <source>Paste</source>
+            <translation>Вставить</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="232" />
+            <source>Find...</source>
+            <translation>Найти…</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="238" />
+            <source>Zoom In</source>
+            <translation>Увеличить</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="244" />
+            <source>Zoom Out</source>
+            <translation>Уменьшить</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="250" />
+            <source>About</source>
+            <translation>О программе</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="255" />
+            <source>New Tab</source>
+            <translation>Новая вкладка</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="261" />
+            <source>Close Tab</source>
+            <translation>Закрыть вкладку</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="305" />
+            <source>Profile: %1</source>
+            <translation>Профиль: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>TrayIcon</name>
+        <message>
+            <location filename="../src/platform/trayicon.cpp" line="39" />
+            <source>Show / Hide</source>
+            <translation>Показать / скрыть</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/trayicon.cpp" line="40" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/trayicon.cpp" line="41" />
+            <source>About</source>
+            <translation>О программе</translation>
+        </message>
+        <message>
+            <location filename="../src/platform/trayicon.cpp" line="42" />
+            <source>Quit</source>
+            <translation>Выход</translation>
+        </message>
+    </context>
+    <context>
+        <name>WindowMenu</name>
+        <message>
+            <location filename="../qml/window/menus/WindowMenu.qml" line="30" />
+            <source>File</source>
+            <translation>Файл</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/menus/WindowMenu.qml" line="37" />
+            <source>Edit</source>
+            <translation>Правка</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/menus/WindowMenu.qml" line="46" />
+            <source>View</source>
+            <translation>Вид</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/menus/WindowMenu.qml" line="58" />
+            <source>Help</source>
+            <translation>Справка</translation>
+        </message>
+    </context>
+    <context>
+        <name>WorkspacesPopup</name>
+        <message>
+            <location filename="../qml/window/WorkspacesPopup.qml" line="155" />
+            <source>New workspace</source>
+            <translation>Новое пространство</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/WorkspacesPopup.qml" line="169" />
+            <source>Rename...</source>
+            <translation>Переименовать…</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/WorkspacesPopup.qml" line="176" />
+            <source>Close workspace...</source>
+            <translation>Закрыть пространство…</translation>
+        </message>
+    </context>
+</TS>

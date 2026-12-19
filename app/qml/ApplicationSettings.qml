@@ -99,6 +99,9 @@ QtObject {
     property string newTabDirectory: "current"
     // Colors of the tab bar and dialogs: from the desktop theme, or Qt's built-in ones.
     property bool useSystemTheme: true
+    // The language of the interface: "system" (the desktop's, if carat has it) or a code: "en", "ru".
+    property string language: "system"
+    onLanguageChanged: translator.setLanguage(language)
     // Remember the tabs on exit and reopen them on startup.
     property bool saveSession: true
     // Icon in the system tray (left click shows / hides, right click opens a menu).
@@ -294,6 +297,7 @@ QtObject {
         "newTabDirectory",
         "saveSession",
         "useSystemTheme",
+        "language",
         "showTrayIcon",
         "desktopNotifications",
         "showInTaskbar",
@@ -790,6 +794,9 @@ QtObject {
         var settingsLoaded = false
         if (!defaultSettingsOnly)
             settingsLoaded = loadSettings()
+
+        // Also when the setting is the default one, which does not count as a change.
+        translator.setLanguage(language)
 
         loadCustomProfiles()
         _refreshOrderedProfiles()

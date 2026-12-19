@@ -17,6 +17,7 @@
 #include "configfiles.h"
 #include "globalshortcut.h"
 #include "shells.h"
+#include "translator.h"
 
 #if defined(Q_OS_MAC)
 #include <CoreFoundation/CoreFoundation.h>
@@ -191,7 +192,9 @@ int main(int argc, char *argv[])
     // using them run until the engine is destroyed.
     ConfigFiles configFiles;
     Shells shells;
+    Translator translator;
     QQmlApplicationEngine engine;
+    translator.setEngine(&engine);
 
     // Window, taskbar and tray icon, in all its sizes so that
     // each place picks the sharpest one. An icon named "carat" in the desktop theme wins.
@@ -227,6 +230,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("homeDir", QDir::homePath());
     engine.rootContext()->setContextProperty("configFiles", &configFiles);
     engine.rootContext()->setContextProperty("shells", &shells);
+    engine.rootContext()->setContextProperty("translator", &translator);
 
     engine.loadFromModule("Carat", "Main");
 

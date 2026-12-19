@@ -60,9 +60,16 @@ RowLayout {
 
             SettingRow {
                 label: qsTr("Language")
-                ComboBox {
+                SettingsComboBox {
+                    // "system" first, then each language by its own name.
+                    readonly property var choices: [{ "code": "system",
+                            "name": qsTr("System (%1)").arg(translator.nativeName(translator.systemLanguage)) }]
+                        .concat(translator.available.map((code) => ({ "code": code, "name": translator.nativeName(code) })))
                     Layout.fillWidth: true
-                    model: ["English"]
+                    textRole: "name"
+                    model: choices
+                    selected: Math.max(0, choices.findIndex((choice) => choice.code === appSettings.language))
+                    onActivated: (index) => appSettings.language = choices[index].code
                 }
             }
             SettingCheck {
@@ -107,21 +114,21 @@ RowLayout {
             }
             SettingRow {
                 label: qsTr("Position")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Top"), qsTr("Bottom")]
-                    currentIndex: appSettings.windowVerticalPosition === "bottom" ? 1 : 0
+                    selected: appSettings.windowVerticalPosition === "bottom" ? 1 : 0
                     onActivated: (index) => appSettings.windowVerticalPosition = index === 1 ? "bottom" : "top"
                 }
             }
             SettingRow {
                 label: qsTr("Alignment")
                 enabled: appSettings.windowWidthPercent < 100
-                ComboBox {
+                SettingsComboBox {
                     readonly property var alignments: ["left", "center", "right"]
                     Layout.fillWidth: true
                     model: [qsTr("Left"), qsTr("Center"), qsTr("Right")]
-                    currentIndex: Math.max(0, alignments.indexOf(appSettings.windowHorizontalAlignment))
+                    selected: Math.max(0, alignments.indexOf(appSettings.windowHorizontalAlignment))
                     onActivated: (index) => appSettings.windowHorizontalAlignment = alignments[index]
                 }
             }
@@ -162,10 +169,10 @@ RowLayout {
 
             SettingRow {
                 label: qsTr("Tab bar")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Top"), qsTr("Bottom")]
-                    currentIndex: appSettings.tabBarPosition === "bottom" ? 1 : 0
+                    selected: appSettings.tabBarPosition === "bottom" ? 1 : 0
                     onActivated: (index) => appSettings.tabBarPosition = index === 1 ? "bottom" : "top"
                 }
             }
@@ -184,29 +191,29 @@ RowLayout {
             }
             SettingRow {
                 label: qsTr("New tabs")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("At the end"), qsTr("After the current tab")]
-                    currentIndex: appSettings.newTabPosition === "afterCurrent" ? 1 : 0
+                    selected: appSettings.newTabPosition === "afterCurrent" ? 1 : 0
                     onActivated: (index) => appSettings.newTabPosition = index === 1 ? "afterCurrent" : "end"
                 }
             }
             SettingRow {
                 label: qsTr("New tab folder")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Of the current tab"), qsTr("Home")]
-                    currentIndex: appSettings.newTabDirectory === "home" ? 1 : 0
+                    selected: appSettings.newTabDirectory === "home" ? 1 : 0
                     onActivated: (index) => appSettings.newTabDirectory = index === 1 ? "home" : "current"
                 }
             }
             SettingRow {
                 label: qsTr("Menu button")
-                ComboBox {
+                SettingsComboBox {
                     readonly property var positions: ["left", "right", "off"]
                     Layout.fillWidth: true
                     model: [qsTr("Left"), qsTr("Right"), qsTr("Hidden")]
-                    currentIndex: Math.max(0, positions.indexOf(appSettings.menuButtonPosition))
+                    selected: Math.max(0, positions.indexOf(appSettings.menuButtonPosition))
                     onActivated: (index) => appSettings.menuButtonPosition = positions[index]
                 }
             }
@@ -263,20 +270,20 @@ RowLayout {
             SettingRow {
                 label: qsTr("Button position")
                 enabled: appSettings.workspacesEnabled
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Left of the tabs"), qsTr("Right of the tabs")]
-                    currentIndex: appSettings.workspacesButtonPosition === "right" ? 1 : 0
+                    selected: appSettings.workspacesButtonPosition === "right" ? 1 : 0
                     onActivated: (index) => appSettings.workspacesButtonPosition = index === 1 ? "right" : "left"
                 }
             }
             SettingRow {
                 label: qsTr("Button shows")
                 enabled: appSettings.workspacesEnabled
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Icon and name"), qsTr("Icon")]
-                    currentIndex: appSettings.workspacesButtonStyle === "icon" ? 1 : 0
+                    selected: appSettings.workspacesButtonStyle === "icon" ? 1 : 0
                     onActivated: (index) => appSettings.workspacesButtonStyle = index === 1 ? "icon" : "iconName"
                 }
             }
@@ -330,14 +337,18 @@ RowLayout {
                 target: settings_window
                 function onVisibleChanged() { if (settings_window.visible) shellPage.refresh() }
             }
+            Connections {
+                target: translator
+                function onLanguageChanged() { shellPage.refresh() }
+            }
 
             SettingRow {
                 label: qsTr("Shell")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     textRole: "name"
                     model: shellPage.choices
-                    currentIndex: {
+                    selected: {
                         var choices = shellPage.choices
                         for (var i = 0; i < choices.length; i++) {
                             if (appSettings.useCustomCommand ? choices[i].path === null
@@ -423,20 +434,20 @@ RowLayout {
             SettingRow {
                 label: qsTr("Scroll bar")
                 help: qsTr("Auto: while scrolling or under the pointer.")
-                ComboBox {
+                SettingsComboBox {
                     readonly property var modes: ["auto", "always", "off"]
                     Layout.fillWidth: true
                     model: [qsTr("Auto"), qsTr("Always"), qsTr("Hidden")]
-                    currentIndex: Math.max(0, modes.indexOf(appSettings.scrollbarMode))
+                    selected: Math.max(0, modes.indexOf(appSettings.scrollbarMode))
                     onActivated: (index) => appSettings.scrollbarMode = modes[index]
                 }
             }
             SettingRow {
                 label: qsTr("Find bar")
-                ComboBox {
+                SettingsComboBox {
                     Layout.fillWidth: true
                     model: [qsTr("Bottom"), qsTr("Top")]
-                    currentIndex: appSettings.findBarPosition === "top" ? 1 : 0
+                    selected: appSettings.findBarPosition === "top" ? 1 : 0
                     onActivated: (index) => appSettings.findBarPosition = index === 1 ? "top" : "bottom"
                 }
             }
@@ -542,10 +553,10 @@ RowLayout {
                 Layout.preferredWidth: 420
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Only the current workspace stays. %1 in %2 will be closed. Continue?")
-                      .arg(turnOffDialog.tabs === 1 ? qsTr("1 tab") : qsTr("%1 tabs").arg(turnOffDialog.tabs))
-                      .arg(turnOffDialog.workspaces === 1 ? qsTr("1 other workspace")
-                                                          : qsTr("%1 other workspaces").arg(turnOffDialog.workspaces))
+                // %1: "3 tabs", %2: "in 2 other workspaces".
+                text: qsTr("Only the current workspace stays. %1 %2 will be closed. Continue?")
+                      .arg(qsTr("%n tab(s)", "", turnOffDialog.tabs))
+                      .arg(qsTr("in %n other workspace(s)", "", turnOffDialog.workspaces))
             }
         }
 

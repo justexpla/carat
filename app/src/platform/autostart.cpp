@@ -112,7 +112,9 @@ void Autostart::addToApplicationsMenu()
             "Type=Application\n"
             "Name=carat\n"
             "GenericName=Terminal emulator\n"
-            "Comment=CRT-style drop-down terminal\n"
+            "GenericName[ru]=Эмулятор терминала\n"
+            "Comment=Drop-down terminal with retro CRT effects\n"
+            "Comment[ru]=Выпадающий терминал с ретро-эффектами\n"
             "Exec=%1\n"
             "Icon=carat\n"
             "Terminal=false\n"
@@ -124,6 +126,7 @@ void Autostart::addToApplicationsMenu()
             "\n"
             "[Desktop Action toggle]\n"
             "Name=Show / hide\n"
+            "Name[ru]=Показать / скрыть\n"
             "Exec=%1 --toggle\n").arg(program, kMenuEntryMark);
     QDir().mkpath(QFileInfo(entryPath).absolutePath());
     QSaveFile file(entryPath);
@@ -170,7 +173,8 @@ QString Autostart::desktopEntry() const
                "[Desktop Entry]\n"
                "Type=Application\n"
                "Name=carat\n"
-               "Comment=CRT-style drop-down terminal, waiting for its hotkey\n"
+               "Comment=Drop-down terminal with retro CRT effects, waiting for its hotkey\n"
+               "Comment[ru]=Выпадающий терминал с ретро-эффектами, ждёт горячую клавишу\n"
                "Exec=%1 --hidden\n"
                "Icon=carat\n"
                "Terminal=false\n"

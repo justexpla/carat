@@ -1,7 +1,9 @@
 [Desktop Entry]
-Comment=CRT-style drop-down terminal
+Comment=Drop-down terminal with retro CRT effects
+Comment[ru]=Выпадающий терминал с ретро-эффектами
 Exec=carat
 GenericName=Terminal emulator
+GenericName[ru]=Эмулятор терминала
 Icon=carat
 Name=carat
 Categories=System;TerminalEmulator;

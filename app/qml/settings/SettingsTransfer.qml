@@ -84,11 +84,6 @@ Item {
         return { "data": data }
     }
 
-    // "1 tab", "3 tabs" (the strings are English, as the rest of the interface).
-    function count(n, one, many) {
-        return n + " " + (n === 1 ? one : many)
-    }
-
     function tabCount(workspaces) {
         var n = 0
         for (var i = 0; i < workspaces.length; i++)
@@ -273,8 +268,8 @@ Item {
                 id: importWorkspaces
                 visible: importDialog.workspaces.length > 0
                 text: qsTr("Workspaces and tabs: %1, %2. Added to yours.")
-                      .arg(transfer.count(importDialog.workspaces.length, qsTr("workspace"), qsTr("workspaces")))
-                      .arg(transfer.count(transfer.tabCount(importDialog.workspaces), qsTr("tab"), qsTr("tabs")))
+                      .arg(qsTr("%n workspace(s)", "", importDialog.workspaces.length))
+                      .arg(qsTr("%n tab(s)", "", transfer.tabCount(importDialog.workspaces)))
             }
             CheckBox {
                 id: importHotkeys
@@ -285,8 +280,8 @@ Item {
                 id: importProfiles
                 visible: importDialog.profileCount + importDialog.schemeCount > 0
                 text: qsTr("Custom profiles and color schemes: %1, %2. Same names are replaced.")
-                      .arg(transfer.count(importDialog.profileCount, qsTr("profile"), qsTr("profiles")))
-                      .arg(transfer.count(importDialog.schemeCount, qsTr("color scheme"), qsTr("color schemes")))
+                      .arg(qsTr("%n profile(s)", "", importDialog.profileCount))
+                      .arg(qsTr("%n color scheme(s)", "", importDialog.schemeCount))
             }
             Label {
                 visible: importDialog.missingShell !== ""

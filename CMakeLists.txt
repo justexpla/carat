@@ -15,7 +15,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network DBus Qml Quick QuickControls2 ShaderTools)
-qt_standard_project_setup(REQUIRES 6.8)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network DBus Qml Quick QuickControls2 ShaderTools LinguistTools)
+# The texts are written in English; app/i18n holds the translations (carat_<language>.ts).
+# A new language: add it here, then build the target update_translations to create its file.
+qt_standard_project_setup(REQUIRES 6.8
+    I18N_SOURCE_LANGUAGE en
+    I18N_TRANSLATED_LANGUAGES ru
+)
 
 add_subdirectory(app)
