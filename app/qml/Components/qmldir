@@ -1,0 +1,6 @@
+singleton SettingsMetrics 1.0 SettingsMetrics.qml
+SizedLabel 1.0 SizedLabel.qml
+HelpMark 1.0 HelpMark.qml
+SettingRow 1.0 SettingRow.qml
+SettingCheck 1.0 SettingCheck.qml
+SettingsHeading 1.0 SettingsHeading.qml

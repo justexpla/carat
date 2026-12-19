@@ -137,6 +137,8 @@ Item{
         confirmUnsafePaste: appSettings.confirmUnsafePaste
         drawBoxCharacters: appSettings.drawBoxCharacters
         compressHistory: appSettings.compressHistory
+        scrollKeys: ["scrollPageUp", "scrollPageDown", "scrollTop", "scrollBottom"]
+                    .map((id) => appSettings.hotkeyList.sequences[id])
         restoreContentsFrom: appSettings.restoreTabContents && appSettings.saveSession ? terminalContainer.contentsFile : ""
         onUnsafePaste: (text) => pasteDialog.ask(text)
         onBell: terminalContainer.bell()

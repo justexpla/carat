@@ -21,6 +21,7 @@
 #include <QGuiApplication>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
+#include <QKeySequence>
 #include <QPainter>
 #include <QStyleHints>
 
@@ -1411,21 +1412,35 @@ void TerminalItem::paint(QPainter *painter)
 
 // KEYBOARD ///////////////////////////////////////////////////////////////////////////////////////
 
+bool TerminalItem::scrollByKey(const QKeySequence &pressed)
+{
+    for (int i = 0; i < m_scrollKeys.size(); ++i) {
+        if (m_scrollKeys[i].isEmpty()
+                || QKeySequence::fromString(m_scrollKeys[i], QKeySequence::PortableText) != pressed)
+            continue;
+        switch (i) {
+        case 0: scrollLines(-qMax(1, m_rows - 1)); break;
+        case 1: scrollLines(qMax(1, m_rows - 1)); break;
+        case 2: scrollTo(0); break;
+        case 3: scrollToBottom(); break;
+        default: return false;
+        }
+        return true;
+    }
+    return false;
+}
+
 void TerminalItem::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() == Qt::Key_Control)
         updateHoverLink(m_lastMousePos.x(), m_lastMousePos.y(), true);
     const Qt::KeyboardModifiers mods = event->modifiers() & ~Qt::KeypadModifier;
 
-    // History with Shift, as in Konsole; programs on the alternate screen get the keys.
-    if (mods == Qt::ShiftModifier && !m_altScreen) {
-        switch (event->key()) {
-        case Qt::Key_PageUp: scrollLines(-qMax(1, m_rows - 1)); event->accept(); return;
-        case Qt::Key_PageDown: scrollLines(qMax(1, m_rows - 1)); event->accept(); return;
-        case Qt::Key_Home: scrollTo(0); event->accept(); return;
-        case Qt::Key_End: scrollToBottom(); event->accept(); return;
-        default: break;
-        }
+    // History hotkeys (Shift+PgUp... by default, as in Konsole); programs on the alternate
+    // screen get the keys.
+    if (!m_altScreen && scrollByKey(QKeySequence(QKeyCombination(mods, Qt::Key(event->key()))))) {
+        event->accept();
+        return;
     }
 
     if (sendKey(event, event->isAutoRepeat() ? GHOSTTY_KEY_ACTION_REPEAT : GHOSTTY_KEY_ACTION_PRESS)) {

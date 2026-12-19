@@ -86,7 +86,7 @@ QtObject {
     // Scrollback compressed in memory while a terminal is idle.
     property bool compressHistory: true
     // The text of the tabs saved with the session and shown again after a restart.
-    property bool restoreTabContents: true
+    property bool restoreTabContents: false
     // The find bar: simple, or advanced with these options.
     property bool findAdvanced: false
     property bool findMatchCase: false
@@ -95,7 +95,7 @@ QtObject {
     // "end" or "afterCurrent"
     property string newTabPosition: "end"
     // Where the find bar (Ctrl+Shift+F) shows: "bottom" or "top" (under the tab bar).
-    property string findBarPosition: "bottom"
+    property string findBarPosition: "top"
     // "current" (folder of the current tab) or "home"
     property string newTabDirectory: "current"
     // Colors of the tab bar and dialogs: from the desktop theme, or Qt's built-in ones.
@@ -106,8 +106,7 @@ QtObject {
     property bool showTrayIcon: true
     // Desktop notifications asked for by programs in the terminal (OSC 9, OSC 777).
     property bool desktopNotifications: true
-    // Like Guake, the terminal is not in the taskbar by default.
-    property bool showInTaskbar: false
+    property bool showInTaskbar: true
     // Lines kept above the screen for scrolling back, in every tab (Guake's "scrollback lines").
     property int scrollbackLines: 1000
     // The terminal's scroll bar: "auto" (while scrolling, or with the pointer over it), "always" or "off".
@@ -117,7 +116,7 @@ QtObject {
     // Button with the context menu at the very edge of the tab bar: "left", "right" or "off".
     property string menuButtonPosition: "left"
     // Workspaces: named sets of tabs, switched from a button in the tab bar (like in Vivaldi).
-    property bool workspacesEnabled: false
+    property bool workspacesEnabled: true
     // "left" or "right" of the tabs
     property string workspacesButtonPosition: "left"
     // "iconName" (icon and name of the workspace) or "icon"
@@ -575,6 +574,16 @@ QtObject {
         loadProfileObject(JSON.parse(profilesList.get(index).obj_string))
         activeProfileName = name
         return true
+    }
+
+    // The next (1) or the previous (-1) profile in the list of the settings, round the list.
+    function switchProfileBy(step) {
+        var list = orderedProfiles
+        if (list.length === 0)
+            return
+        var i = list.findIndex((profile) => profile.name === activeProfileName)
+        var next = i < 0 ? (step > 0 ? 0 : list.length - 1) : ((i + step) % list.length + list.length) % list.length
+        activateProfile(list[next].name)
     }
 
     // A profile hotkey: switches to the profile, or back to the previous one if it is active.

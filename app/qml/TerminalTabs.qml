@@ -131,7 +131,7 @@ Item {
         return uid
     }
 
-    // Folder for a tab opened from the tab at index: home, or that tab's own (see the Carat settings).
+    // Folder for a tab opened from the tab at index: home, or that tab's own (see the General settings).
     function newTabDir(index) {
         if (appSettings.newTabDirectory === "home")
             return homeDir
@@ -177,7 +177,7 @@ Item {
             workspacesModel.setProperty(w, "lastTab", tab.uid)
     }
 
-    // folder: where the tab starts; without it, as the Carat settings say.
+    // folder: where the tab starts; without it, as the General settings say.
     function addTab(folder) {
         var dir = folder || newTabDir(currentIndex)
         var siblings = tabsOf(currentWorkspace)
@@ -698,7 +698,7 @@ Item {
     }
 
     // TAB BAR VISIBILITY //////////////////////////////////////////////////////////
-    // Normally the tab bar sits above (or below, see the Carat settings) the terminals. In
+    // Normally the tab bar sits above (or below, see the General settings) the terminals. In
     // fullscreen it is hidden and can slide out over them (without moving them): when the pointer
     // stays at its edge of the screen, and for a moment when the tab or the workspace changes.
     readonly property bool tabBarAtBottom: appSettings.tabBarPosition === "bottom"
@@ -843,7 +843,7 @@ Item {
         }
     }
 
-    // Over the terminals, at the right; under the tab bar or at the bottom (see the Carat settings).
+    // Over the terminals, at the right; under the tab bar or at the bottom (see the General settings).
     FindBar {
         id: findBar
         z: 10

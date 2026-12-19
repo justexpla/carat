@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>SizeOverlay.qml</file>
+        <file>NoticeOverlay.qml</file>
         <file>ShaderTerminal.qml</file>
         <file>CheckableSlider.qml</file>
         <file>ApplicationSettings.qml</file>
@@ -15,7 +16,7 @@
         <file>fonts/apple2/PrintChar21.ttf</file>
         <file>fonts/ibm-3278/3270NerdFontMono-Regular.ttf</file>
         <file>Storage.qml</file>
-        <file>SettingsCaratTab.qml</file>
+        <file>SettingsGeneralTab.qml</file>
         <file>SettingsProfilesTab.qml</file>
         <file>ShortcutButton.qml</file>
         <file>Hotkeys.qml</file>
@@ -31,7 +32,6 @@
         <file>WorkspacesPopup.qml</file>
         <file>SettingsPage.qml</file>
         <file>SettingsTransfer.qml</file>
-        <file>SettingsWorkspacesTab.qml</file>
         <file>SettingsHotkeysTab.qml</file>
         <file>images/menu.svg</file>
         <file>images/workspaces.svg</file>
@@ -97,7 +97,13 @@
         <file alias="icons/carat-64.png">../icons/64x64/carat.png</file>
         <file alias="icons/carat-128.png">../icons/128x128/carat.png</file>
         <file alias="icons/carat-256.png">../icons/256x256/carat.png</file>
+        <file>Components/qmldir</file>
         <file>Components/SizedLabel.qml</file>
+        <file>Components/SettingsMetrics.qml</file>
+        <file>Components/HelpMark.qml</file>
+        <file>Components/SettingRow.qml</file>
+        <file>Components/SettingCheck.qml</file>
+        <file>Components/SettingsHeading.qml</file>
         <file>fonts/atari-400-800/AtariClassic-Regular.ttf</file>
         <file>fonts/pet-me/PetMe64.ttf</file>
         <file>fonts/pet-me/PetMe.ttf</file>

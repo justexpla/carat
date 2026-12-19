@@ -42,13 +42,13 @@ ApplicationWindow {
     // Unsaved changes of the profile: the window asks first (see SettingsProfilesTab).
     property bool _closeConfirmed: false
     onClosing: (close) => {
-        caratTab.commitEdits()
+        generalTab.commitEdits()
         if (_closeConfirmed || !appSettings.activeProfileModified) {
             _closeConfirmed = false
             return
         }
         close.accepted = false
-        bar.currentIndex = 0
+        bar.currentIndex = 1 // Profiles
         profilesTab.whenSaved(function() {
             settings_window._closeConfirmed = true
             settings_window.close()
@@ -72,19 +72,13 @@ ApplicationWindow {
         TabBar {
             id: bar
             anchors { left: parent.left; right: parent.right; top: parent.top; }
-            // carat: everything of a profile is on the Profiles tab (it replaces General, Terminal
-            // and Effects); the other tabs hold the application settings.
+            TabButton {
+                padding: tabButtonPadding
+                text: qsTr("General")
+            }
             TabButton {
                 padding: tabButtonPadding
                 text: qsTr("Profiles")
-            }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Carat")
-            }
-            TabButton {
-                padding: tabButtonPadding
-                text: qsTr("Workspaces")
             }
             TabButton {
                 padding: tabButtonPadding
@@ -103,9 +97,8 @@ ApplicationWindow {
 
             currentIndex: bar.currentIndex
 
+            SettingsGeneralTab { id: generalTab }
             SettingsProfilesTab { id: profilesTab }
-            SettingsCaratTab { id: caratTab }
-            SettingsWorkspacesTab { }
             SettingsHotkeysTab { }
         }
     }

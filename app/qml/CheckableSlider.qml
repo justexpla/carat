@@ -23,6 +23,7 @@ import QtQuick.Layouts
 
 import "Components"
 
+// An effect that can be off: the check box is its name, in the column of the setting names.
 RowLayout {
     property alias name: check.text
 
@@ -35,6 +36,8 @@ RowLayout {
 
     id: setting_component
     Layout.fillWidth: true
+    Layout.minimumHeight: SettingsMetrics.rowHeight
+    spacing: 8
 
     onValueChanged: {
         check.checked = !(value == 0)
@@ -44,7 +47,9 @@ RowLayout {
 
     CheckBox {
         id: check
-        implicitWidth: 160
+        leftPadding: 0
+        Layout.preferredWidth: SettingsMetrics.labelColumn
+        Layout.maximumWidth: SettingsMetrics.labelColumn
         onClicked: {
             if (!checked) {
                 checked = false
@@ -57,16 +62,21 @@ RowLayout {
             }
         }
     }
-    Slider {
-        id: slider
-        stepSize: parent.stepSize
+    RowLayout {
         Layout.fillWidth: true
-        onValueChanged: {
-            newValue(value)
+        Layout.maximumWidth: SettingsMetrics.fieldMaxWidth
+        spacing: 8
+        Slider {
+            id: slider
+            Layout.fillWidth: true
+            onValueChanged: {
+                newValue(value)
+            }
+        }
+        SizedLabel {
+            text: Math.round(
+                      ((value - min_value) / (max_value - min_value)) * 100) + "%"
         }
     }
-    SizedLabel {
-        text: Math.round(
-                  ((value - min_value) / (max_value - min_value)) * 100) + "%"
-    }
+    Item { Layout.fillWidth: true }
 }

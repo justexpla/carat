@@ -188,13 +188,13 @@ Item {
                 Layout.preferredWidth: 380
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("All settings go to the file. Also:")
+                text: qsTr("General settings are always included. Also:")
                 Keys.onReturnPressed: exportDialog.accept()
                 Keys.onEnterPressed: exportDialog.accept()
             }
-            CheckBox { id: exportWorkspaces; checked: true; text: qsTr("Workspaces and tabs (names, folders)") }
+            CheckBox { id: exportWorkspaces; checked: true; text: qsTr("Workspaces and tabs") }
             CheckBox { id: exportHotkeys; checked: true; text: qsTr("Hotkeys") }
-            CheckBox { id: exportProfiles; checked: true; text: qsTr("My profiles and color schemes") }
+            CheckBox { id: exportProfiles; checked: true; text: qsTr("Custom profiles and color schemes") }
         }
 
         onOpened: exportQuestion.forceActiveFocus()
@@ -265,13 +265,13 @@ Item {
                 Layout.preferredWidth: 420
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("“%1”, exported by carat %2. All its settings are taken; settings it does not have stay as they are. Also:")
+                text: qsTr("“%1”, carat %2. General settings are always imported. Also:")
                       .arg(importDialog.fileName).arg(importDialog.data ? importDialog.data.carat || "?" : "")
             }
             CheckBox {
                 id: importWorkspaces
                 visible: importDialog.workspaces.length > 0
-                text: qsTr("Workspaces and tabs: %1, %2 (added next to yours)")
+                text: qsTr("Workspaces and tabs: %1, %2. Added to yours.")
                       .arg(transfer.count(importDialog.workspaces.length, qsTr("workspace"), qsTr("workspaces")))
                       .arg(transfer.count(transfer.tabCount(importDialog.workspaces), qsTr("tab"), qsTr("tabs")))
             }
@@ -283,7 +283,7 @@ Item {
             CheckBox {
                 id: importProfiles
                 visible: importDialog.profileCount + importDialog.schemeCount > 0
-                text: qsTr("My profiles and color schemes: %1, %2 (the same names are replaced)")
+                text: qsTr("Custom profiles and color schemes: %1, %2. Same names are replaced.")
                       .arg(transfer.count(importDialog.profileCount, qsTr("profile"), qsTr("profiles")))
                       .arg(transfer.count(importDialog.schemeCount, qsTr("color scheme"), qsTr("color schemes")))
             }
@@ -293,7 +293,7 @@ Item {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 color: "#d08000"
-                text: qsTr("The shell %1 is not installed here: tabs will start %2 instead.")
+                text: qsTr("%1 is not installed. Tabs will use %2.")
                       .arg(importDialog.missingShell).arg(shells.systemShell)
             }
         }

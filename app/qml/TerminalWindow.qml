@@ -31,7 +31,7 @@ ApplicationWindow {
     height: 768
 
     // Like Guake: at the top (or bottom) edge of the screen, with the size and alignment of the
-    // Carat settings. Re-placed at once when they change.
+    // General settings. Re-placed at once when they change.
     readonly property rect dropDownRect: {
         var w = Math.round(screen.width * Math.max(10, Math.min(100, appSettings.windowWidthPercent)) / 100)
         var h = Math.round(screen.height * Math.max(10, Math.min(100, appSettings.windowHeightPercent)) / 100)
@@ -273,7 +273,10 @@ ApplicationWindow {
                 sequence: modelData.sequence
                 enabled: modelData.sequence !== ""
                 context: Qt.WindowShortcut
-                onActivated: appSettings.toggleProfile(modelData.name)
+                onActivated: {
+                    appSettings.toggleProfile(modelData.name)
+                    terminalWindow.showProfileNotice()
+                }
             }
         }
     }
@@ -291,8 +294,17 @@ ApplicationWindow {
         "zoomInAlt": () => appSettings.incrementScaling(),
         "previousWorkspace": () => terminalTabs.switchWorkspaceBy(-1),
         "nextWorkspace": () => terminalTabs.switchWorkspaceBy(1),
-        "newWorkspace": () => terminalTabs.createWorkspace()
+        "newWorkspace": () => terminalTabs.createWorkspace(),
+        "renameWorkspace": () => terminalTabs.renameWorkspace(terminalTabs.currentWorkspace),
+        "closeWorkspace": () => terminalTabs.askCloseWorkspace(terminalTabs.currentWorkspace),
+        "nextProfile": () => { appSettings.switchProfileBy(1); terminalWindow.showProfileNotice() },
+        "previousProfile": () => { appSettings.switchProfileBy(-1); terminalWindow.showProfileNotice() }
     })
+
+    // The name of the profile, over the terminal for a moment, after a profile hotkey.
+    function showProfileNotice() {
+        profileNotice.show(qsTr("Profile: %1").arg(appSettings.activeProfileName))
+    }
     Repeater {
         model: Object.keys(terminalWindow.hotkeyHandlers)
         delegate: Item {
@@ -322,7 +334,7 @@ ApplicationWindow {
         width: parent.width
         height: (parent.height + Math.abs(y))
     }
-    // The edge away from the screen edge: dragged, it changes the height (in the Carat settings too).
+    // The edge away from the screen edge: dragged, it changes the height (in the General settings too).
     MouseArea {
         id: resizeHandle
         readonly property bool atTop: appSettings.windowVerticalPosition === "bottom"
@@ -361,6 +373,11 @@ ApplicationWindow {
         anchors.centerIn: parent
         z: 3
         terminalSize: terminalTabs.terminalSize
+    }
+    NoticeOverlay {
+        id: profileNotice
+        anchors.centerIn: parent
+        z: 3
     }
     onClosing: {
         appRoot.closeWindow()

@@ -21,11 +21,18 @@ Button {
     Layout.minimumWidth: 180
     text: recording ? qsTr("Press a key...") : (sequence !== "" ? sequence : qsTr("None"))
 
-    onClicked: {
+    function startRecording() {
         typingKeyPressed = false
         recording = true
         forceActiveFocus()
     }
+
+    function openMenu() {
+        recording = false
+        contextMenu.popup()
+    }
+
+    onClicked: startRecording()
     onRecordingChanged: appRoot.recordingShortcut = recording
     onActiveFocusChanged: if (!activeFocus) recording = false
     onHotkeyIdChanged: recording = false
@@ -44,10 +51,7 @@ Button {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: {
-            shortcutButton.recording = false
-            contextMenu.popup()
-        }
+        onTapped: shortcutButton.openMenu()
     }
 
     Menu {

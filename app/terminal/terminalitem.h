@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QKeySequence>
 #include <QElapsedTimer>
 #include <QFont>
 #include <QHash>
@@ -66,6 +67,9 @@ class TerminalItem : public QQuickPaintedItem
     Q_PROPERTY(bool drawBoxCharacters READ drawBoxCharacters WRITE setDrawBoxCharacters NOTIFY drawBoxCharactersChanged)
     // Scrollback compressed in memory while the terminal is idle.
     Q_PROPERTY(bool compressHistory MEMBER m_compressHistory)
+    // Hotkeys that scroll the history (QKeySequence::PortableText): a page up, a page down, to the
+    // top, to the bottom; empty for none. On the alternate screen the program gets these keys.
+    Q_PROPERTY(QStringList scrollKeys MEMBER m_scrollKeys)
     // A file saved by saveContents(): its text is shown before the shell starts.
     Q_PROPERTY(QString restoreContentsFrom MEMBER m_restoreContentsFrom)
     // Progress reported by the program (OSC 9;4). State: 0 none, 1 normal, 2 error,
@@ -329,6 +333,8 @@ private:
     bool m_confirmUnsafePaste = true;
     bool m_drawBoxCharacters = true;
     bool m_compressHistory = true;
+    QStringList m_scrollKeys;
+    bool scrollByKey(const QKeySequence &pressed);
     QString m_restoreContentsFrom;
     std::atomic<bool> m_contentsChanged { false };
     QByteArray formattedContents(); // m_mutex held

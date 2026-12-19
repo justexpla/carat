@@ -2,9 +2,13 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import "Components"
+
 // carat: a scrollable page of the settings window: its children go into a column.
 ScrollView {
     default property alias content: column.data
+    // Shown at the top of the page, if set.
+    property string title
     id: scrollView
     clip: true
     contentWidth: availableWidth
@@ -39,5 +43,14 @@ ScrollView {
         id: column
         // Leave room for the scroll bar, so that it does not cover the groups.
         width: scrollView.availableWidth - (verticalBar.visible ? verticalBar.width + 4 : 0)
+        spacing: 8
+
+        Label {
+            visible: scrollView.title !== ""
+            text: scrollView.title
+            font.pixelSize: SettingsMetrics.titleSize
+            font.bold: true
+            Layout.bottomMargin: 6
+        }
     }
 }

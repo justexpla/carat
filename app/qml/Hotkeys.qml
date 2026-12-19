@@ -29,11 +29,23 @@ QtObject {
             { "id": "zoomInAlt", "title": qsTr("Zoom in (second hotkey)"), "key": "Ctrl+=" },
             { "id": "zoomOut", "title": qsTr("Zoom out"), "key": "Ctrl+-" }
         ] },
+        { "title": qsTr("History"), "actions": [
+            // Handled by the terminal itself: on the alternate screen (vim, mc...) the program
+            // gets these keys (see TerminalItem::scrollKeys).
+            { "id": "scrollPageUp", "title": qsTr("Scroll up a page"), "key": "Shift+PgUp" },
+            { "id": "scrollPageDown", "title": qsTr("Scroll down a page"), "key": "Shift+PgDown" },
+            { "id": "scrollTop", "title": qsTr("Scroll to the top"), "key": "Shift+Home" },
+            { "id": "scrollBottom", "title": qsTr("Scroll to the bottom"), "key": "Shift+End" }
+        ] },
+        { "title": qsTr("Profiles"), "actions": [
+            { "id": "nextProfile", "title": qsTr("Next profile"), "key": _mac ? "Meta+Shift+D" : "Ctrl+Shift+D" },
+            { "id": "previousProfile", "title": qsTr("Previous profile"), "key": _mac ? "Meta+Shift+A" : "Ctrl+Shift+A" }
+        ] },
         { "title": qsTr("Tabs"), "actions": [
             { "id": "newTab", "title": qsTr("New tab"), "key": _mac ? "Meta+T" : "Ctrl+Shift+T" },
             { "id": "newTabHome", "title": qsTr("New tab in the home folder"), "key": "Ctrl+Shift+H" },
             { "id": "closeTab", "title": qsTr("Close tab"), "key": _mac ? "Meta+W" : "Ctrl+Shift+W" },
-            { "id": "renameTab", "title": qsTr("Rename tab"), "key": "Ctrl+Shift+R" },
+            { "id": "renameTab", "title": qsTr("Rename tab"), "key": "" },
             { "id": "previousTab", "title": qsTr("Previous tab"), "key": "Ctrl+PgUp" },
             { "id": "previousTabAlt", "title": qsTr("Previous tab (second hotkey)"), "key": "Ctrl+Shift+Tab" },
             { "id": "nextTab", "title": qsTr("Next tab"), "key": "Ctrl+PgDown" },
@@ -47,7 +59,9 @@ QtObject {
         { "title": qsTr("Workspaces"), "actions": [
             { "id": "previousWorkspace", "title": qsTr("Previous workspace"), "key": "Ctrl+Alt+PgUp" },
             { "id": "nextWorkspace", "title": qsTr("Next workspace"), "key": "Ctrl+Alt+PgDown" },
-            { "id": "newWorkspace", "title": qsTr("New workspace"), "key": "" }
+            { "id": "newWorkspace", "title": qsTr("New workspace"), "key": "" },
+            { "id": "renameWorkspace", "title": qsTr("Rename workspace"), "key": "" },
+            { "id": "closeWorkspace", "title": qsTr("Close workspace"), "key": "" }
         ] }
     ]
 

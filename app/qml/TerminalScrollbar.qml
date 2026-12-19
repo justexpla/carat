@@ -5,7 +5,7 @@ import QtQuick.Controls
 // sharp and can be dragged (the one of cool-retro-term was drawn into the screen, thin and blurred,
 // and could not be). The handle has a minimum height, like in Guake, so that a long history does
 // not shrink it to a line. Shown always, only while scrolling (or with the pointer at the edge), or
-// never: see the Carat settings.
+// never: see the General settings.
 Item {
     id: bar
 
