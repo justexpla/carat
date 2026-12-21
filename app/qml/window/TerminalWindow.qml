@@ -205,7 +205,7 @@ ApplicationWindow {
         id: fullscreenAction
         text: qsTr("Fullscreen")
         enabled: !appSettings.isMacOS
-        shortcut: appSettings.hotkeyList.sequences.fullscreen
+        shortcut: appSettings.hotkeyList.sequences.fullscreen || ""
         onTriggered: fullscreen = !fullscreen
         checkable: true
         checked: fullscreen

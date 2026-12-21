@@ -1,4 +1,7 @@
 #include "notifications.h"
+#ifdef Q_OS_MACOS
+#include "macnotifications.h"
+#endif
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -28,12 +31,28 @@ Notifications &Notifications::instance()
 
 Notifications::Notifications()
 {
+#ifdef Q_OS_MACOS
+    MacNotifications::setClickHandler([this](uint id) { onActionInvoked(id, QStringLiteral("default")); });
+#else
     QDBusConnection bus = QDBusConnection::sessionBus();
     bus.connect(kService, kPath, kInterface, QStringLiteral("ActionInvoked"), this, SLOT(onActionInvoked(uint,QString)));
+#endif
+}
+
+void Notifications::remember(uint id, QObject *source)
+{
+    m_sources.insert(id, source);
+    while (m_sources.size() > 64)
+        m_sources.erase(m_sources.begin());
 }
 
 void Notifications::show(QObject *source, const QString &title, const QString &body)
 {
+#ifdef Q_OS_MACOS
+    static uint lastId = 0;
+    remember(++lastId, source);
+    MacNotifications::show(lastId, title, body);
+#else
     QDBusMessage message = QDBusMessage::createMethodCall(kService, kPath, kInterface, QStringLiteral("Notify"));
     QVariantMap hints;
     hints.insert(QStringLiteral("desktop-entry"), QStringLiteral("carat"));
@@ -45,13 +64,11 @@ void Notifications::show(QObject *source, const QString &title, const QString &b
     QPointer<QObject> sender(source);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, sender] {
         QDBusPendingReply<uint> reply = *watcher;
-        if (!reply.isError() && sender) {
-            m_sources.insert(reply.value(), sender);
-            while (m_sources.size() > 64)
-                m_sources.erase(m_sources.begin());
-        }
+        if (!reply.isError() && sender)
+            remember(reply.value(), sender);
         watcher->deleteLater();
     });
+#endif
 }
 
 void Notifications::onActionInvoked(uint id, const QString &action)

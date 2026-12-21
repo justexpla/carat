@@ -265,6 +265,40 @@ Qt::CursorShape toCursorShape(GhosttyMouseShape shape, bool usesMouse)
     }
 }
 
+// Held for links: a click opens the one under the pointer. On macOS a click with Control is a right one.
+#ifdef Q_OS_MACOS
+constexpr Qt::KeyboardModifier kLinkModifier = Qt::MetaModifier; // Command
+constexpr Qt::Key kLinkKey = Qt::Key_Meta;
+#else
+constexpr Qt::KeyboardModifier kLinkModifier = Qt::ControlModifier;
+constexpr Qt::Key kLinkKey = Qt::Key_Control;
+#endif
+
+#ifdef Q_OS_MACOS
+// The keys that move through any text on a Mac, as the keys shells know for the same (Ghostty and
+// others do so too); null for the rest.
+const char *macEditingKey(const QKeyEvent *event)
+{
+    const Qt::KeyboardModifiers mods = event->modifiers() & ~Qt::KeypadModifier; // arrows have it
+    if (mods == Qt::AltModifier) { // Option
+        switch (event->key()) {
+        case Qt::Key_Left: return "\033b"; // a word back
+        case Qt::Key_Right: return "\033f"; // a word forward
+        default: return nullptr;
+        }
+    }
+    if (mods == Qt::MetaModifier) { // Command
+        switch (event->key()) {
+        case Qt::Key_Left: return "\x01"; // Ctrl+A: start of the line
+        case Qt::Key_Right: return "\x05"; // Ctrl+E: end of the line
+        case Qt::Key_Backspace: return "\x15"; // Ctrl+U: delete the line
+        default: return nullptr;
+        }
+    }
+    return nullptr;
+}
+#endif
+
 const QByteArray kVersionString = QByteArrayLiteral("carat " APP_VERSION);
 
 // Widest Latin text, as Konsole measured it: the cell is as wide as an average of these.
@@ -674,7 +708,7 @@ void TerminalItem::showNotification(const QString &title, const QString &body)
     const QQuickWindow *win = window();
     if (hasActiveFocus() && win && win->isVisible() && win->isActive())
         return;
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
     const QString summary = !title.isEmpty() ? title : (!m_title.isEmpty() ? m_title : QStringLiteral("carat"));
     Notifications::instance().show(this, summary, body);
 #else
@@ -1432,7 +1466,7 @@ bool TerminalItem::scrollByKey(const QKeySequence &pressed)
 
 void TerminalItem::keyPressEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Control)
+    if (event->key() == kLinkKey)
         updateHoverLink(m_lastMousePos.x(), m_lastMousePos.y(), true);
     const Qt::KeyboardModifiers mods = event->modifiers() & ~Qt::KeypadModifier;
 
@@ -1452,7 +1486,7 @@ void TerminalItem::keyPressEvent(QKeyEvent *event)
 
 void TerminalItem::keyReleaseEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Control)
+    if (event->key() == kLinkKey)
         updateHoverLink(m_lastMousePos.x(), m_lastMousePos.y(), false);
     if (!event->isAutoRepeat())
         sendKey(event, GHOSTTY_KEY_ACTION_RELEASE);
@@ -1461,6 +1495,14 @@ void TerminalItem::keyReleaseEvent(QKeyEvent *event)
 
 bool TerminalItem::sendKey(QKeyEvent *event, GhosttyKeyAction action)
 {
+#ifdef Q_OS_MACOS
+    if (const char *sequence = macEditingKey(event)) {
+        if (action == GHOSTTY_KEY_ACTION_RELEASE)
+            return false;
+        m_pty->write(sequence, std::strlen(sequence));
+        return true;
+    }
+#endif
     GhosttyKey key = physicalKey(event);
     GhosttyMods mods = ghosttyMods(event->modifiers());
 
@@ -1737,7 +1779,7 @@ void TerminalItem::mousePress(qreal x, qreal y, int button, int modifiers)
     m_lastMousePos = QPointF(x, y);
 
     // Ctrl+click opens a link, whatever the program does with the mouse.
-    if (button == Qt::LeftButton && (modifiers & Qt::ControlModifier)) {
+    if (button == Qt::LeftButton && (modifiers & kLinkModifier)) {
         updateHoverLink(x, y, true);
         if (!m_hoverLinkUrl.isEmpty()) {
             const QUrl url = QUrl::fromUserInput(m_hoverLinkUrl);
@@ -1791,7 +1833,7 @@ void TerminalItem::mousePress(qreal x, qreal y, int button, int modifiers)
 void TerminalItem::mouseMove(qreal x, qreal y, int buttons, int modifiers)
 {
     m_lastMousePos = QPointF(x, y);
-    updateHoverLink(x, y, modifiers & Qt::ControlModifier);
+    updateHoverLink(x, y, modifiers & kLinkModifier);
     if (m_mouseToProgram || (m_mouseButtons == 0 && m_usesMouse)) {
         int button = Qt::NoButton;
         for (int b : { Qt::LeftButton, Qt::MiddleButton, Qt::RightButton }) {

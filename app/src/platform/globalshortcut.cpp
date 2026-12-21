@@ -289,6 +289,15 @@ QString GlobalShortcut::sequenceFromKeyEvent(int key, int modifiers, quint32 sca
     return QKeySequence(QKeyCombination(relevant, Qt::Key(key))).toString(QKeySequence::PortableText);
 }
 
+QString GlobalShortcut::displayText(const QString &sequence) const
+{
+#ifdef Q_OS_MACOS
+    return QKeySequence(sequence, QKeySequence::PortableText).toString(QKeySequence::NativeText);
+#else
+    return sequence;
+#endif
+}
+
 bool GlobalShortcut::isTypingKey(int key, int modifiers) const
 {
     if (modifiers & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))

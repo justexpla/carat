@@ -19,9 +19,9 @@ QtObject {
             // The only global one (see GlobalShortcut); stored as appSettings.toggleShortcut.
             { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": settings.defaultToggleShortcut },
             { "id": "fullscreen", "title": qsTr("Fullscreen"), "key": "F11" },
-            { "id": "settings", "title": qsTr("Settings"), "key": "" },
+            { "id": "settings", "title": qsTr("Settings"), "key": _mac ? "Meta+," : "" },
             { "id": "quit", "title": qsTr("Quit"), "key": _mac ? "Meta+Q" : "Ctrl+Shift+Q" }
-        ] },
+        ].filter((action) => !_mac || action.id !== "fullscreen") }, // not there on macOS
         { "title": qsTr("Terminal"), "actions": [
             { "id": "copy", "title": qsTr("Copy"), "key": _mac ? "Meta+C" : "Ctrl+Shift+C" },
             { "id": "paste", "title": qsTr("Paste"), "key": _mac ? "Meta+V" : "Ctrl+Shift+V" },

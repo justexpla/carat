@@ -9,7 +9,7 @@ class QMenu;
 class QSystemTrayIcon;
 
 // Icon in the system tray, like Guake's: left click shows or hides the terminal,
-// right click opens a menu. The actions themselves are done in QML through the signals.
+// right click opens a menu (on macOS any click does). The actions themselves are done in QML through the signals.
 class TrayIcon : public QObject
 {
     Q_OBJECT

@@ -4,7 +4,7 @@
 #
 #   scripts/test-macos.sh carat-*.dmg OUTPUT_DIR
 #
-# Leaves screenshots and carat's messages in OUTPUT_DIR. Not for one's own Mac: it types into
+# Leaves screenshots, the icon as macOS shows it and carat's messages in OUTPUT_DIR. Not for one's own Mac: it types into
 # whatever has the focus and replaces /Applications/carat.app.
 set -uo pipefail
 
@@ -31,15 +31,34 @@ check() { # name, command...
 }
 
 press() { osascript -e "tell application \"System Events\" to key code $1 ${2:+using $2}"; sleep 1; }
-type_line() { osascript -e "tell application \"System Events\" to keystroke \"$1\""; press 36; }
+type_text() { osascript -e "tell application \"System Events\" to keystroke \"$1\""; sleep 0.5; }
+type_line() { type_text "$1"; press 36; }
 shot() { screencapture -x "$OUT/$1.png"; }
 hotkey() { press 50 "control down"; } # the key under Esc
 
-# The windows of carat on the screen ("layer x y width height"), or the application with the focus.
+# The windows of carat on the screen ("layer x y width height"), the application with the focus, a
+# click with Command held, or the icon of an application.
 cat > "$WORK/look.swift" <<'SWIFT'
 import AppKit
 if CommandLine.arguments[1] == "front" {
     print(NSWorkspace.shared.frontmostApplication?.localizedName ?? "none")
+} else if CommandLine.arguments[1] == "click" {
+    let point = CGPoint(x: Double(CommandLine.arguments[2])!, y: Double(CommandLine.arguments[3])!)
+    for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+        let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)!
+        event.flags = .maskCommand
+        event.post(tap: .cghidEventTap)
+        usleep(300_000)
+    }
+} else if CommandLine.arguments[1] == "icon" {
+    let icon = NSWorkspace.shared.icon(forFile: CommandLine.arguments[2])
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 512, pixelsHigh: 512, bitsPerSample: 8,
+                                  samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+    icon.draw(in: NSRect(x: 0, y: 0, width: 512, height: 512))
+    NSGraphicsContext.current!.flushGraphics()
+    try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[3]))
 } else {
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
     for window in list where window[kCGWindowOwnerName as String] as? String == "carat" {
@@ -56,21 +75,40 @@ shown() { [ -n "$("$WORK/look" windows)" ]; }
 hidden() { ! shown; }
 front() { [ "$("$WORK/look" front)" = "$1" ]; }
 below_menu_bar() { [ "$("$WORK/look" windows | head -1 | cut -d' ' -f3)" -ge 20 ]; }
+not_front() { ! front "$1"; }
+windows_are() { [ "$("$WORK/look" windows | wc -l | tr -d ' ')" = "$1" ]; }
 contains() { [ "$(cat "$1" 2>/dev/null)" = "$2" ]; }
 
 hdiutil attach -quiet -nobrowse -mountpoint "$WORK/dmg" "$DMG" || exit 1
+check "the DMG has Applications to drag it to" test "$(readlink "$WORK/dmg/Applications")" = /Applications
 rm -rf "${APP:?}"
-cp -R "$WORK/dmg/carat.app" "$APP"
-hdiutil detach -quiet "$WORK/dmg"
+cp -R "$WORK/dmg/carat.app" "$WORK/dmg/Applications/"
+open "$WORK/dmg"
+sleep 4
+shot 0-dmg
+hdiutil detach -quiet "$WORK/dmg" || hdiutil detach -quiet -force "$WORK/dmg"
 
-# Without the Qt of the build: the application has to bring its own.
-env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR \
+runs_on() { xcrun vtool -show-build "$APP/Contents/MacOS/carat" | awk '$1 == "minos" { print $2 }'; }
+check "runs on macOS 13" test "$(runs_on)" = 13.0
+check "says so in Info.plist" test "$(plutil -extract LSMinimumSystemVersion raw "$APP/Contents/Info.plist")" = 13.0
+"$WORK/look" icon "$APP" "$OUT/icon.png"
+
+# Without the Qt of the build: the application has to bring its own. And without a locale, as from Finder.
+env -u LANG -u LC_ALL -u LC_CTYPE -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR \
     open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP" --args --default-settings
 check "shows its window on start" shown
 check "has the focus on start" front carat
 check "is below the menu bar" below_menu_bar
 sleep 3
 shot 1-start
+
+type_line "pwd -P > $WORK/start"
+check "starts in the home folder" contains "$WORK/start" "$(cd ~ && pwd -P)"
+type_line "echo \$LANG,\$LC_CTYPE > $WORK/lang"
+check "gives the shell a full locale" grep -q '^[a-z]*_[A-Z]*\.UTF-8,$' "$WORK/lang"
+# bash is the shell of the runners.
+type_line "shopt -q login_shell && echo login > $WORK/login"
+check "starts a login shell" contains "$WORK/login" login
 
 mkdir -p "$WORK/folder"
 FOLDER="$(cd "$WORK/folder" && pwd -P)"
@@ -80,12 +118,32 @@ type_line "sleep 600"
 press 8 "control down"
 type_line "echo stopped > $WORK/stopped"
 check "Ctrl+C stops a program" contains "$WORK/stopped" stopped
+type_text "cho first second > $WORK/keys"
+press 123 "command down"
+type_text "e"
+press 124 "command down"
+press 123 "option down" # to "keys", in the path
+press 124 "option down"
+type_text "-moved"
+press 36
+check "Cmd and Option with arrows move in the line" contains "$WORK/keys-moved" "first second"
+type_text "this is not a command"
+press 51 "command down"
+type_line "echo clean > $WORK/clean"
+check "Cmd+Backspace deletes the line" contains "$WORK/clean" clean
 type_line "cd $FOLDER"
 press 17 "command down"
 sleep 2
 type_line "pwd -P > $WORK/pwd"
 check "a new tab opens in the same folder" contains "$WORK/pwd" "$FOLDER"
 shot 2-new-tab
+
+press 43 "command down"
+check "Cmd+, opens the settings" windows_are 2
+sleep 1
+shot 3-settings
+press 13 "command down"
+check "Cmd+W closes them" windows_are 1
 
 open -a TextEdit "$OUT/carat.log"
 check "TextEdit takes the focus" front TextEdit
@@ -96,12 +154,42 @@ check "types into the shell after the hotkey" contains "$WORK/again" again
 hotkey
 check "the hotkey hides it" hidden
 check "the focus goes back to TextEdit" front TextEdit
-shot 3-hidden
+shot 4-hidden
 hotkey
 check "the hotkey shows it" shown
 check "with the focus" front carat
-shot 4-shown
+shot 5-shown
 hotkey
+check "is hidden again" hidden
+open "$APP"
+check "opening it again shows it" shown
+check "opening it again gives it the focus" front carat
+press 4 "command down"
+check "Cmd+H hides it" hidden
+hotkey
+check "the hotkey shows it after Cmd+H" shown
+check "the hotkey gives it the focus after Cmd+H" front carat
+
+# The first notification: macOS asks whether carat may show them.
+printf '%s\n' 'sleep 3' "printf '\\033]9;hello from carat\\007'" > "$WORK/notify.sh"
+type_line "sh $WORK/notify.sh"
+hotkey
+sleep 6
+shot 6-notification
+hotkey
+
+for _ in $(seq 1 400); do printf 'https://example.com/ '; done > "$WORK/links"
+type_line "clear; cat $WORK/links"
+sleep 1
+"$WORK/look" click 400 200
+check "Cmd+click opens a link" not_front carat
+sleep 2
+shot 7-link
+open -a TextEdit
+check "TextEdit takes the focus again" front TextEdit
+# Hidden, whether the click left it on the screen or not.
+if shown; then hotkey; front carat && hotkey; fi
+check "is hidden before fullscreen" hidden
 
 osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true'
 sleep 3
@@ -109,7 +197,7 @@ hotkey
 check "shows over a fullscreen application" shown
 type_line "echo full > $WORK/full"
 check "types over a fullscreen application" contains "$WORK/full" full
-shot 5-over-fullscreen
+shot 8-over-fullscreen
 
 pgrep -x carat > /dev/null || { echo "FAIL  is still running"; FAILED=1; }
 osascript -e 'tell application "TextEdit" to quit' || true

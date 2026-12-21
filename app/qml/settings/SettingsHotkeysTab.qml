@@ -18,7 +18,9 @@ SettingsPage {
     readonly property var sequences: appSettings.hotkeyList.sequences
 
     function matches(action) {
-        return filter === "" || (action.title + "\n" + (sequences[action.id] || "")).toLowerCase().indexOf(filter) !== -1
+        var sequence = sequences[action.id] || ""
+        return filter === "" || (action.title + "\n" + sequence + "\n" + appRoot.globalShortcut.displayText(sequence))
+                                .toLowerCase().indexOf(filter) !== -1
     }
 
     function toggleGroup(title) {

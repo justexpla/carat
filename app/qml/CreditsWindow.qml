@@ -18,6 +18,13 @@ ApplicationWindow {
     flags: Qt.Window | Qt.WindowStaysOnTopHint
     modality: Qt.ApplicationModal
 
+    // As every window on a Mac; not while a hotkey is being recorded.
+    Shortcut {
+        sequence: "Meta+W"
+        enabled: appSettings.isMacOS && !appRoot.recordingShortcut
+        onActivated: creditsWindow.close()
+    }
+
     // [{ section, name, by, url, note, license, files }], read once.
     readonly property var items: {
         var list = []

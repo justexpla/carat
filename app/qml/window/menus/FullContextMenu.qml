@@ -43,6 +43,7 @@ Menu {
         MenuItem {
             action: fullscreenAction
             visible: fullscreenAction.enabled
+            height: visible ? implicitHeight : 0
         }
         MenuItem {
             action: zoomIn

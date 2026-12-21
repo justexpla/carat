@@ -1,8 +1,8 @@
 name: Build
 
 # A pushed tag builds the AppImage and the DMG and publishes them as a GitHub release. A failed DMG
-# build does not hold the release back. Started by hand (the Actions tab) on a branch, it only
-# builds them: they can be downloaded from the run's page.
+# build, or a failed try of it, does not hold the release back. Started by hand (the Actions tab)
+# on a branch, it only builds them: they can be downloaded from the run's page.
 on:
   workflow_dispatch:
   push:
@@ -66,9 +66,24 @@ jobs:
           name: carat-dmg
           path: ./release/*
 
-      # A failure stops a build started by hand, but does not keep the DMG out of a release.
+  test-dmg:
+    name: Try the DMG out (${{ matrix.os }})
+    needs: build-dmg
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download DMG
+        uses: actions/download-artifact@v8
+        with:
+          name: carat-dmg
+          path: ./release
+
       - name: Try it out
-        continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') }}
         timeout-minutes: 10
         run: ./scripts/test-macos.sh release/carat-*.dmg macos-test
 
@@ -76,7 +91,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: macos-test
+          name: test-${{ matrix.os }}
           path: ./macos-test/*
 
   release:
@@ -100,8 +115,27 @@ jobs:
           name: carat-dmg
           path: ./release
 
+      - name: Write the notes
+        env:
+          HAS_DMG: ${{ needs.build-dmg.result == 'success' }}
+        run: |
+          touch notes.md
+          if [ "$HAS_DMG" = true ]; then
+            cat > notes.md <<'NOTES'
+          **macOS** (13 or later, Apple Silicon; experimental): open the DMG and drag carat to Applications.
+
+          carat is not signed with a paid Apple certificate, so macOS refuses to open it the first time ("Apple could not verify…"). Click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Or run this in Terminal:
+
+          ```
+          xattr -dr com.apple.quarantine /Applications/carat.app
+          ```
+
+          Show and hide the terminal with Ctrl and the key under Esc.
+          NOTES
+          fi
+
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           files: ./release/*
-          body: ${{ needs.build-dmg.result == 'success' && 'The macOS build (Apple Silicon) is experimental and has not been tested on a real Mac.' || '' }}
+          body_path: notes.md

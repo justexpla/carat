@@ -7,6 +7,9 @@ if(NOT CARAT_VERSION)
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 
+# The oldest macOS that Qt 6.10 runs on. Without it carat would need the version of the Mac it is built on.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0" CACHE STRING "Oldest macOS to run on")
+
 project(carat LANGUAGES CXX)
 if(APPLE)
     enable_language(OBJCXX)

@@ -36,6 +36,13 @@ ApplicationWindow {
     // close button. Modal all the same (Qt blocks the other windows of carat).
     flags: Qt.Window | Qt.WindowStaysOnTopHint
     modality: Qt.ApplicationModal
+
+    // As every window on a Mac; not while a hotkey is being recorded.
+    Shortcut {
+        sequence: "Meta+W"
+        enabled: appSettings.isMacOS && !appRoot.recordingShortcut
+        onActivated: settings_window.close()
+    }
     // Smaller on small screens (see TerminalWindow.showDialog).
     readonly property int preferredWidth: 880
     readonly property int preferredHeight: 560

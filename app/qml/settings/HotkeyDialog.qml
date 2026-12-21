@@ -28,7 +28,7 @@ Dialog {
         }
         ask(qsTr("Hotkey already in use"),
             qsTr("%1 is the hotkey of: %2.\n\nUse it for %3 instead? %2 will be left without a hotkey.")
-                .arg(sequence).arg(hotkeys.title(owner)).arg(hotkeys.title(id)),
+                .arg(appRoot.globalShortcut.displayText(sequence)).arg(hotkeys.title(owner)).arg(hotkeys.title(id)),
             qsTr("Reassign"), () => hotkeys.assign(id, sequence))
     }
 

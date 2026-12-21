@@ -5,7 +5,7 @@
 #include <QPointer>
 
 // Desktop notifications of the programs in the terminals (OSC 9, OSC 777), through the
-// org.freedesktop.Notifications service. A click on one calls back the terminal that sent it.
+// org.freedesktop.Notifications service, or those of macOS (MacNotifications). A click on one calls back the terminal that sent it.
 class Notifications : public QObject
 {
     Q_OBJECT
@@ -21,6 +21,7 @@ private slots:
 
 private:
     Notifications();
+    void remember(uint id, QObject *source);
     // Kept after the notification closes: some servers report the click after the closing.
     // Ids grow, so the oldest go first.
     QMap<uint, QPointer<QObject>> m_sources;

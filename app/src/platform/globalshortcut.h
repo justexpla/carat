@@ -54,6 +54,9 @@ public:
     // Keys that are needed for typing: a hotkey made of them would take them from the shell.
     Q_INVOKABLE bool isTypingKey(int key, int modifiers) const;
 
+    // A hotkey the way the settings show it: on macOS with the symbols of its menus.
+    Q_INVOKABLE QString displayText(const QString &sequence) const;
+
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override;
 
 signals:

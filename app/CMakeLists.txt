@@ -77,12 +77,13 @@ if(UNIX AND NOT APPLE)
 endif()
 
 if(APPLE)
-    # The global hotkey and the behavior of the window.
+    # The global hotkey, the behavior of the window and the notifications.
     target_sources(carat PRIVATE
         src/platform/machotkey.mm src/platform/machotkey.h
         src/platform/macwindow.mm src/platform/macwindow.h
+        src/platform/macnotifications.mm src/platform/macnotifications.h
     )
-    target_link_libraries(carat PRIVATE "-framework AppKit" "-framework Carbon")
+    target_link_libraries(carat PRIVATE "-framework AppKit" "-framework Carbon" "-framework UserNotifications")
 endif()
 
 # QML: the module "Carat", all the files under qml/ (at qrc:/qt/qml/Carat/<their path under qml/>).
@@ -205,6 +206,7 @@ endif()
 # macOS: carat.app with its icon.
 set_target_properties(carat PROPERTIES
     MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/resources/Info.plist.in
     MACOSX_BUNDLE_BUNDLE_NAME carat
     MACOSX_BUNDLE_GUI_IDENTIFIER io.github.justexpla.carat
     MACOSX_BUNDLE_BUNDLE_VERSION ${CARAT_VERSION}

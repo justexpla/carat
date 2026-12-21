@@ -178,14 +178,13 @@ Item{
                 var args = Utils.tokenizeCommandLine(appSettings.customCommand);
                 terminalItem.shellProgram = args[0];
                 terminalItem.shellArguments = args.slice(1);
-            } else if (appSettings.isMacOS) {
-                // OSX Requires the following default parameters for auto login.
-                terminalItem.shellArguments = ["-i", "-l"];
             } else {
                 // A shell that is gone falls back to $SHELL (see PtyProcess::start).
                 var shell = appSettings.shellProgram || shells.systemShell;
                 terminalItem.shellProgram = shell;
-                terminalItem.shellArguments = appSettings.loginShell ? shells.loginArguments(shell) : [];
+                // On macOS always a login shell, as in its other terminals: that is where PATH is set.
+                terminalItem.shellArguments = appSettings.loginShell || appSettings.isMacOS
+                        ? shells.loginArguments(shell) : [];
             }
 
             // A shell does not start in a folder that is gone (e.g. a restored tab of a deleted
@@ -312,7 +311,7 @@ Item{
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         anchors.fill: parent
         cursorShape: terminalItem.cursorShape
-        // Moves without a button: links under Ctrl, and programs that follow the mouse.
+        // Moves without a button: links under Ctrl (Command on macOS), and programs that follow the mouse.
         hoverEnabled: true
         // carat: scrolling proportional to the movement, for mouse wheels and touchpads alike.
         // A touchpad sends many tiny deltas (1-2 units, where a wheel step is 120), and the
@@ -322,7 +321,7 @@ Item{
         property real pendingScrollLines: 0
 
         onWheel: function(wheel) {
-            if (wheel.modifiers & Qt.ControlModifier) {
+            if (wheel.modifiers & (appSettings.isMacOS ? Qt.MetaModifier : Qt.ControlModifier)) {
                wheel.angleDelta.y > 0 ? zoomIn.trigger() : zoomOut.trigger();
                 return;
             }

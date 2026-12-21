@@ -3,6 +3,7 @@
 #include <QAction>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QMenu>
 #include <QSystemTrayIcon>
 
@@ -25,13 +26,20 @@ TrayIcon::TrayIcon(QObject *parent)
     // The texts follow the language of the interface (see Translator).
     QCoreApplication::instance()->installEventFilter(this);
 
-    m_icon = new QSystemTrayIcon(QGuiApplication::windowIcon(), this);
+    QIcon icon = QGuiApplication::windowIcon();
+#ifdef Q_OS_MACOS // it has none: see main.cpp
+    for (int size : {32, 64})
+        icon.addFile(QStringLiteral(":/icons/carat-%1.png").arg(size), QSize(size, size));
+#endif
+    m_icon = new QSystemTrayIcon(icon, this);
     m_icon->setToolTip(QStringLiteral("carat"));
     m_icon->setContextMenu(m_menu);
+#ifndef Q_OS_MACOS // there any click opens the menu, and counts as a left one
     connect(m_icon, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
         if (reason == QSystemTrayIcon::Trigger)
             emit toggleRequested();
     });
+#endif
 }
 
 void TrayIcon::retranslate()

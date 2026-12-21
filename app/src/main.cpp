@@ -21,7 +21,27 @@
 
 #if defined(Q_OS_MAC)
 #include <CoreFoundation/CoreFoundation.h>
+#include <QLocale>
 #include <QMenu>
+#include <xlocale.h>
+#include "macwindow.h"
+
+// Applications get no locale from macOS, only the terminals give one to their shells. A full name
+// such as ru_RU.UTF-8, as Terminal does: ssh passes it on, and Linux knows no "UTF-8" alone.
+static void setLocaleOfShells()
+{
+    for (const char *name : { "LC_ALL", "LC_CTYPE", "LANG" }) {
+        if (!qEnvironmentVariableIsEmpty(name))
+            return;
+    }
+    QByteArray name = QLocale::system().name().toLatin1() + ".UTF-8";
+    // Not every pair of a language and a region is a locale, e.g. English in Russia.
+    if (locale_t locale = newlocale(LC_ALL_MASK, name.constData(), nullptr))
+        freelocale(locale);
+    else
+        name = "en_US.UTF-8";
+    qputenv("LANG", name);
+}
 #endif
 
 // The value after an option such as "--workdir", or the default without the option (or its value).
@@ -141,8 +161,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::Round);
 
 #if defined(Q_OS_MAC)
-    // This allows UTF-8 characters usage in OSX.
-    setenv("LC_CTYPE", "UTF-8", 1);
+    setLocaleOfShells();
 
     // Ensure key repeat works for letter keys (disable macOS press-and-hold for this app).
     CFPreferencesSetAppValue(CFSTR("ApplePressAndHoldEnabled"), kCFBooleanFalse, kCFPreferencesCurrentApplication);
@@ -196,18 +215,16 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     translator.setEngine(&engine);
 
+#if !defined(Q_OS_MAC) // there it is the icon of carat.app
     // Window, taskbar and tray icon, in all its sizes so that
     // each place picks the sharpest one. An icon named "carat" in the desktop theme wins.
     QIcon appIcon;
     for (int size : {32, 64, 128, 256})
         appIcon.addFile(QStringLiteral(":/icons/carat-%1.png").arg(size), QSize(size, size));
-#if !defined(Q_OS_MAC)
     app.setWindowIcon(QIcon::fromTheme("carat", appIcon));
 #if defined(Q_OS_LINUX)
     QGuiApplication::setDesktopFileName(QStringLiteral("carat"));
 #endif
-#else
-    app.setWindowIcon(appIcon);
 #endif
 
     // Manage command line arguments from the cpp side
@@ -226,7 +243,13 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("defaultCmd", command);
     engine.rootContext()->setContextProperty("defaultCmdArgs", commandArgs);
 
-    engine.rootContext()->setContextProperty("workdir", optionValue(args, "--workdir", QDir::currentPath()));
+    QString startFolder = QDir::currentPath();
+#if defined(Q_OS_MAC)
+    // Started from Finder, the Dock or Spotlight.
+    if (startFolder == QLatin1String("/"))
+        startFolder = QDir::homePath();
+#endif
+    engine.rootContext()->setContextProperty("workdir", optionValue(args, "--workdir", startFolder));
     engine.rootContext()->setContextProperty("homeDir", QDir::homePath());
     engine.rootContext()->setContextProperty("configFiles", &configFiles);
     engine.rootContext()->setContextProperty("shells", &shells);
@@ -251,6 +274,9 @@ int main(int argc, char *argv[])
     QObject::connect(&singleApp, &KDSingleApplication::messageReceived, &app, runCommand);
 
 #if defined(Q_OS_MAC)
+    MacWindow::onReopen([runCommand]() { runCommand("show"); });
+    MacWindow::preventAppNap();
+
     QMenu *dockMenu = new QMenu(nullptr);
     dockMenu->addAction(QObject::tr("Show"), [runCommand]() { runCommand("show"); });
     dockMenu->setAsDockMenu();

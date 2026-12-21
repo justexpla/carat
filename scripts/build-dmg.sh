@@ -96,6 +96,14 @@ rm -f "$APP/Contents/PlugIns/sqldrivers/"libqsql{odbc,psql,mimer}.dylib 2>/dev/n
 codesign --remove-signature "$APP" 2>/dev/null || true
 rm -rf "$APP/Contents/_CodeSignature"
 codesign --force --deep --sign - "$APP"
-hdiutil create -volname carat -srcfolder "$APP" -ov -format UDZO "$DMG_OUT"
+
+# What the DMG shows: the app, and Applications to drag it to.
+DMG_ROOT="$BUILD_DIR/dmg-root"
+rm -rf "${DMG_ROOT:?}"
+mkdir "$DMG_ROOT"
+ditto "$APP" "$DMG_ROOT/$APP"
+ln -s /Applications "$DMG_ROOT/Applications"
+hdiutil create -volname carat -srcfolder "$DMG_ROOT" -ov -format UDZO "$DMG_OUT"
+rm -rf "${DMG_ROOT:?}"
 mv "$BUILD_DIR/$DMG_OUT" "$OLD_CWD/$DMG_OUT"
 popd

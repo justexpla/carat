@@ -149,13 +149,14 @@ RowLayout {
                 onToggled: appSettings.hideOnFocusLossDelayed = checked
             }
             SettingCheck {
-                text: qsTr("Show in taskbar")
+                text: appSettings.isMacOS ? qsTr("Show in the Dock") : qsTr("Show in taskbar")
+                help: appSettings.isMacOS ? qsTr("The terminal then does not show over fullscreen applications.") : ""
                 checked: appSettings.showInTaskbar
                 onToggled: appSettings.showInTaskbar = checked
             }
             SettingCheck {
-                text: qsTr("Tray icon")
-                help: appRoot.trayIcon.available
+                text: appSettings.isMacOS ? qsTr("Menu bar icon") : qsTr("Tray icon")
+                help: appSettings.isMacOS ? "" : appRoot.trayIcon.available
                       ? qsTr("Left click shows or hides the terminal, right click opens the menu.")
                       : qsTr("No system tray found on this desktop.")
                 checked: appSettings.showTrayIcon
@@ -229,8 +230,12 @@ RowLayout {
                 onToggled: appSettings.hideSingleTabBar = checked
             }
 
-            SettingsHeading { text: qsTr("Fullscreen") }
+            SettingsHeading {
+                visible: !appSettings.isMacOS
+                text: qsTr("Fullscreen")
+            }
             SettingCheck {
+                visible: !appSettings.isMacOS
                 text: qsTr("Show tab bar on hover")
                 help: appSettings.tabBarPosition === "bottom"
                       ? qsTr("When the pointer rests at the bottom edge of the screen.")
@@ -239,6 +244,7 @@ RowLayout {
                 onToggled: appSettings.fullscreenTabsOnHover = checked
             }
             SettingCheck {
+                visible: !appSettings.isMacOS
                 text: qsTr("Show tab bar on switch")
                 help: qsTr("For a moment, when the tab or the workspace changes.")
                 checked: appSettings.fullscreenTabsOnSwitch
@@ -376,7 +382,7 @@ RowLayout {
                 }
             }
             SettingCheck {
-                visible: !appSettings.useCustomCommand
+                visible: !appSettings.useCustomCommand && !appSettings.isMacOS // there it always is one
                 text: qsTr("Login shell")
                 help: qsTr("Reads ~/.profile and the other login files.")
                 checked: appSettings.loginShell

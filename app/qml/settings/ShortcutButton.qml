@@ -20,7 +20,7 @@ Button {
     property bool typingKeyPressed: false
 
     Layout.minimumWidth: 180
-    text: recording ? qsTr("Press a key...") : (sequence !== "" ? sequence : qsTr("None"))
+    text: recording ? qsTr("Press a key...") : (sequence !== "" ? appRoot.globalShortcut.displayText(sequence) : qsTr("None"))
 
     function startRecording() {
         typingKeyPressed = false
@@ -44,7 +44,8 @@ Button {
         // Esc is for the button, not for the tool tip.
         closePolicy: Popup.NoAutoClose
         text: shortcutButton.typingKeyPressed
-              ? qsTr("This key is needed for typing: add Ctrl, Alt or Super to it.")
+              ? (appSettings.isMacOS ? qsTr("This key is needed for typing: add Control, Option or Command to it.")
+                                     : qsTr("This key is needed for typing: add Ctrl, Alt or Super to it."))
               : (shortcutButton.hasDefault
                  ? qsTr("Press the new hotkey.\nEsc: cancel. Backspace: default hotkey. Ctrl+Backspace: no hotkey.")
                  : qsTr("Press the new hotkey.\nEsc: cancel. Backspace: no hotkey."))
@@ -58,7 +59,7 @@ Button {
     Menu {
         id: contextMenu
         MenuItem {
-            text: qsTr("Default hotkey (%1)").arg(shortcutButton.defaultSequence || qsTr("none"))
+            text: qsTr("Default hotkey (%1)").arg(appRoot.globalShortcut.displayText(shortcutButton.defaultSequence) || qsTr("none"))
             visible: shortcutButton.hasDefault
             height: visible ? implicitHeight : 0
             enabled: shortcutButton.sequence !== shortcutButton.defaultSequence
