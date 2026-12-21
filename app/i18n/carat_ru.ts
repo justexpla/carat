@@ -1867,6 +1867,11 @@ Esc — отмена, Backspace — без сочетания.</translation>
             <source>Quit: %1</source>
             <translation>Выйти: %1</translation>
         </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="327" />
+            <source>%1 (under Esc)</source>
+            <translation>%1 (под Esc)</translation>
+        </message>
     </context>
     <context>
         <name>TrayIcon</name>

@@ -95,11 +95,45 @@ ApplicationWindow {
             dialog.width = Math.min(dialog.preferredWidth, screen.width - 40)
         if (dialog.preferredHeight !== undefined)
             dialog.height = Math.min(dialog.preferredHeight, screen.height - 80)
-        dialog.x = screen.virtualX + Math.round((screen.width - dialog.width) / 2)
-        dialog.y = screen.virtualY + Math.round((screen.height - dialog.height) / 2)
+        dialogPlacement.start(dialog, screen.virtualX + Math.round((screen.width - dialog.width) / 2),
+                              screen.virtualY + Math.round((screen.height - dialog.height) / 2))
         dialog.show()
         dialog.raise()
         dialog.requestActivate()
+    }
+
+    // Cinnamon and MATE ignore the place a new window asks for: they put it where the terminal
+    // leaves room, in a corner below it. Once the window is shown, asking again works.
+    Timer {
+        id: dialogPlacement
+        property var dialog: null
+        property point place
+        property int attempts: 0
+
+        function start(newDialog, x, y) {
+            dialog = newDialog
+            place = Qt.point(x, y)
+            attempts = 0
+            move()
+            restart()
+        }
+
+        function move() {
+            dialog.x = place.x
+            dialog.y = place.y
+        }
+
+        interval: 40
+        repeat: true
+        onTriggered: {
+            // A little off is the frame of the window, which not every window manager counts alike.
+            var misplaced = Math.abs(dialog.x - place.x) > 60 || Math.abs(dialog.y - place.y) > 60
+            if (misplaced)
+                move()
+            // Only at first: later it is the user who moves the window.
+            if (++attempts >= 10 || !dialog.visible)
+                stop()
+        }
     }
 
     // Tabs to open instead of a single new one (see appRoot.restoreSession()).
@@ -321,9 +355,14 @@ ApplicationWindow {
     function showStartHint() {
         var sequences = appSettings.hotkeyList.sequences
         var lines = [[qsTr("Show and hide: %1"), sequences.toggle], [qsTr("Settings: %1"), sequences.settings],
-                     [qsTr("Quit: %1"), sequences.quit]]
-        startHint.show(lines.filter((line) => line[1] !== "")
-                            .map((line) => line[0].arg(appRoot.globalShortcut.displayText(line[1]))).join("\n"), 8000)
+                     [qsTr("Quit: %1"), sequences.quit]].filter((line) => line[1] !== "").map((line) => {
+            // "⌃`" is hard to make out: "~" is on the same key.
+            if (line[1] === "Ctrl+`")
+                return line[0].arg(qsTr("%1 (under Esc)").arg("<b>Ctrl + ~</b>"))
+            var keys = appRoot.globalShortcut.displayText(line[1]).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            return line[0].arg("<b>" + keys + "</b>")
+        })
+        startHint.show(lines.join("<br>"), 8000)
         appSettings.startHintShown = true
     }
     Timer {
@@ -408,6 +447,7 @@ ApplicationWindow {
     }
     NoticeOverlay {
         id: startHint
+        textFormat: Text.StyledText
         anchors.centerIn: parent
         z: 3
     }
