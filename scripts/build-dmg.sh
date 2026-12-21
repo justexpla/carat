@@ -63,6 +63,8 @@ if [ -z "${GHOSTTY_VT_DIR:-}" ]; then
         tar -xzf "$vt_tar"
         tar -xzf "$vt_deps"
         cd "libghostty-vt-${GHOSTTY_VT_VERSION}"
+        # Its build asks git for the version: it must not find carat's repository, with carat's tags.
+        GIT_CEILING_DIRECTORIES="$VT_WORK" \
         ZIG_GLOBAL_CACHE_DIR="$VT_WORK/cache" "$VT_WORK/zig-aarch64-macos-${ZIG_VERSION}/zig" build \
             --prefix "$GHOSTTY_VT_DIR" \
             --system "../libghostty-vt-${GHOSTTY_VT_VERSION}-deps" \
