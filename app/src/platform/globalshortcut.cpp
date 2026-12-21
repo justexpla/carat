@@ -165,7 +165,11 @@ GlobalShortcut::GlobalShortcut(QObject *parent)
 {
     // CARAT_HOTKEY_BACKEND=x11|portal overrides the choice (for testing).
     const QString forced = QString::fromLocal8Bit(qgetenv("CARAT_HOTKEY_BACKEND"));
-    if (forced == QLatin1String("x11") || (forced.isEmpty() && !isWaylandSession() && x11Connection()))
+    bool useX11 = forced == QLatin1String("x11");
+#ifdef CARAT_HAVE_XCB
+    useX11 = useX11 || (forced.isEmpty() && !isWaylandSession() && x11Connection());
+#endif
+    if (useX11)
         m_backend = QStringLiteral("x11");
     else
         m_backend = QStringLiteral("none");

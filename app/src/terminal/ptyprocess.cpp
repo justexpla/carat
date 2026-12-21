@@ -56,6 +56,20 @@ std::vector<std::string> buildEnvironment()
     return env;
 }
 
+// A pipe that the programs carat starts do not inherit.
+bool openPipe(int fds[2])
+{
+#if defined(__APPLE__) // pipe2() is there only since macOS 27
+    if (pipe(fds) != 0)
+        return false;
+    fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+    fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+    return true;
+#else
+    return pipe2(fds, O_CLOEXEC) == 0;
+#endif
+}
+
 } // namespace
 
 PtyProcess::PtyProcess(QObject *parent)
@@ -109,7 +123,7 @@ bool PtyProcess::start(const Options &options, OutputHandler handler)
     size.ws_xpixel = static_cast<unsigned short>(options.columns * options.cellWidth);
     size.ws_ypixel = static_cast<unsigned short>(options.rows * options.cellHeight);
 
-    if (pipe2(m_wakeFds, O_CLOEXEC) != 0)
+    if (!openPipe(m_wakeFds))
         return false;
 
     int master = -1;

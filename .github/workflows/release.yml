@@ -1,15 +1,13 @@
 name: Build
 
-# Every push builds the AppImage and the DMG (downloadable from the run's page); a pushed tag
-# also publishes them as a GitHub release. A failed DMG build does not hold the release back.
+# A pushed tag builds the AppImage and the DMG and publishes them as a GitHub release. A failed DMG
+# build does not hold the release back. Started by hand (the Actions tab) on a branch, it only
+# builds them: they can be downloaded from the run's page.
 on:
   workflow_dispatch:
   push:
-    branches:
-      - '**'
     tags:
       - '*'
-  pull_request:
 
 permissions:
   contents: write
