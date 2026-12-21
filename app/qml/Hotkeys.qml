@@ -10,24 +10,25 @@ QtObject {
     // The ApplicationSettings, which store the changes.
     property var settings
 
+    // On macOS Ctrl is Control, which belongs to the programs in the terminal, and Meta is Command.
     readonly property bool _mac: settings.isMacOS
 
     // [{ title, actions: [{ id, title, key (the default hotkey) }] }], in the order of the settings.
     readonly property var groups: [
         { "title": qsTr("Window"), "actions": [
             // The only global one (see GlobalShortcut); stored as appSettings.toggleShortcut.
-            { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": "F12" },
+            { "id": "toggle", "title": qsTr("Show / hide the terminal"), "key": settings.defaultToggleShortcut },
             { "id": "fullscreen", "title": qsTr("Fullscreen"), "key": "F11" },
             { "id": "settings", "title": qsTr("Settings"), "key": "" },
-            { "id": "quit", "title": qsTr("Quit"), "key": _mac ? "Ctrl+W" : "Ctrl+Shift+Q" }
+            { "id": "quit", "title": qsTr("Quit"), "key": _mac ? "Meta+Q" : "Ctrl+Shift+Q" }
         ] },
         { "title": qsTr("Terminal"), "actions": [
-            { "id": "copy", "title": qsTr("Copy"), "key": _mac ? "Ctrl+C" : "Ctrl+Shift+C" },
-            { "id": "paste", "title": qsTr("Paste"), "key": _mac ? "Ctrl+V" : "Ctrl+Shift+V" },
-            { "id": "find", "title": qsTr("Find"), "key": _mac ? "Ctrl+F" : "Ctrl+Shift+F" },
-            { "id": "zoomIn", "title": qsTr("Zoom in"), "key": "Ctrl++" },
-            { "id": "zoomInAlt", "title": qsTr("Zoom in (second hotkey)"), "key": "Ctrl+=" },
-            { "id": "zoomOut", "title": qsTr("Zoom out"), "key": "Ctrl+-" }
+            { "id": "copy", "title": qsTr("Copy"), "key": _mac ? "Meta+C" : "Ctrl+Shift+C" },
+            { "id": "paste", "title": qsTr("Paste"), "key": _mac ? "Meta+V" : "Ctrl+Shift+V" },
+            { "id": "find", "title": qsTr("Find"), "key": _mac ? "Meta+F" : "Ctrl+Shift+F" },
+            { "id": "zoomIn", "title": qsTr("Zoom in"), "key": _mac ? "Meta++" : "Ctrl++" },
+            { "id": "zoomInAlt", "title": qsTr("Zoom in (second hotkey)"), "key": _mac ? "Meta+=" : "Ctrl+=" },
+            { "id": "zoomOut", "title": qsTr("Zoom out"), "key": _mac ? "Meta+-" : "Ctrl+-" }
         ] },
         { "title": qsTr("History"), "actions": [
             // Handled by the terminal itself: on the alternate screen (vim, mc...) the program

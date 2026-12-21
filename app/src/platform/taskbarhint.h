@@ -4,11 +4,13 @@
 #include <QtQml/qqmlregistration.h>
 #include <QObject>
 #include <QPointer>
+#include <QRect>
 #include <QWindow>
 
 // Keeps a window out of the taskbar (and the pager) with the EWMH state _NET_WM_STATE_SKIP_TASKBAR,
 // the way Guake does it. Unlike Qt::Tool this keeps the window a normal one, which the window
-// manager still lets go fullscreen. X11 only; elsewhere it does nothing.
+// manager still lets go fullscreen. On macOS it is carat's icon in the Dock instead. X11 and macOS
+// only; elsewhere it does nothing.
 // Also brings the window to the front with the keyboard focus when asked from outside (activate()).
 class TaskbarHint : public QObject
 {
@@ -16,6 +18,8 @@ class TaskbarHint : public QObject
     QML_ELEMENT
     Q_PROPERTY(QWindow *window READ window WRITE setWindow NOTIFY windowChanged)
     Q_PROPERTY(bool skipTaskbar READ skipTaskbar WRITE setSkipTaskbar NOTIFY skipTaskbarChanged)
+    // The part of the window's screen without the menu bar and the Dock of macOS.
+    Q_PROPERTY(QRect availableArea READ availableArea NOTIFY availableAreaChanged)
 
 public:
     explicit TaskbarHint(QObject *parent = nullptr);
@@ -24,6 +28,7 @@ public:
     void setWindow(QWindow *window);
     bool skipTaskbar() const;
     void setSkipTaskbar(bool skipTaskbar);
+    QRect availableArea() const;
 
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -36,11 +41,14 @@ public:
 signals:
     void windowChanged();
     void skipTaskbarChanged();
+    void availableAreaChanged();
 
 private:
     void apply();
+    void watchScreen();
 
     QPointer<QWindow> m_window;
+    QMetaObject::Connection m_screenConnection;
     bool m_skipTaskbar = false;
     // Shown, and not yet asked again once on screen (see eventFilter()).
     bool m_askWhenExposed = false;

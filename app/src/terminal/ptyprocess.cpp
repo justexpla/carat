@@ -13,6 +13,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #if defined(__APPLE__)
+#include <libproc.h>
 #include <util.h>
 #else
 #include <pty.h>
@@ -67,6 +68,19 @@ bool openPipe(int fds[2])
     return true;
 #else
     return pipe2(fds, O_CLOEXEC) == 0;
+#endif
+}
+
+// The current folder of a running program, empty if it cannot be told.
+QString workingDirectoryOf(pid_t pid)
+{
+#if defined(__APPLE__)
+    proc_vnodepathinfo info = {};
+    if (proc_pidinfo(pid, PROC_PIDVNODEPATHINFO, 0, &info, sizeof(info)) != int(sizeof(info)))
+        return {};
+    return QString::fromUtf8(info.pvi_cdir.vip_path);
+#else
+    return QFileInfo(QStringLiteral("/proc/%1/cwd").arg(pid)).symLinkTarget();
 #endif
 }
 
@@ -265,8 +279,8 @@ QString PtyProcess::foregroundWorkingDirectory() const
     pid_t group = tcgetpgrp(m_masterFd);
     if (group <= 0)
         group = shell;
-    QString dir = QFileInfo(QStringLiteral("/proc/%1/cwd").arg(group)).symLinkTarget();
+    QString dir = workingDirectoryOf(group);
     if (dir.isEmpty() && group != shell)
-        dir = QFileInfo(QStringLiteral("/proc/%1/cwd").arg(shell)).symLinkTarget();
+        dir = workingDirectoryOf(shell);
     return dir;
 }

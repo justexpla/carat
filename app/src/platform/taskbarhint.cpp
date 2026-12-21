@@ -1,7 +1,11 @@
 #include "taskbarhint.h"
 #include "x11connection.h"
+#ifdef Q_OS_MACOS
+#include "macwindow.h"
+#endif
 
 #include <QEvent>
+#include <QScreen>
 
 #include <algorithm>
 #include <cstdlib>
@@ -88,13 +92,33 @@ void TaskbarHint::setWindow(QWindow *window)
 {
     if (m_window == window)
         return;
-    if (m_window)
+    if (m_window) {
         m_window->removeEventFilter(this);
+        m_window->disconnect(this);
+    }
     m_window = window;
-    if (m_window)
+    if (m_window) {
         m_window->installEventFilter(this);
+        connect(m_window, &QWindow::screenChanged, this, &TaskbarHint::watchScreen);
+    }
     emit windowChanged();
+    watchScreen();
     apply();
+}
+
+QRect TaskbarHint::availableArea() const
+{
+    return m_window && m_window->screen() ? m_window->screen()->availableGeometry() : QRect();
+}
+
+void TaskbarHint::watchScreen()
+{
+    disconnect(m_screenConnection);
+    if (m_window && m_window->screen()) {
+        m_screenConnection = connect(m_window->screen(), &QScreen::availableGeometryChanged,
+                                     this, &TaskbarHint::availableAreaChanged);
+    }
+    emit availableAreaChanged();
 }
 
 bool TaskbarHint::skipTaskbar() const
@@ -116,6 +140,10 @@ bool TaskbarHint::eventFilter(QObject *watched, QEvent *event)
     // QWindow gets the Show event before it is mapped: the state is in place before the window
     // manager sees the window, so no taskbar button flashes.
     if (watched == m_window && event->type() == QEvent::Show) {
+#ifdef Q_OS_MACOS
+        MacWindow::unhideApplication();
+        MacWindow::showOnAllSpaces(m_window);
+#endif
         apply();
         m_askWhenExposed = true;
     }
@@ -125,6 +153,16 @@ bool TaskbarHint::eventFilter(QObject *watched, QEvent *event)
         m_askWhenExposed = false;
         apply();
     }
+#ifdef Q_OS_MACOS
+    // Later: the window may be shown again at once, or be the first of several to close.
+    if (watched == m_window && event->type() == QEvent::Hide) {
+        QMetaObject::invokeMethod(this, []() {
+            const auto windows = QGuiApplication::topLevelWindows();
+            if (std::none_of(windows.begin(), windows.end(), [](QWindow *window) { return window->isVisible(); }))
+                MacWindow::hideApplication();
+        }, Qt::QueuedConnection);
+    }
+#endif
     return QObject::eventFilter(watched, event);
 }
 
@@ -133,6 +171,9 @@ void TaskbarHint::activate()
     if (!m_window)
         return;
     m_window->requestActivate();
+#ifdef Q_OS_MACOS
+    MacWindow::activate(m_window);
+#endif
 #ifdef CARAT_HAVE_XCB
     if (!x11Connection())
         return;
@@ -179,6 +220,9 @@ void TaskbarHint::activate()
 
 void TaskbarHint::apply()
 {
+#ifdef Q_OS_MACOS
+    MacWindow::setDockIcon(!m_skipTaskbar);
+#endif
 #ifdef CARAT_HAVE_XCB
     xcb_connection_t *connection = x11Connection();
     if (!connection || !m_window)

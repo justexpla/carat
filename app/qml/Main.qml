@@ -152,7 +152,8 @@ QtObject {
             return
         window.showDropDown()
         window.raise()
-        if (fromOutside)
+        // On macOS a window never takes the focus from another application by itself.
+        if (fromOutside || appSettings.isMacOS)
             window.activateFromOutside()
         else
             window.requestActivate()
@@ -170,7 +171,10 @@ QtObject {
         window = windowComponent.createObject(null, { initialSession: session, startHidden: startHidden })
         if (window && !startHidden) {
             window.show()
-            window.requestActivate()
+            if (appSettings.isMacOS)
+                window.activateFromOutside()
+            else
+                window.requestActivate()
         }
     }
 

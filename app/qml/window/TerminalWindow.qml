@@ -29,15 +29,20 @@ ApplicationWindow {
     width: 1024
     height: 768
 
+    // The whole screen; on macOS without the menu bar, which would cover the tabs, and the Dock.
+    readonly property rect screenArea: appSettings.isMacOS
+            ? taskbarHint.availableArea
+            : Qt.rect(screen.virtualX, screen.virtualY, screen.width, screen.height)
+
     // Like Guake: at the top (or bottom) edge of the screen, with the size and alignment of the
     // General settings. Re-placed at once when they change.
     readonly property rect dropDownRect: {
-        var w = Math.round(screen.width * Math.max(10, Math.min(100, appSettings.windowWidthPercent)) / 100)
-        var h = Math.round(screen.height * Math.max(10, Math.min(100, appSettings.windowHeightPercent)) / 100)
+        var w = Math.round(screenArea.width * Math.max(10, Math.min(100, appSettings.windowWidthPercent)) / 100)
+        var h = Math.round(screenArea.height * Math.max(10, Math.min(100, appSettings.windowHeightPercent)) / 100)
         var align = appSettings.windowHorizontalAlignment
-        var left = align === "left" ? 0 : (align === "right" ? screen.width - w : Math.round((screen.width - w) / 2))
-        var top = appSettings.windowVerticalPosition === "bottom" ? screen.height - h : 0
-        return Qt.rect(screen.virtualX + left, screen.virtualY + top, w, h)
+        var left = align === "left" ? 0 : (align === "right" ? screenArea.width - w : Math.round((screenArea.width - w) / 2))
+        var top = appSettings.windowVerticalPosition === "bottom" ? screenArea.height - h : 0
+        return Qt.rect(screenArea.x + left, screenArea.y + top, w, h)
     }
     onDropDownRectChanged: if (visible && !fullscreen) placeDropDown()
 
@@ -358,7 +363,7 @@ ApplicationWindow {
                 return
             var delta = mapToGlobal(mouse.x, mouse.y).y - pressY
             var newHeight = pressHeight + (atTop ? -delta : delta)
-            appSettings.windowHeightPercent = Math.max(10, Math.min(100, newHeight * 100 / terminalWindow.screen.height))
+            appSettings.windowHeightPercent = Math.max(10, Math.min(100, newHeight * 100 / terminalWindow.screenArea.height))
         }
 
         Rectangle {

@@ -76,6 +76,15 @@ if(UNIX AND NOT APPLE)
     target_link_libraries(carat PRIVATE util xcb)
 endif()
 
+if(APPLE)
+    # The global hotkey and the behavior of the window.
+    target_sources(carat PRIVATE
+        src/platform/machotkey.mm src/platform/machotkey.h
+        src/platform/macwindow.mm src/platform/macwindow.h
+    )
+    target_link_libraries(carat PRIVATE "-framework AppKit" "-framework Carbon")
+endif()
+
 # QML: the module "Carat", all the files under qml/ (at qrc:/qt/qml/Carat/<their path under qml/>).
 # Files in a folder of qml/ see the types of the others through "import Carat".
 file(GLOB_RECURSE CARAT_QML_FILES CONFIGURE_DEPENDS

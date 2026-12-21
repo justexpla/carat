@@ -54,7 +54,9 @@ QtObject {
 
     // CARAT SETTINGS /////////////////////////////////////////////////////////
     // Global hotkey that shows and hides the terminal; empty means no hotkey.
-    property string toggleShortcut: "F12"
+    property string toggleShortcut: defaultToggleShortcut
+    // On a Mac F12 is the volume key; the key of "`" is the one under Esc.
+    readonly property string defaultToggleShortcut: isMacOS ? "Ctrl+`" : "F12"
     // The drop-down window, like in Guake: its size in percent of the screen, at the top or the
     // bottom edge, and at the left, in the middle or at the right when narrower than the screen.
     property real windowHeightPercent: 50
@@ -108,7 +110,8 @@ QtObject {
     property bool showTrayIcon: true
     // Desktop notifications asked for by programs in the terminal (OSC 9, OSC 777).
     property bool desktopNotifications: true
-    property bool showInTaskbar: true
+    // On macOS, the icon in the Dock: with it the terminal cannot show over fullscreen applications.
+    property bool showInTaskbar: !isMacOS
     // Lines kept above the screen for scrolling back, in every tab (Guake's "scrollback lines").
     property int scrollbackLines: 1000
     // The terminal's scroll bar: "auto" (while scrolling, or with the pointer over it), "always" or "off".

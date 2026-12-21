@@ -118,7 +118,7 @@ SettingsPage {
         required property int index
         readonly property bool isToggle: modelData.id === "toggle"
         // On Wayland the desktop owns the global hotkey (see GlobalShortcut).
-        readonly property bool fromPortal: isToggle && appRoot.globalShortcut.backend !== "x11"
+        readonly property bool fromPortal: isToggle && ["portal", "none"].includes(appRoot.globalShortcut.backend)
 
         Layout.fillWidth: true
         implicitHeight: Math.max(32, content.implicitHeight + 4)

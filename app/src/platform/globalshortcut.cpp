@@ -2,6 +2,9 @@
 #include "autostart.h"
 #include "portalshortcut.h"
 #include "x11connection.h"
+#ifdef Q_OS_MACOS
+#include "machotkey.h"
+#endif
 
 #include <QKeySequence>
 #include <QMetaObject>
@@ -163,6 +166,11 @@ bool isModifierKey(int key)
 GlobalShortcut::GlobalShortcut(QObject *parent)
     : QObject(parent)
 {
+#ifdef Q_OS_MACOS
+    m_backend = QStringLiteral("macos");
+    m_macHotkey = new MacHotkey(this);
+    connect(m_macHotkey, &MacHotkey::activated, this, &GlobalShortcut::activated);
+#else
     // CARAT_HOTKEY_BACKEND=x11|portal overrides the choice (for testing).
     const QString forced = QString::fromLocal8Bit(qgetenv("CARAT_HOTKEY_BACKEND"));
     bool useX11 = forced == QLatin1String("x11");
@@ -189,6 +197,7 @@ GlobalShortcut::GlobalShortcut(QObject *parent)
     m_grabTimer.setSingleShot(true);
     m_grabTimer.setInterval(50);
     connect(&m_grabTimer, &QTimer::timeout, this, &GlobalShortcut::updateGrab);
+#endif
 }
 
 GlobalShortcut::~GlobalShortcut()
@@ -247,14 +256,24 @@ QString GlobalShortcut::sequenceFromKeyEvent(int key, int modifiers, quint32 sca
         key = Qt::Key_Tab;
         relevant |= Qt::ShiftModifier;
     }
+#ifdef Q_OS_MACOS
+    Q_UNUSED(scanCode); // always 0 here
+    const int keycode = MacHotkey::pressedKeycode();
+    if (MacHotkey::isGraveKey(keycode))
+        return QKeySequence(QKeyCombination(relevant, Qt::Key_QuoteLeft)).toString(QKeySequence::PortableText);
+#endif
     const bool shiftedSymbol = (relevant & Qt::ShiftModifier) && !(modifiers & Qt::KeypadModifier)
             && key > 0x20 && key < 0x7f && !(key >= Qt::Key_A && key <= Qt::Key_Z)
             && !(key >= Qt::Key_0 && key <= Qt::Key_9);
     const bool nonAscii = key >= 0x7f && key < 0x01000000;
-#ifdef CARAT_HAVE_XCB
+#if defined(CARAT_HAVE_XCB) || defined(Q_OS_MACOS)
     if (shiftedSymbol || nonAscii) {
         // Ctrl+Shift+1 rather than Ctrl+Shift+!, and Alt+A for the same key in a Cyrillic layout.
+#ifdef Q_OS_MACOS
+        const int character = MacHotkey::asciiForKeycode(keycode);
+#else
         const int character = asciiForKeycode(scanCode);
+#endif
         if (character && (nonAscii || (character >= '0' && character <= '9'))) {
             key = QChar(character).toUpper().unicode();
             return QKeySequence(QKeyCombination(relevant, Qt::Key(key))).toString(QKeySequence::PortableText);
@@ -320,6 +339,9 @@ void GlobalShortcut::ungrab()
         xcb_flush(connection);
     }
 #endif
+#ifdef Q_OS_MACOS
+    m_macHotkey->ungrab();
+#endif
     m_keycode = 0;
     m_modifiers = 0;
     m_keyDown = false;
@@ -377,19 +399,33 @@ void GlobalShortcut::updateGrab()
         return;
     }
 
-#ifdef CARAT_HAVE_XCB
-    xcb_connection_t *connection = x11Connection();
-    if (!connection) {
-        setStatus(false, tr("Global hotkeys are supported only on X11 for now."));
-        return;
-    }
-
+#if defined(CARAT_HAVE_XCB) || defined(Q_OS_MACOS)
     const QKeySequence keySequence = QKeySequence::fromString(m_sequence, QKeySequence::PortableText);
     if (keySequence.count() != 1) {
         setStatus(false, tr("Invalid hotkey: %1").arg(m_sequence));
         return;
     }
     const QKeyCombination combination = keySequence[0];
+#endif
+
+#ifdef Q_OS_MACOS
+    switch (m_macHotkey->grab(combination)) {
+    case MacHotkey::Registered:
+        setStatus(true, QString());
+        break;
+    case MacHotkey::UnknownKey:
+        setStatus(false, tr("This key cannot be used as a hotkey: %1").arg(m_sequence));
+        break;
+    case MacHotkey::Refused:
+        setStatus(false, tr("%1 is already used by another application.").arg(m_sequence));
+        break;
+    }
+#elif defined(CARAT_HAVE_XCB)
+    xcb_connection_t *connection = x11Connection();
+    if (!connection) {
+        setStatus(false, tr("Global hotkeys are supported only on X11 for now."));
+        return;
+    }
     const quint32 keysym = keysymForQtKey(combination.key());
     const quint8 keycode = keysym ? keycodeForKeysym(connection, keysym) : 0;
     if (!keycode) {
