@@ -149,6 +149,7 @@ bool TaskbarHint::eventFilter(QObject *watched, QEvent *event)
 #ifdef Q_OS_MACOS
         MacWindow::unhideApplication();
         MacWindow::showOnAllSpaces(m_window);
+        MacWindow::disableSystemResize(m_window);
 #endif
         apply();
         m_askWhenExposed = true;

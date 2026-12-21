@@ -5,8 +5,10 @@ import Carat
 Rectangle {
     id: notice
 
-    function show(text) {
+    // duration: in ms, for messages that take longer to read.
+    function show(text, duration) {
         label.text = text
+        timer.interval = duration || 1500
         timer.restart()
     }
 
@@ -26,10 +28,10 @@ Rectangle {
         anchors.centerIn: parent
         color: "white"
         font.pixelSize: 16
+        lineHeight: lineCount > 1 ? 1.3 : 1
     }
 
     Timer {
         id: timer
-        interval: 1500
     }
 }

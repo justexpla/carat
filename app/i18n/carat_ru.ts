@@ -58,53 +58,53 @@
     <context>
         <name>ApplicationSettings</name>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="526" />
+            <location filename="../qml/ApplicationSettings.qml" line="531" />
             <source>My profiles</source>
             <translation>Мои профили</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="528" />
+            <location filename="../qml/ApplicationSettings.qml" line="533" />
             <source>carat</source>
             <translation>carat</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="529" />
+            <location filename="../qml/ApplicationSettings.qml" line="534" />
             <source>cool-retro-term</source>
             <translation>cool-retro-term</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="618" />
+            <location filename="../qml/ApplicationSettings.qml" line="623" />
             <source>(copy)</source>
             <translation>(копия)</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="618" />
-            <location filename="../qml/ApplicationSettings.qml" line="653" />
+            <location filename="../qml/ApplicationSettings.qml" line="623" />
+            <location filename="../qml/ApplicationSettings.qml" line="658" />
             <source>My profile</source>
             <translation>Мой профиль</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="686" />
+            <location filename="../qml/ApplicationSettings.qml" line="691" />
             <source>Built-in profiles cannot be renamed.</source>
             <translation>Встроенные профили нельзя переименовать.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="688" />
+            <location filename="../qml/ApplicationSettings.qml" line="693" />
             <source>The name cannot be empty.</source>
             <translation>Название не может быть пустым.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="692" />
+            <location filename="../qml/ApplicationSettings.qml" line="697" />
             <source>There is already a profile with this name.</source>
             <translation>Профиль с таким названием уже есть.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="723" />
+            <location filename="../qml/ApplicationSettings.qml" line="728" />
             <source>The file is not a profile.</source>
             <translation>Этот файл — не профиль.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="733" />
+            <location filename="../qml/ApplicationSettings.qml" line="738" />
             <source>The file could not be read as a profile: </source>
             <translation>Не удалось прочитать файл как профиль: </translation>
         </message>
@@ -546,7 +546,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
     <context>
         <name>QObject</name>
         <message>
-            <location filename="../src/main.cpp" line="262" />
+            <location filename="../src/main.cpp" line="281" />
             <source>Show</source>
             <translation>Показать</translation>
         </message>
@@ -1848,9 +1848,24 @@ Esc — отмена, Backspace — без сочетания.</translation>
             <translation>Закрыть вкладку</translation>
         </message>
         <message>
-            <location filename="../qml/window/TerminalWindow.qml" line="310" />
+            <location filename="../qml/window/TerminalWindow.qml" line="316" />
             <source>Profile: %1</source>
             <translation>Профиль: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="323" />
+            <source>Show and hide: %1</source>
+            <translation>Показать и спрятать: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="323" />
+            <source>Settings: %1</source>
+            <translation>Настройки: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/window/TerminalWindow.qml" line="324" />
+            <source>Quit: %1</source>
+            <translation>Выйти: %1</translation>
         </message>
     </context>
     <context>

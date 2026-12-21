@@ -57,6 +57,12 @@ void MacWindow::showOnAllSpaces(QWindow *window)
     native.collectionBehavior = behavior;
 }
 
+void MacWindow::disableSystemResize(QWindow *window)
+{
+    NSWindow *native = nativeWindow(window);
+    native.styleMask &= ~NSWindowStyleMaskResizable;
+}
+
 void MacWindow::unhideApplication()
 {
     if ([NSApp isHidden])

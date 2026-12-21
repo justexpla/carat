@@ -15,6 +15,10 @@ void setDockIcon(bool visible);
 // The window shows on every desktop (Space) and over fullscreen applications.
 void showOnAllSpaces(QWindow *window);
 
+// macOS does not resize the window by its edges. Qt lets it, even without a frame; carat has an edge
+// of its own to drag (see TerminalWindow.qml), and puts any other size back.
+void disableSystemResize(QWindow *window);
+
 // Brings carat back after hideApplication(), before its window is shown.
 void unhideApplication();
 

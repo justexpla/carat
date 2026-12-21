@@ -37,7 +37,7 @@ shot() { screencapture -x "$OUT/$1.png"; }
 hotkey() { press 50 "control down"; } # the key under Esc
 
 # The windows of carat on the screen ("layer x y width height"), the application with the focus, a
-# click with Command held, or the icon of an application.
+# click (with Command held), a drag down by some pixels, or the icon of an application.
 cat > "$WORK/look.swift" <<'SWIFT'
 import AppKit
 if CommandLine.arguments[1] == "front" {
@@ -46,10 +46,22 @@ if CommandLine.arguments[1] == "front" {
     let point = CGPoint(x: Double(CommandLine.arguments[2])!, y: Double(CommandLine.arguments[3])!)
     for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
         let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)!
-        event.flags = .maskCommand
+        event.flags = CommandLine.arguments.last == "command" ? .maskCommand : []
         event.post(tap: .cghidEventTap)
         usleep(300_000)
     }
+} else if CommandLine.arguments[1] == "drag" {
+    let x = Double(CommandLine.arguments[2])!, y = Double(CommandLine.arguments[3])!
+    let distance = Double(CommandLine.arguments[4])!
+    func post(_ type: CGEventType, _ offset: Double) {
+        CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: CGPoint(x: x, y: y + offset),
+                mouseButton: .left)!.post(tap: .cghidEventTap)
+        usleep(100_000)
+    }
+    post(.mouseMoved, 0)
+    post(.leftMouseDown, 0)
+    for step in 1...10 { post(.leftMouseDragged, distance * Double(step) / 10) }
+    post(.leftMouseUp, distance)
 } else if CommandLine.arguments[1] == "icon" {
     let icon = NSWorkspace.shared.icon(forFile: CommandLine.arguments[2])
     let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 512, pixelsHigh: 512, bitsPerSample: 8,
@@ -77,6 +89,8 @@ front() { [ "$("$WORK/look" front)" = "$1" ]; }
 below_menu_bar() { [ "$("$WORK/look" windows | head -1 | cut -d' ' -f3)" -ge 20 ]; }
 not_front() { ! front "$1"; }
 windows_are() { [ "$("$WORK/look" windows | wc -l | tr -d ' ')" = "$1" ]; }
+height() { "$WORK/look" windows | head -1 | cut -d' ' -f5; }
+height_is_about() { [ "$(height)" -ge $(($1 - 3)) ] && [ "$(height)" -le $(($1 + 3)) ]; }
 contains() { [ "$(cat "$1" 2>/dev/null)" = "$2" ]; }
 
 hdiutil attach -quiet -nobrowse -mountpoint "$WORK/dmg" "$DMG" || exit 1
@@ -154,8 +168,24 @@ shot 3-settings
 press 13 "command down"
 check "Cmd+W closes them" windows_are 1
 
+# By its lower edge.
+read -r _ x y width height <<< "$("$WORK/look" windows | head -1)"
+"$WORK/look" drag $((x + width / 2)) $((y + height - 3)) 150
+sleep 1.5 # a size it does not want, carat puts back after a moment
+check "dragging the edge changes the height" height_is_about $((height + 150))
+hotkey
+check "hides after the drag" hidden
+hotkey
+check "keeps the height" height_is_about $((height + 150))
+
 open -a TextEdit "$OUT/carat.log"
 check "TextEdit takes the focus" front TextEdit
+"$WORK/look" click 400 200
+check "a click gives it the focus" front carat
+type_line "echo click > $WORK/click"
+check "types into the shell after the click" contains "$WORK/click" click
+open -a TextEdit
+check "TextEdit takes the focus back" front TextEdit
 hotkey
 check "the hotkey brings it to the front" front carat
 type_line "echo again > $WORK/again"
@@ -191,7 +221,7 @@ hotkey
 for _ in $(seq 1 400); do printf 'https://example.com/ '; done > "$WORK/links"
 type_line "clear; cat $WORK/links"
 sleep 1
-"$WORK/look" click 400 200
+"$WORK/look" click 400 200 command
 check "Cmd+click opens a link" not_front carat
 sleep 2
 shot 7-link
