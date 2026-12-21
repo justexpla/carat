@@ -93,7 +93,7 @@ static const char *const kHelpOptions =
     "  -p, --profile <prof> Run carat with the given profile\n"
     "  --workdir <dir>      Start in the directory <dir>\n"
     "  --default-settings   Run with the default settings\n"
-    "  -e <cmd>             Run <cmd>; takes all the following arguments"
+    "  -e <cmd>             Run <cmd>; takes all the following arguments\n"
     "  --verbose            Print more: profiles, settings\n"
     "  -v, --version        Print the version\n"
     "  -h, --help           Print this help\n";
