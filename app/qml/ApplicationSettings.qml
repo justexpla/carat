@@ -38,6 +38,8 @@ QtObject {
     readonly property real maxBurnInFadeTime: 1.6
 
     property bool isMacOS: Qt.platform.os === "osx"
+    // For the windows of carat; macOS has no font under the name "monospace".
+    readonly property string monospaceFont: isMacOS ? "Menlo" : "monospace"
 
     // GENERAL SETTINGS ///////////////////////////////////////////////////////
     property real windowScaling: 1.0

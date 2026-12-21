@@ -267,6 +267,12 @@ ApplicationWindow {
         shortcut: appSettings.hotkeyList.sequences.closeTab
         onTriggered: terminalTabs.closeTab(terminalTabs.currentIndex)
     }
+    // "Hide" of every Mac application; without an icon in the Dock macOS does not do it by itself.
+    Shortcut {
+        sequence: "Meta+H"
+        enabled: appSettings.isMacOS
+        onActivated: terminalWindow.hide()
+    }
     // Profile hotkeys (see appSettings.profileShortcuts), as many as there are. Each Shortcut sits
     // in an item: that is how it finds its window (Instantiator objects have no item parent).
     Repeater {

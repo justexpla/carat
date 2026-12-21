@@ -153,7 +153,7 @@ ApplicationWindow {
                     TextArea {
                         readOnly: true
                         wrapMode: TextEdit.Wrap
-                        font.family: "monospace"
+                        font.family: appSettings.monospaceFont
                         text: creditsWindow.licenseText(creditsWindow.item)
                     }
                 }

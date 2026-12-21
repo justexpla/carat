@@ -94,8 +94,19 @@ check "says so in Info.plist" test "$(plutil -extract LSMinimumSystemVersion raw
 "$WORK/look" icon "$APP" "$OUT/icon.png"
 
 # Without the Qt of the build: the application has to bring its own. And without a locale, as from Finder.
-env -u LANG -u LC_ALL -u LC_CTYPE -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR \
-    open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP" --args --default-settings
+start() {
+    env -u LANG -u LC_ALL -u LC_CTYPE -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR \
+        open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP" --args --default-settings "$@"
+}
+running() { pgrep -x carat > /dev/null; }
+not_running() { ! running; }
+
+# What programs get from carat itself: the profile of the shell, which may set a locale too, is not read.
+start -e /bin/sh -c "env > '$WORK/env'"
+check "gives programs a full locale" grep -qE '^LANG=[a-z]+_[A-Z]+\.UTF-8$' "$WORK/env"
+check "and no LC_CTYPE" test -z "$(grep '^LC_CTYPE=' "$WORK/env")"
+check "quits with its last tab" not_running
+start
 check "shows its window on start" shown
 check "has the focus on start" front carat
 check "is below the menu bar" below_menu_bar
@@ -104,8 +115,6 @@ shot 1-start
 
 type_line "pwd -P > $WORK/start"
 check "starts in the home folder" contains "$WORK/start" "$(cd ~ && pwd -P)"
-type_line "echo \$LANG,\$LC_CTYPE > $WORK/lang"
-check "gives the shell a full locale" grep -q '^[a-z]*_[A-Z]*\.UTF-8,$' "$WORK/lang"
 # bash is the shell of the runners.
 type_line "shopt -q login_shell && echo login > $WORK/login"
 check "starts a login shell" contains "$WORK/login" login
@@ -166,6 +175,7 @@ check "opening it again shows it" shown
 check "opening it again gives it the focus" front carat
 press 4 "command down"
 check "Cmd+H hides it" hidden
+check "the focus goes back after Cmd+H" front TextEdit
 hotkey
 check "the hotkey shows it after Cmd+H" shown
 check "the hotkey gives it the focus after Cmd+H" front carat
@@ -199,7 +209,7 @@ type_line "echo full > $WORK/full"
 check "types over a fullscreen application" contains "$WORK/full" full
 shot 8-over-fullscreen
 
-pgrep -x carat > /dev/null || { echo "FAIL  is still running"; FAILED=1; }
+check "is still running" running
 osascript -e 'tell application "TextEdit" to quit' || true
 pkill -x carat
 cp ~/Library/Logs/DiagnosticReports/carat* "$OUT/" 2>/dev/null

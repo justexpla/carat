@@ -126,7 +126,7 @@ ApplicationWindow {
             TextArea {
                 readOnly: true
                 wrapMode: TextEdit.Wrap
-                font.family: "monospace"
+                font.family: appSettings.monospaceFont
                 text: dialogwindow.showLicense ? configFiles.readText(":/LICENSE") : ""
             }
         }

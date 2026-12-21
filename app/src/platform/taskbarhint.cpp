@@ -135,6 +135,12 @@ void TaskbarHint::setSkipTaskbar(bool skipTaskbar)
     apply();
 }
 
+void TaskbarHint::componentComplete()
+{
+    m_complete = true;
+    apply();
+}
+
 bool TaskbarHint::eventFilter(QObject *watched, QEvent *event)
 {
     // QWindow gets the Show event before it is mapped: the state is in place before the window
@@ -221,7 +227,9 @@ void TaskbarHint::activate()
 void TaskbarHint::apply()
 {
 #ifdef Q_OS_MACOS
-    MacWindow::setDockIcon(!m_skipTaskbar);
+    // Shown for a moment only, the icon would stay among the recent ones of the Dock.
+    if (m_complete)
+        MacWindow::setDockIcon(!m_skipTaskbar);
 #endif
 #ifdef CARAT_HAVE_XCB
     xcb_connection_t *connection = x11Connection();

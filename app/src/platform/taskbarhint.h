@@ -4,6 +4,7 @@
 #include <QtQml/qqmlregistration.h>
 #include <QObject>
 #include <QPointer>
+#include <QQmlParserStatus>
 #include <QRect>
 #include <QWindow>
 
@@ -12,9 +13,10 @@
 // manager still lets go fullscreen. On macOS it is carat's icon in the Dock instead. X11 and macOS
 // only; elsewhere it does nothing.
 // Also brings the window to the front with the keyboard focus when asked from outside (activate()).
-class TaskbarHint : public QObject
+class TaskbarHint : public QObject, public QQmlParserStatus
 {
     Q_OBJECT
+    Q_INTERFACES(QQmlParserStatus)
     QML_ELEMENT
     Q_PROPERTY(QWindow *window READ window WRITE setWindow NOTIFY windowChanged)
     Q_PROPERTY(bool skipTaskbar READ skipTaskbar WRITE setSkipTaskbar NOTIFY skipTaskbarChanged)
@@ -29,6 +31,9 @@ public:
     bool skipTaskbar() const;
     void setSkipTaskbar(bool skipTaskbar);
     QRect availableArea() const;
+
+    void classBegin() override { }
+    void componentComplete() override;
 
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -50,6 +55,8 @@ private:
     QPointer<QWindow> m_window;
     QMetaObject::Connection m_screenConnection;
     bool m_skipTaskbar = false;
+    // All properties are set: until then m_skipTaskbar may not be what the settings say.
+    bool m_complete = false;
     // Shown, and not yet asked again once on screen (see eventFilter()).
     bool m_askWhenExposed = false;
 };

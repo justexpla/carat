@@ -48,7 +48,7 @@ Button {
         }
         Label {
             text: rootItem.color.toString().toUpperCase()
-            font.family: "monospace"
+            font.family: appSettings.monospaceFont
             anchors.verticalCenter: parent.verticalCenter
         }
     }

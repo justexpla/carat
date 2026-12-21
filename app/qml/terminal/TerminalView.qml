@@ -248,7 +248,7 @@ Item{
             Label {
                 Layout.preferredWidth: 440
                 Layout.fillWidth: true
-                font.family: "monospace"
+                font.family: appSettings.monospaceFont
                 elide: Text.ElideRight
                 maximumLineCount: 8
                 text: pasteDialog.pending
