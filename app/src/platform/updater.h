@@ -41,6 +41,8 @@ public:
     bool canInstall() const { return !m_downloadUrl.isEmpty(); }
     QString errorString() const { return m_errorString; }
     qreal progress() const { return m_progress; }
+    // Another server, for the tests.
+    void setLatestReleaseUrl(const QUrl &url) { m_latestReleaseUrl = url; }
 
     Q_INVOKABLE void check();
     Q_INVOKABLE void install();
@@ -59,6 +61,7 @@ private:
     void finishDownload();
     void replaceProgram();
 
+    QUrl m_latestReleaseUrl;
     QNetworkAccessManager m_network;
     QPointer<QNetworkReply> m_download;
     std::unique_ptr<QTemporaryFile> m_file;

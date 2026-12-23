@@ -1,18 +1,12 @@
 import pytest
 
-from carat import TERMINAL, wait_until
-
-
-def open_from_menu(carat, item):
-    """The menu of a right click in the terminal."""
-    carat.click_at(640, 250, button=3)
-    carat.click(item, TERMINAL, "menu item")
+from carat import wait_until
 
 
 @pytest.fixture
 def settings(carat):
     carat.start()
-    open_from_menu(carat, "Settings")
+    carat.menu("Settings")
     carat.wait_window("Settings")
     return carat
 
@@ -48,7 +42,7 @@ def test_changed_hotkey_works_at_once(settings):
 
 def test_about(carat):
     carat.start()
-    open_from_menu(carat, "About")
+    carat.menu("About")
     carat.wait_window("About")
     version = carat.launch("--version").stdout.split()[1]
     carat.wait_for(f"Version {version}", "About")

@@ -15,5 +15,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-pytest python3-pytest-xdist python3-pytest-timeout \
         # what the AppImage expects of any desktop
         libfontconfig1 libfreetype6 libharfbuzz0b libfribidi0 libgpg-error0 libx11-6 libx11-xcb1 libxcb1 \
-        ca-certificates libssl3t64 procps \
+        ca-certificates libssl3t64 openssl procps \
     && rm -rf /var/lib/apt/lists/*
+
+# The update test has a GitHub of its own (see test_update.py), which only this image trusts.
+RUN openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=api.github.com \
+        -addext subjectAltName=DNS:api.github.com -keyout /etc/ssl/fake-github.key \
+        -out /usr/local/share/ca-certificates/fake-github.crt \
+    && chmod a+r /etc/ssl/fake-github.key && update-ca-certificates

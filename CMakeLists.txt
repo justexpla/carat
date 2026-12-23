@@ -30,3 +30,10 @@ qt_standard_project_setup(REQUIRES 6.8
 )
 
 add_subdirectory(app)
+
+# The fast tests, in a build of their own: scripts/test.sh unit.
+option(CARAT_TESTS "Build the tests" OFF)
+if(CARAT_TESTS)
+    enable_testing()
+    add_subdirectory(tests/unit)
+endif()

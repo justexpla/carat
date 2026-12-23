@@ -63,6 +63,7 @@ QNetworkRequest request(const QUrl &url)
 
 Updater::Updater(QObject *parent)
     : QObject(parent)
+    , m_latestReleaseUrl(kLatestRelease)
 {
 }
 
@@ -85,7 +86,7 @@ void Updater::check()
         return;
     setState(Checking);
 
-    QNetworkReply *reply = m_network.get(request(QUrl(kLatestRelease)));
+    QNetworkReply *reply = m_network.get(request(m_latestReleaseUrl));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError)

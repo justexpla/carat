@@ -231,5 +231,28 @@ class Carat:
     def click_at(self, x, y, button=1):
         self.run("xdotool", "mousemove", str(x), str(y), "click", str(button))
 
-    def signal(self, number=signal.SIGTERM):
-        self.process.send_signal(number)
+    def menu(self, item):
+        """Chooses from the menu of a right click in the terminal."""
+        self.click_at(SCREEN[0] // 2, 250, button=3)
+        self.click(item, TERMINAL, "menu item")
+
+    def open_settings(self, page):
+        self.menu("Settings")
+        self.wait_window("Settings")
+        self.click(page, "Settings", "list item")
+
+    # NOTIFICATIONS ###########################################################
+
+    def start_notification_daemon(self):
+        """What shows the notifications in a real desktop; this one only writes them down."""
+        self._notifications = self.folder / "notifications"
+        self._daemon = self._helper(sys.executable, str(Path(__file__).with_name("notifications.py")),
+                                    str(self._notifications))
+        wait_until(self._notifications.exists, "the notification daemon is running")
+
+    def notifications(self):
+        """[title, text] of each one so far."""
+        return [json.loads(line) for line in self._notifications.read_text().splitlines()]
+
+    def click_notification(self):
+        self._daemon.send_signal(signal.SIGUSR1)
