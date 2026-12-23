@@ -14,7 +14,12 @@ if [ ! -e "$REPO_ROOT/KDSingleApplication/src" ]; then
 fi
 
 # Docker caches the layers: this is slow only on the first run.
+PREVIOUS="$(docker images -q "$IMAGE")"
 docker build -t "$IMAGE" "$REPO_ROOT/docker"
+# After a change of the Dockerfile the image it replaced would stay, without a name.
+if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$(docker images -q "$IMAGE")" ]; then
+    docker rmi "$PREVIOUS" > /dev/null || true
+fi
 
 if [ $# -eq 0 ]; then
     set -- ./scripts/build-appimage.sh

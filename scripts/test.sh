@@ -29,7 +29,13 @@ e2e() {
         echo "carat.AppImage is missing, build it first: scripts/docker-build.sh" >&2
         return 1
     fi
+    local previous
+    previous="$(docker images -q carat-test)"
     docker build -q -t carat-test tests > /dev/null
+    # As in docker-build.sh: the image it replaced would stay.
+    if [ -n "$previous" ] && [ "$previous" != "$(docker images -q carat-test)" ]; then
+        docker rmi "$previous" > /dev/null || true
+    fi
     mkdir -p "$results"
     rm -f "${results:?}"/*.png "${results:?}"/*.log
 
