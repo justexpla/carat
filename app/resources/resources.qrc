@@ -21,6 +21,7 @@
         <file alias="color-schemes/BlackOnRandomLight.colorscheme">color-schemes/BlackOnRandomLight.colorscheme</file>
         <file alias="color-schemes/BlackOnWhite.colorscheme">color-schemes/BlackOnWhite.colorscheme</file>
         <file alias="color-schemes/BreezeModified.colorscheme">color-schemes/BreezeModified.colorscheme</file>
+        <file alias="color-schemes/Cyberpunk.colorscheme">color-schemes/Cyberpunk.colorscheme</file>
         <file alias="color-schemes/DarkPastels.colorscheme">color-schemes/DarkPastels.colorscheme</file>
         <file alias="color-schemes/Falcon.colorscheme">color-schemes/Falcon.colorscheme</file>
         <file alias="color-schemes/GreenOnBlack.colorscheme">color-schemes/GreenOnBlack.colorscheme</file>
@@ -50,6 +51,8 @@
         <file alias="profiles/carat/16-pwned.json">profiles/carat/16-pwned.json</file>
         <file alias="profiles/carat/17-oops.json">profiles/carat/17-oops.json</file>
         <file alias="profiles/carat/18-comic-relief.json">profiles/carat/18-comic-relief.json</file>
+        <file alias="profiles/carat/19-chiba.json">profiles/carat/19-chiba.json</file>
+        <file alias="profiles/carat/20-cyberpunk.json">profiles/carat/20-cyberpunk.json</file>
         <file alias="profiles/cool-retro-term/01-default-amber.json">profiles/cool-retro-term/01-default-amber.json</file>
         <file alias="profiles/cool-retro-term/02-monochrome-green.json">profiles/cool-retro-term/02-monochrome-green.json</file>
         <file alias="profiles/cool-retro-term/03-deep-blue.json">profiles/cool-retro-term/03-deep-blue.json</file>

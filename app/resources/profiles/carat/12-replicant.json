@@ -3,6 +3,7 @@
     "fontSource": 0,
     "fontWidth": 1,
     "lineSpacing": 0.1,
+    "fontScaling": 0.7,
     "windowOpacity": 1,
     "blinkingCursor": true,
     "rgbShift": 0.05,

@@ -3,6 +3,7 @@
     "fontSource": 0,
     "fontWidth": 1,
     "lineSpacing": 0.1,
+    "fontScaling": 0.85,
     "windowOpacity": 1,
     "blinkingCursor": true,
     "backgroundColor": "#0055aa",
