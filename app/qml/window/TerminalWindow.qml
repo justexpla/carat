@@ -147,6 +147,10 @@ ApplicationWindow {
         terminalTabs.saveContents()
     }
 
+    function refreshDirs() {
+        terminalTabs.refreshDirs()
+    }
+
     function sessionData() {
         return terminalTabs.sessionData()
     }

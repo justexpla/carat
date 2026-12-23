@@ -175,8 +175,7 @@ QtObject {
 
     // Quit closes the whole application, not only the window.
     function quit() {
-        sessionSaveTimer.stop()
-        saveSession()
+        saveSessionNow()
         appSettings.close()
     }
 
@@ -195,8 +194,7 @@ QtObject {
     // The window is closed, e.g. with its last tab: carat quits, keeping the tabs of the window as
     // the session to restore.
     function closeWindow() {
-        sessionSaveTimer.stop()
-        saveSession()
+        saveSessionNow()
         var closing = window
         window = null
         closing.destroy()
@@ -222,6 +220,14 @@ QtObject {
         appSettings.storage.writeJson(appSettings.storage.sessionPath,
                                       { "version": 2, "windows": [window.sessionData()] })
         window.saveTabContents()
+    }
+
+    // On quitting: with the folders of this moment.
+    function saveSessionNow() {
+        if (window)
+            window.refreshDirs()
+        sessionSaveTimer.stop()
+        saveSession()
     }
 
     // The saved tabs, or a single new one if there are none (or the file is unreadable).
