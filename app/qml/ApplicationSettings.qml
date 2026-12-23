@@ -88,6 +88,8 @@ QtObject {
     property bool confirmUnsafePaste: true
     // Box drawing and block characters drawn by carat (joined lines), not by the font.
     property bool drawBoxCharacters: true
+    // macOS: Option sends Alt to programs instead of typing special characters.
+    property bool optionAsAlt: false
     // Scrollback compressed in memory while a terminal is idle.
     property bool compressHistory: true
     // The text of the tabs saved with the session and shown again after a restart.
@@ -294,6 +296,7 @@ QtObject {
         "tabActivity",
         "confirmUnsafePaste",
         "drawBoxCharacters",
+        "optionAsAlt",
         "compressHistory",
         "restoreTabContents",
         "findAdvanced",

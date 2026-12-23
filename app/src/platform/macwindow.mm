@@ -99,6 +99,13 @@ void MacWindow::onReopen(std::function<void()> handler)
                                                   usingBlock:^(NSNotification *) { [reopenHandler install]; }];
 }
 
+bool MacWindow::optionPressed()
+{
+    NSEvent *event = [NSApp currentEvent];
+    return event && (event.type == NSEventTypeKeyDown || event.type == NSEventTypeKeyUp)
+            && (event.modifierFlags & NSEventModifierFlagOption);
+}
+
 void MacWindow::preventAppNap()
 {
     // Lasts for as long as the returned object does: until carat quits.

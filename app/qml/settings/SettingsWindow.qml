@@ -62,6 +62,18 @@ ApplicationWindow {
             settings_window.close()
         })
     }
+
+    // After an update; asks about unsaved changes too.
+    function restart() {
+        generalTab.commitEdits()
+        if (appSettings.activeProfileModified)
+            bar.currentIndex = 1 // Profiles
+        profilesTab.whenSaved(function() {
+            generalTab.updater.startAfterQuit()
+            appRoot.quit()
+        })
+    }
+
     width: preferredWidth
     height: preferredHeight
     minimumWidth: 640
@@ -105,7 +117,10 @@ ApplicationWindow {
 
             currentIndex: bar.currentIndex
 
-            SettingsGeneralTab { id: generalTab }
+            SettingsGeneralTab {
+                id: generalTab
+                onRestartRequested: settings_window.restart()
+            }
             SettingsProfilesTab { id: profilesTab }
             SettingsHotkeysTab { }
         }

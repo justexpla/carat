@@ -28,7 +28,7 @@ jobs:
       - name: Collect artifact
         run: |
           mkdir -p release
-          mv ./carat-*.AppImage release/
+          mv ./carat.AppImage release/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -58,7 +58,7 @@ jobs:
       - name: Collect artifact
         run: |
           mkdir -p release
-          mv ./carat-*.dmg release/
+          mv ./carat-arm64.dmg release/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -85,7 +85,7 @@ jobs:
 
       - name: Try it out
         timeout-minutes: 10
-        run: ./scripts/test-macos.sh release/carat-*.dmg macos-test
+        run: ./scripts/test-macos.sh release/carat-arm64.dmg macos-test
 
       - name: Upload screenshots
         if: always()

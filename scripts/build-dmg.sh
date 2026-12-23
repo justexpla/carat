@@ -13,10 +13,6 @@ BUILD_DIR="$REPO_ROOT/build/dmg"
 APP="carat.app"
 QML_DIR="$REPO_ROOT/app/qml"
 JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
-VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || true)"
-if [ -z "$VERSION" ]; then
-    VERSION="unknown"
-fi
 
 if [ "$(uname -m)" != "arm64" ]; then
     echo "Only Apple Silicon (arm64) is supported for now." >&2
@@ -76,7 +72,7 @@ if [ -z "${GHOSTTY_VT_DIR:-}" ]; then
     fi
 fi
 
-DMG_OUT="carat-${VERSION}-arm64.dmg"
+DMG_OUT="carat-arm64.dmg"
 rm -f "$BUILD_DIR/$DMG_OUT"
 rm -rf "${BUILD_DIR:?}/$APP"
 

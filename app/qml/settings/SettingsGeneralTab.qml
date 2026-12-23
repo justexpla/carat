@@ -15,13 +15,18 @@ RowLayout {
         scrollbackBox.commit()
     }
 
+    // To start the version just installed.
+    signal restartRequested()
+    readonly property Updater updater: Updater { }
+
     // The terminal window: it knows the workspaces.
     readonly property var terminalWindow: appRoot.window
     readonly property int workspaceCount: terminalWindow ? terminalWindow.workspaceCount : 1
 
     readonly property var sections: [
         qsTr("General"), qsTr("Window"), qsTr("Tabs"), qsTr("Workspaces"), qsTr("Notifications"),
-        qsTr("Shell"), qsTr("Terminal"), qsTr("Startup"), qsTr("Import & Export")
+        qsTr("Shell"), qsTr("Terminal"), qsTr("Startup"), qsTr("Import & Export"),
+        qsTr("About")
     ]
 
     Frame {
@@ -458,6 +463,13 @@ RowLayout {
                 }
             }
             SettingCheck {
+                visible: appSettings.isMacOS
+                text: qsTr("Option as Alt")
+                help: qsTr("For keys such as Alt+B. Off: Option types special characters.")
+                checked: appSettings.optionAsAlt
+                onToggled: appSettings.optionAsAlt = checked
+            }
+            SettingCheck {
                 text: qsTr("Compress idle history")
                 help: qsTr("Compresses the history of idle tabs to save memory.")
                 checked: appSettings.compressHistory
@@ -533,6 +545,72 @@ RowLayout {
                     text: qsTr("Import...")
                     onClicked: settingsTransfer.openImport()
                 }
+            }
+        }
+
+        // ABOUT //////////////////////////////////////////////////////////////
+        SettingsPage {
+            title: qsTr("About")
+
+            Label { text: qsTr("Version %1").arg(appVersion) }
+            Button {
+                visible: updater.state <= Updater.UpToDate
+                enabled: updater.state !== Updater.Checking
+                text: updater.state === Updater.Checking ? qsTr("Checking...") : qsTr("Check for updates")
+                onClicked: updater.check()
+            }
+            Label {
+                visible: text !== ""
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: {
+                    switch (updater.state) {
+                    case Updater.UpToDate: return qsTr("No updates")
+                    case Updater.Available: return qsTr("Version %1 is available").arg(updater.latestVersion)
+                    case Updater.Downloading: return qsTr("Downloading %1...").arg(updater.latestVersion)
+                    case Updater.Installing: return qsTr("Installing %1...").arg(updater.latestVersion)
+                    case Updater.Installed: return qsTr("Version %1 is installed").arg(updater.latestVersion)
+                    }
+                    return ""
+                }
+            }
+            Button {
+                visible: updater.state === Updater.Available
+                text: updater.canInstall ? qsTr("Update") : qsTr("Download")
+                onClicked: {
+                    if (updater.canInstall)
+                        updater.install()
+                    else
+                        Qt.openUrlExternally(updater.releasePage)
+                }
+            }
+            RowLayout {
+                visible: updater.state === Updater.Downloading
+                spacing: 8
+                ProgressBar {
+                    Layout.preferredWidth: 240
+                    value: updater.progress
+                }
+                SizedLabel { text: Math.round(updater.progress * 100) + "%" }
+                Button {
+                    text: qsTr("Cancel")
+                    onClicked: updater.cancelDownload()
+                }
+            }
+            RowLayout {
+                visible: updater.state === Updater.Installed
+                spacing: 8
+                Button {
+                    text: qsTr("Restart")
+                    onClicked: generalTab.restartRequested()
+                }
+                HelpMark { help: qsTr("Programs running in the tabs will be closed.") }
+            }
+            Label {
+                visible: text !== ""
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: updater.errorString
             }
         }
     }

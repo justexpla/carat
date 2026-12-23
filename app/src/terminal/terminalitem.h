@@ -67,6 +67,8 @@ class TerminalItem : public QQuickPaintedItem
     Q_PROPERTY(bool confirmUnsafePaste MEMBER m_confirmUnsafePaste)
     // Box drawing and block characters drawn by carat, not by the font.
     Q_PROPERTY(bool drawBoxCharacters READ drawBoxCharacters WRITE setDrawBoxCharacters NOTIFY drawBoxCharactersChanged)
+    // macOS: Option sends Alt to programs instead of typing special characters.
+    Q_PROPERTY(bool optionAsAlt MEMBER m_optionAsAlt)
     // Scrollback compressed in memory while the terminal is idle.
     Q_PROPERTY(bool compressHistory MEMBER m_compressHistory)
     // Hotkeys that scroll the history (QKeySequence::PortableText): a page up, a page down, to the
@@ -334,6 +336,7 @@ private:
     bool m_notificationsEnabled = true;
     bool m_confirmUnsafePaste = true;
     bool m_drawBoxCharacters = true;
+    bool m_optionAsAlt = false;
     bool m_compressHistory = true;
     QStringList m_scrollKeys;
     bool scrollByKey(const QKeySequence &pressed);

@@ -2,7 +2,7 @@
 # Try carat out on a real Mac desktop, the one of a GitHub runner: installs it from the DMG, presses
 # keys and looks at where its window is and who has the focus.
 #
-#   scripts/test-macos.sh carat-*.dmg OUTPUT_DIR
+#   scripts/test-macos.sh carat-arm64.dmg OUTPUT_DIR
 #
 # Leaves screenshots, the icon as macOS shows it and carat's messages in OUTPUT_DIR. Not for one's own Mac: it types into
 # whatever has the focus and replaces /Applications/carat.app.
@@ -241,6 +241,44 @@ shot 8-over-fullscreen
 
 check "is still running" running
 osascript -e 'tell application "TextEdit" to quit' || true
+pkill -x carat
+check "quits" not_running
+
+# Start on login: carat corrects the entry of a program that is gone, and macOS starts it by that entry.
+AGENT="$HOME/Library/LaunchAgents/io.github.justexpla.carat.plist"
+mkdir -p "$(dirname "$AGENT")"
+cat > "$AGENT" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>ProgramArguments</key><array><string>/gone/carat</string></array></dict></plist>
+PLIST
+# With the user's settings this time: Option as Alt.
+SETTINGS="$HOME/Library/Preferences/carat/settings.json"
+mkdir -p "$(dirname "$SETTINGS")"
+echo '{"settings":{"optionAsAlt":true,"startHintShown":true},"profile":{"bloom":0}}' > "$SETTINGS"
+open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP"
+check "starts with the settings" front carat
+agent_program() { plutil -extract ProgramArguments.0 raw "$AGENT"; }
+check "corrects the login entry" test "$(agent_program)" = "$APP/Contents/MacOS/carat"
+sleep 2
+type_line "cat -v > $WORK/option"
+press 11 "option down" # B
+press 14 "option down" # E, a dead key otherwise
+press 36
+press 2 "control down"
+check "Option is Alt" contains "$WORK/option" "^[b^[e"
+shot 9-option
+pkill -x carat
+check "quits again" not_running
+launchctl bootstrap "gui/$(id -u)" "$AGENT"
+check "starts by the login entry" running
+sleep 4
+check "stays hidden then" hidden
+hotkey
+check "the hotkey shows it then" shown
+check "with the focus then" front carat
+shot 10-login
+launchctl bootout "gui/$(id -u)" "$AGENT"
+rm -f "$AGENT" "$SETTINGS"
 pkill -x carat
 cp ~/Library/Logs/DiagnosticReports/carat* "$OUT/" 2>/dev/null
 echo "--- carat's messages"

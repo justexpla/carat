@@ -33,6 +33,9 @@ void hideApplication();
 // macOS starts no second one, as Linux does.
 void onReopen(std::function<void()> handler);
 
+// Whether Option is held in the key event being handled.
+bool optionPressed();
+
 // macOS slows down applications without a window in sight, and with carat the programs in it, which
 // wait for it to read their output. The Mac may still go to sleep.
 void preventAppNap();

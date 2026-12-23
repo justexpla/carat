@@ -5,8 +5,8 @@
 #include <QObject>
 #include <QString>
 
-// Start on login through the XDG autostart folder (~/.config/autostart), which GNOME, Cinnamon,
-// KDE, XFCE and others read. The file itself is the setting, so `enabled` always shows the truth.
+// Start on login: on Linux through the XDG autostart folder (~/.config/autostart), which GNOME,
+// Cinnamon, KDE, XFCE and others read, on macOS through a launch agent (~/Library/LaunchAgents). The file itself is the setting, so `enabled` always shows the truth.
 // carat is started there with --hidden: it waits in the background for the hotkey.
 class Autostart : public QObject
 {
@@ -42,7 +42,7 @@ signals:
 
 private:
     QString filePath() const;
-    QString desktopEntry() const;
+    QString startEntry() const;
     bool writeEntry();
     void setErrorString(const QString &errorString);
 

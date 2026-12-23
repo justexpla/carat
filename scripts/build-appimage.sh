@@ -6,10 +6,6 @@ REPO_ROOT="$(readlink -f "$(dirname "$(dirname "$0")")")"
 OLD_CWD="$(readlink -f .)"
 BUILD_DIR="$REPO_ROOT/build/appimage"
 TOOLS_DIR="$BUILD_DIR/tools"
-VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || true)"
-if [ -z "$VERSION" ]; then
-    VERSION="unknown"
-fi
 
 if ! command -v qmake >/dev/null; then
     echo "qmake not found in PATH." >&2
@@ -66,6 +62,8 @@ export LINUXDEPLOY_EXCLUDED_LIBRARIES="libmysqlclient.so;libqsqlmimer.so;libqsql
     --output appimage
 
 APPIMAGE_PATH="$(ls -1 ./*.AppImage | head -n 1)"
-APPIMAGE_OUT="carat-${VERSION}.AppImage"
+# Without the version: an update replaces the file under its name, and looks for this one in the
+# release (see app/src/platform/updater.cpp).
+APPIMAGE_OUT="carat.AppImage"
 mv "$APPIMAGE_PATH" "$OLD_CWD/$APPIMAGE_OUT"
 popd

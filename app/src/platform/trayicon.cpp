@@ -26,10 +26,14 @@ TrayIcon::TrayIcon(QObject *parent)
     // The texts follow the language of the interface (see Translator).
     QCoreApplication::instance()->installEventFilter(this);
 
-    QIcon icon = QGuiApplication::windowIcon();
-#ifdef Q_OS_MACOS // it has none: see main.cpp
-    for (int size : {32, 64})
-        icon.addFile(QStringLiteral(":/icons/carat-%1.png").arg(size), QSize(size, size));
+#ifdef Q_OS_MACOS
+    // One color, which macOS replaces by that of the menu bar.
+    QIcon icon;
+    for (int size : {18, 36})
+        icon.addFile(QStringLiteral(":/icons/carat-menubar-%1.png").arg(size), QSize(size, size));
+    icon.setIsMask(true);
+#else
+    const QIcon icon = QGuiApplication::windowIcon();
 #endif
     m_icon = new QSystemTrayIcon(icon, this);
     m_icon->setToolTip(QStringLiteral("carat"));

@@ -7,6 +7,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QXmlStreamReader>
 
 namespace {
 
@@ -43,6 +44,26 @@ QString programOfEntry(const QString &entry)
     program.replace(QLatin1String("%%"), QLatin1String("%"));
     return program;
 }
+
+#if defined(Q_OS_MACOS)
+const QLatin1String kAgentName("io.github.justexpla.carat");
+
+// The program a launch agent written by carat starts; empty if the file looks different.
+QString programOfAgent(const QString &agent)
+{
+    QXmlStreamReader xml(agent);
+    bool arguments = false;
+    while (!xml.atEnd()) {
+        if (xml.readNext() != QXmlStreamReader::StartElement)
+            continue;
+        if (xml.name() == QLatin1String("key"))
+            arguments = xml.readElementText() == QLatin1String("ProgramArguments");
+        else if (arguments && xml.name() == QLatin1String("string"))
+            return xml.readElementText();
+    }
+    return QString();
+}
+#endif
 
 } // namespace
 
@@ -144,8 +165,13 @@ Autostart::Autostart(QObject *parent)
     if (enabled()) {
         QFile file(filePath());
         if (file.open(QIODevice::ReadOnly)) {
-            const QString program = programOfEntry(QString::fromUtf8(file.readAll()));
+            const QString entry = QString::fromUtf8(file.readAll());
             file.close();
+#if defined(Q_OS_MACOS)
+            const QString program = programOfAgent(entry);
+#else
+            const QString program = programOfEntry(entry);
+#endif
             if (program.isEmpty() || !QFileInfo::exists(program))
                 writeEntry();
         }
@@ -154,7 +180,7 @@ Autostart::Autostart(QObject *parent)
 
 bool Autostart::supported() const
 {
-#if defined(Q_OS_LINUX)
+#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
     return true;
 #else
     return false;
@@ -163,12 +189,41 @@ bool Autostart::supported() const
 
 QString Autostart::filePath() const
 {
+#if defined(Q_OS_MACOS)
+    return QDir::homePath() + QLatin1String("/Library/LaunchAgents/") + kAgentName + QLatin1String(".plist");
+#else
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
             + QLatin1String("/autostart/carat.desktop");
+#endif
 }
 
-QString Autostart::desktopEntry() const
+QString Autostart::startEntry() const
 {
+#if defined(Q_OS_MACOS)
+    // AssociatedBundleIdentifiers: the name and icon in System Settings, Login Items. ProcessType:
+    // without it macOS slows the program down, as a background one.
+    return QStringLiteral(
+               "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+               "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+               "<plist version=\"1.0\">\n"
+               "<dict>\n"
+               "\t<key>Label</key>\n"
+               "\t<string>%1</string>\n"
+               "\t<key>ProgramArguments</key>\n"
+               "\t<array>\n"
+               "\t\t<string>%2</string>\n"
+               "\t\t<string>--hidden</string>\n"
+               "\t</array>\n"
+               "\t<key>RunAtLoad</key>\n"
+               "\t<true/>\n"
+               "\t<key>ProcessType</key>\n"
+               "\t<string>Interactive</string>\n"
+               "\t<key>AssociatedBundleIdentifiers</key>\n"
+               "\t<string>%1</string>\n"
+               "</dict>\n"
+               "</plist>\n")
+            .arg(kAgentName, executablePath().toHtmlEscaped());
+#else
     return QStringLiteral(
                "[Desktop Entry]\n"
                "Type=Application\n"
@@ -180,6 +235,7 @@ QString Autostart::desktopEntry() const
                "Terminal=false\n"
                "X-GNOME-Autostart-enabled=true\n")
             .arg(quoteForExec(executablePath()));
+#endif
 }
 
 bool Autostart::enabled() const
@@ -209,7 +265,7 @@ bool Autostart::writeEntry()
     QDir().mkpath(QFileInfo(path).absolutePath());
 
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(desktopEntry().toUtf8()) < 0 || !file.commit()) {
+    if (!file.open(QIODevice::WriteOnly) || file.write(startEntry().toUtf8()) < 0 || !file.commit()) {
         setErrorString(tr("Could not write %1").arg(path));
         return false;
     }

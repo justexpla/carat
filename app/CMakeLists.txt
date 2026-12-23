@@ -11,6 +11,7 @@ qt_add_executable(carat
     src/platform/portalshortcut.cpp src/platform/portalshortcut.h
     src/platform/taskbarhint.cpp src/platform/taskbarhint.h
     src/platform/trayicon.cpp src/platform/trayicon.h
+    src/platform/updater.cpp src/platform/updater.h
     src/platform/x11connection.h
     src/fonts/fontmanager.cpp src/fonts/fontmanager.h
     src/fonts/fontlistmodel.cpp src/fonts/fontlistmodel.h

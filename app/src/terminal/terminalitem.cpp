@@ -3,6 +3,9 @@
 #include "boxdrawing.h"
 #include "notifications.h"
 #include "ptyprocess.h"
+#ifdef Q_OS_MACOS
+#include "macwindow.h"
+#endif
 
 #include <QClipboard>
 #include <QDir>
@@ -1509,7 +1512,11 @@ bool TerminalItem::sendKey(QKeyEvent *event, GhosttyKeyAction action)
     // The text the key types, before Ctrl turns it into a control character.
     QString text = event->text();
     const bool control = text.size() == 1 && (text.at(0).unicode() < 0x20 || text.at(0).unicode() == 0x7f);
-    if (text.isEmpty() || control) {
+    bool optionTyped = false; // e.g. "∫" for Option+B
+#ifdef Q_OS_MACOS
+    optionTyped = m_optionAsAlt && (event->modifiers() & Qt::AltModifier);
+#endif
+    if (text.isEmpty() || control || optionTyped) {
         text.clear();
         const int qtKey = event->key();
         if (qtKey >= 0x20 && qtKey < 0x10000 && QChar(qtKey).isPrint()) {
@@ -1553,6 +1560,10 @@ bool TerminalItem::sendKey(QKeyEvent *event, GhosttyKeyAction action)
         std::lock_guard<std::mutex> lock(m_mutex);
         ghostty_key_encoder_set_from_terminal(m_keyEncoder, m_terminal);
     }
+#ifdef Q_OS_MACOS
+    const GhosttyOptionAsAlt optionAsAlt = m_optionAsAlt ? GHOSTTY_OPTION_AS_ALT_TRUE : GHOSTTY_OPTION_AS_ALT_FALSE;
+    ghostty_key_encoder_set(m_keyEncoder, GHOSTTY_KEY_ENCODER_OPT_MACOS_OPTION_AS_ALT, &optionAsAlt);
+#endif
     ghostty_key_event_set_action(m_keyEvent, action);
     ghostty_key_event_set_key(m_keyEvent, key);
     ghostty_key_event_set_mods(m_keyEvent, mods);
@@ -1588,6 +1599,11 @@ QVariant TerminalItem::inputMethodQuery(Qt::InputMethodQuery query) const
 {
     switch (query) {
     case Qt::ImEnabled:
+#ifdef Q_OS_MACOS
+        // The input method would keep the dead keys, such as Option+E, to itself.
+        if (m_optionAsAlt && MacWindow::optionPressed())
+            return false;
+#endif
         return true;
     case Qt::ImHints:
         return static_cast<int>(Qt::ImhNoPredictiveText | Qt::ImhNoAutoUppercase);

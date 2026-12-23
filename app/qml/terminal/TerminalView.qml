@@ -135,6 +135,7 @@ Item{
         onOutputActivity: terminalContainer.outputActivity()
         confirmUnsafePaste: appSettings.confirmUnsafePaste
         drawBoxCharacters: appSettings.drawBoxCharacters
+        optionAsAlt: appSettings.optionAsAlt
         compressHistory: appSettings.compressHistory
         scrollKeys: ["scrollPageUp", "scrollPageDown", "scrollTop", "scrollBottom"]
                     .map((id) => appSettings.hotkeyList.sequences[id])

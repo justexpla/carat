@@ -62,6 +62,8 @@
         <file alias="profiles/cool-retro-term/12-plasma.json">profiles/cool-retro-term/12-plasma.json</file>
         <file alias="profiles/cool-retro-term/13-boring.json">profiles/cool-retro-term/13-boring.json</file>
         <file alias="profiles/cool-retro-term/14-e-ink.json">profiles/cool-retro-term/14-e-ink.json</file>
+        <file alias="icons/carat-menubar-18.png">icons/menubar/carat-18.png</file>
+        <file alias="icons/carat-menubar-36.png">icons/menubar/carat-36.png</file>
         <file alias="icons/carat-32.png">icons/32x32/carat.png</file>
         <file alias="icons/carat-64.png">icons/64x64/carat.png</file>
         <file alias="icons/carat-128.png">icons/128x128/carat.png</file>
