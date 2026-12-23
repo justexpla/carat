@@ -58,53 +58,53 @@
     <context>
         <name>ApplicationSettings</name>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="534" />
+            <location filename="../qml/ApplicationSettings.qml" line="537" />
             <source>My profiles</source>
             <translation>Мои профили</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="536" />
+            <location filename="../qml/ApplicationSettings.qml" line="539" />
             <source>carat</source>
             <translation>carat</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="537" />
+            <location filename="../qml/ApplicationSettings.qml" line="540" />
             <source>cool-retro-term</source>
             <translation>cool-retro-term</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="626" />
+            <location filename="../qml/ApplicationSettings.qml" line="629" />
             <source>(copy)</source>
             <translation>(копия)</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="626" />
-            <location filename="../qml/ApplicationSettings.qml" line="661" />
+            <location filename="../qml/ApplicationSettings.qml" line="629" />
+            <location filename="../qml/ApplicationSettings.qml" line="664" />
             <source>My profile</source>
             <translation>Мой профиль</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="694" />
+            <location filename="../qml/ApplicationSettings.qml" line="697" />
             <source>Built-in profiles cannot be renamed.</source>
             <translation>Встроенные профили нельзя переименовать.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="696" />
+            <location filename="../qml/ApplicationSettings.qml" line="699" />
             <source>The name cannot be empty.</source>
             <translation>Название не может быть пустым.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="700" />
+            <location filename="../qml/ApplicationSettings.qml" line="703" />
             <source>There is already a profile with this name.</source>
             <translation>Профиль с таким названием уже есть.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="731" />
+            <location filename="../qml/ApplicationSettings.qml" line="734" />
             <source>The file is not a profile.</source>
             <translation>Этот файл — не профиль.</translation>
         </message>
         <message>
-            <location filename="../qml/ApplicationSettings.qml" line="741" />
+            <location filename="../qml/ApplicationSettings.qml" line="744" />
             <source>The file could not be read as a profile: </source>
             <translation>Не удалось прочитать файл как профиль: </translation>
         </message>
@@ -496,7 +496,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
             <translation>Закрыть пространство</translation>
         </message>
         <message>
-            <location filename="../qml/Hotkeys.qml" line="104" />
+            <location filename="../qml/Hotkeys.qml" line="109" />
             <source>Profile “%1”</source>
             <translation>Профиль «%1»</translation>
         </message>
@@ -512,7 +512,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
     <context>
         <name>Notifications</name>
         <message>
-            <location filename="../src/terminal/notifications.cpp" line="61" />
+            <location filename="../src/terminal/notifications.cpp" line="68" />
             <source>Show</source>
             <translation>Показать</translation>
         </message>
@@ -546,7 +546,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
     <context>
         <name>QObject</name>
         <message>
-            <location filename="../src/main.cpp" line="281" />
+            <location filename="../src/main.cpp" line="282" />
             <source>Show</source>
             <translation>Показать</translation>
         </message>
@@ -586,32 +586,32 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="28" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="330" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="357" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="335" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="362" />
             <source>Shell</source>
             <translation>Оболочка</translation>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="28" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="400" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="405" />
             <source>Terminal</source>
             <translation>Терминал</translation>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="28" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="494" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="499" />
             <source>Startup</source>
             <translation>Запуск</translation>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="28" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="532" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="537" />
             <source>Import &amp; Export</source>
             <translation>Импорт и экспорт</translation>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="29" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="553" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="558" />
             <source>About</source>
             <translation>О приложении</translation>
         </message>
@@ -658,14 +658,14 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="124" />
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="180" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="460" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="465" />
             <source>Top</source>
             <translation>Сверху</translation>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="124" />
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="180" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="460" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="465" />
             <source>Bottom</source>
             <translation>Снизу</translation>
         </message>
@@ -803,7 +803,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
         </message>
         <message>
             <location filename="../qml/settings/SettingsGeneralTab.qml" line="221" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="451" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="456" />
             <source>Hidden</source>
             <translation>Скрыта</translation>
         </message>
@@ -918,253 +918,263 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
             <translation>От программ во вкладках, которых не видно. Клик открывает вкладку.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="336" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="327" />
+            <source>Test notification</source>
+            <translation>Тестовое уведомление</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="328" />
+            <source>Notifications work</source>
+            <translation>Уведомления работают</translation>
+        </message>
+        <message>
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="341" />
             <source>System default: %1</source>
             <translation>Системная по умолчанию: %1</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="342" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="347" />
             <source>%1 (not found)</source>
             <translation>%1 (не найдена)</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="343" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="348" />
             <source>Custom command...</source>
             <translation>Своя команда…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="380" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="385" />
             <source>Command</source>
             <translation>Команда</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="384" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="389" />
             <source>e.g. tmux new -A -s main</source>
             <translation>например, tmux new -A -s main</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="391" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="396" />
             <source>Login shell</source>
             <translation>Оболочка входа</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="392" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="397" />
             <source>Reads ~/.profile and the other login files.</source>
             <translation>Читает ~/.profile и другие файлы входа.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="403" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="408" />
             <source>Scrollback</source>
             <translation>История</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="404" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="409" />
             <source>Kept in memory for every tab. A few thousand lines take a few MB.</source>
             <translation>Хранится в памяти для каждой вкладки. Несколько тысяч строк занимают несколько МБ.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="428" />
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="442" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="433" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="447" />
             <source>lines</source>
             <translation>строк</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="432" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="437" />
             <source>Scroll speed</source>
             <translation>Скорость прокрутки</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="433" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="438" />
             <source>Lines per mouse wheel step.</source>
             <translation>Строк за шаг колёсика мыши.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="446" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="451" />
             <source>Scroll bar</source>
             <translation>Полоса прокрутки</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="447" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="452" />
             <source>Auto: while scrolling or under the pointer.</source>
             <translation>Авто: при прокрутке или под указателем.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="451" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="456" />
             <source>Auto</source>
             <translation>Авто</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="451" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="456" />
             <source>Always</source>
             <translation>Всегда</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="457" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="462" />
             <source>Find bar</source>
             <translation>Панель поиска</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="467" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="472" />
             <source>Option as Alt</source>
             <translation>Option как Alt</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="468" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="473" />
             <source>For keys such as Alt+B. Off: Option types special characters.</source>
             <translation>Для сочетаний вроде Alt+B. Если выключено, Option печатает спецсимволы.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="473" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="478" />
             <source>Compress idle history</source>
             <translation>Сжимать историю в простое</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="474" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="479" />
             <source>Compresses the history of idle tabs to save memory.</source>
             <translation>Сжимает историю неактивных вкладок, чтобы экономить память.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="479" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="484" />
             <source>Built-in box drawing</source>
             <translation>Встроенная псевдографика</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="480" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="485" />
             <source>Draws lines and blocks (mc, htop) without gaps. Off: as the font draws them.</source>
             <translation>Рисует линии и блоки (mc, htop) без зазоров. Если выключено — так, как их рисует шрифт.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="485" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="490" />
             <source>Confirm multi-line paste</source>
             <translation>Подтверждать многострочную вставку</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="486" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="491" />
             <source>Text with line breaks would run at once.</source>
             <translation>Текст с переносами строк выполнится сразу.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="498" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="503" />
             <source>Start on login</source>
             <translation>Запускать при входе</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="499" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="504" />
             <source>Starts hidden; the hotkey shows it.</source>
             <translation>Запускается скрытым, показывается горячей клавишей.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="515" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="520" />
             <source>Restore tabs</source>
             <translation>Восстанавливать вкладки</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="516" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="521" />
             <source>Names, folders and order. Programs in the tabs are not restarted.</source>
             <translation>Названия, папки и порядок. Программы во вкладках не перезапускаются.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="523" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="528" />
             <source>Keep history</source>
             <translation>Сохранять историю</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="524" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="529" />
             <source>The text of the tabs too. Kept in ~/.local/state/carat, readable only by you.</source>
             <translation>Ещё и текст вкладок. Хранится в ~/.local/state/carat, доступен только вам.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="537" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="542" />
             <source>Settings, hotkeys, profiles and workspaces in one file.</source>
             <translation>Настройки, горячие клавиши, профили и пространства в одном файле.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="541" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="546" />
             <source>Export...</source>
             <translation>Экспорт…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="545" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="550" />
             <source>Import...</source>
             <translation>Импорт…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="555" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="560" />
             <source>Version %1</source>
             <translation>Версия %1</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="559" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="564" />
             <source>Checking...</source>
             <translation>Проверка…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="559" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="564" />
             <source>Check for updates</source>
             <translation>Проверить обновления</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="568" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="573" />
             <source>No updates</source>
             <translation>Обновлений нет</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="569" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="574" />
             <source>Version %1 is available</source>
             <translation>Доступна новая версия %1</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="570" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="575" />
             <source>Downloading %1...</source>
             <translation>Загрузка %1…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="571" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="576" />
             <source>Installing %1...</source>
             <translation>Установка %1…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="572" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="577" />
             <source>Version %1 is installed</source>
             <translation>Версия %1 установлена</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="579" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="584" />
             <source>Update</source>
             <translation>Обновить</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="579" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="584" />
             <source>Download</source>
             <translation>Скачать</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="596" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="601" />
             <source>Cancel</source>
             <translation>Отмена</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="604" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="609" />
             <source>Restart</source>
             <translation>Перезапустить</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="607" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="612" />
             <source>Programs running in the tabs will be closed.</source>
             <translation>Программы, запущенные во вкладках, закроются.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="630" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="635" />
             <source>Turn off workspaces</source>
             <translation>Выключить пространства</translation>
         </message>
         <message>
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="641" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="646" />
             <source>Only the current workspace stays. %1 %2 will be closed. Continue?</source>
             <translation>Останется только текущее пространство, остальное закроется: %1 %2. Продолжить?</translation>
         </message>
         <message numerus="yes">
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="642" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="647" />
             <source>%n tab(s)</source>
             <translation>
                 <numerusform>%n вкладка</numerusform>
@@ -1173,7 +1183,7 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
             </translation>
         </message>
         <message numerus="yes">
-            <location filename="../qml/settings/SettingsGeneralTab.qml" line="643" />
+            <location filename="../qml/settings/SettingsGeneralTab.qml" line="648" />
             <source>in %n other workspace(s)</source>
             <translation>
                 <numerusform>в %n другом пространстве</numerusform>
@@ -1724,51 +1734,51 @@ Use it for %3 instead? %2 will be left without a hotkey.</source>
     <context>
         <name>ShortcutButton</name>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="23" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="27" />
             <source>Press a key...</source>
             <translation>Нажмите клавиши…</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="23" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="27" />
             <source>None</source>
             <translation>Нет</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="47" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="51" />
             <source>This key is needed for typing: add Control, Option or Command to it.</source>
             <translation>Эта клавиша нужна для набора текста: добавьте Control, Option или Command.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="48" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="52" />
             <source>This key is needed for typing: add Ctrl, Alt or Super to it.</source>
             <translation>Эта клавиша нужна для набора текста: добавьте к ней Ctrl, Alt или Super.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="50" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="54" />
             <source>Press the new hotkey.
 Esc: cancel. Backspace: default hotkey. Ctrl+Backspace: no hotkey.</source>
             <translation>Нажмите новое сочетание.
 Esc — отмена, Backspace — по умолчанию, Ctrl+Backspace — без сочетания.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="51" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="55" />
             <source>Press the new hotkey.
 Esc: cancel. Backspace: no hotkey.</source>
             <translation>Нажмите новое сочетание.
 Esc — отмена, Backspace — без сочетания.</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="62" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="66" />
             <source>Default hotkey (%1)</source>
             <translation>По умолчанию (%1)</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="62" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="66" />
             <source>none</source>
             <translation>нет</translation>
         </message>
         <message>
-            <location filename="../qml/settings/ShortcutButton.qml" line="69" />
+            <location filename="../qml/settings/ShortcutButton.qml" line="73" />
             <source>No hotkey</source>
             <translation>Без сочетания</translation>
         </message>
@@ -1933,26 +1943,6 @@ Esc — отмена, Backspace — без сочетания.</translation>
             <source>Profile: %1</source>
             <translation>Профиль: %1</translation>
         </message>
-        <message>
-            <location filename="../qml/window/TerminalWindow.qml" line="357" />
-            <source>Show and hide: %1</source>
-            <translation>Показать и спрятать: %1</translation>
-        </message>
-        <message>
-            <location filename="../qml/window/TerminalWindow.qml" line="357" />
-            <source>Settings: %1</source>
-            <translation>Настройки: %1</translation>
-        </message>
-        <message>
-            <location filename="../qml/window/TerminalWindow.qml" line="358" />
-            <source>Quit: %1</source>
-            <translation>Выйти: %1</translation>
-        </message>
-        <message>
-            <location filename="../qml/window/TerminalWindow.qml" line="361" />
-            <source>%1 (under Esc)</source>
-            <translation>%1 (под Esc)</translation>
-        </message>
     </context>
     <context>
         <name>TrayIcon</name>
@@ -2011,6 +2001,161 @@ Esc — отмена, Backspace — без сочетания.</translation>
             <location filename="../src/platform/updater.cpp" line="216" />
             <source>Could not replace %1</source>
             <translation>Не удалось заменить %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>WelcomeWindow</name>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="10" />
+            <source>Welcome</source>
+            <translation>Добро пожаловать</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="171" />
+            <source>Welcome to carat</source>
+            <translation>Добро пожаловать в carat</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="186" />
+            <source>Show / hide</source>
+            <translation>Показать / скрыть</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="175" />
+            <source>A drop-down terminal with tabs, workspaces and themes.</source>
+            <translation>Drop-down терминал с вкладками, пространствами и темами.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="186" />
+            <source>Show / hide: %1</source>
+            <translation>Показать / скрыть: %1</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="192" />
+            <location filename="../qml/WelcomeWindow.qml" line="199" />
+            <source>Set another hotkey...</source>
+            <translation>Назначить свой хоткей…</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="207" />
+            <source>Control and the key under Esc</source>
+            <translation>Control и клавиша под Esc</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="221" />
+            <source>Start on login</source>
+            <translation>Запускать при входе</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="222" />
+            <source>Starts hidden; the hotkey shows it.</source>
+            <translation>Запускается скрытым, показывается горячей клавишей.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="235" />
+            <source>Choose the look</source>
+            <translation>Выберите вид</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="242" />
+            <source>Retro computer</source>
+            <translation>Вид ретро-компьютера</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="247" />
+            <source>Classic</source>
+            <translation>Классический</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="252" />
+            <location filename="../qml/WelcomeWindow.qml" line="304" />
+            <source>Switch theme</source>
+            <translation>Сменить тему</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="271" />
+            <source>At the top or the bottom of the screen, of any size. Customizable tabs.</source>
+            <translation>Сверху или снизу экрана, любого размера. Настраиваемые вкладки.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="279" />
+            <source>Get system notifications from commands in the terminal.</source>
+            <translation>Получайте системные уведомления от команд в терминале.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="283" />
+            <source>Customizable keys for the main functions.</source>
+            <translation>Настраиваемые клавиши для основных функций.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="256" />
+            <source>All themes are in Settings, Profiles. Any of them can have a hotkey of its own.</source>
+            <translation>Все темы есть в «Настройки → Профили». Там же любой теме можно назначить свою горячую клавишу.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="264" />
+            <source>What else is there</source>
+            <translation>Что ещё есть</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="266" />
+            <source>Workspaces</source>
+            <translation>Пространства</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="267" />
+            <source>Keep work and personal projects apart: each workspace has its own tabs.</source>
+            <translation>Разделите рабочие и личные проекты: у каждого пространства свои вкладки.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="270" />
+            <source>Window</source>
+            <translation>Окно</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="274" />
+            <source>Profiles</source>
+            <translation>Профили</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="275" />
+            <source>A theme for every mood or task.</source>
+            <translation>Своя тема под настроение или задачу.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="278" />
+            <source>Notifications</source>
+            <translation>Уведомления</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="282" />
+            <source>Hotkeys</source>
+            <translation>Горячие клавиши</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="312" />
+            <source>The settings are in the menu ☰ next to the tabs.</source>
+            <translation>Настройки — в меню ☰ рядом с вкладками.</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="342" />
+            <source>Skip</source>
+            <translation>Пропустить</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="348" />
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="352" />
+            <source>Start</source>
+            <translation>Начать</translation>
+        </message>
+        <message>
+            <location filename="../qml/WelcomeWindow.qml" line="352" />
+            <source>Next</source>
+            <translation>Далее</translation>
         </message>
     </context>
     <context>

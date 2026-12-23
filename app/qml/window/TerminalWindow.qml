@@ -350,25 +350,15 @@ ApplicationWindow {
         profileNotice.show(qsTr("Profile: %1").arg(appSettings.activeProfileName))
     }
 
-    // On the first start: how to hide carat and how to quit. On macOS only, where it has neither a
-    // title bar nor a menu bar of its own to look for that.
-    function showStartHint() {
-        var sequences = appSettings.hotkeyList.sequences
-        var lines = [[qsTr("Show and hide: %1"), sequences.toggle], [qsTr("Settings: %1"), sequences.settings],
-                     [qsTr("Quit: %1"), sequences.quit]].filter((line) => line[1] !== "").map((line) => {
-            // "⌃`" is hard to make out: "~" is on the same key.
-            if (line[1] === "Ctrl+`")
-                return line[0].arg(qsTr("%1 (under Esc)").arg("<b>Ctrl + ~</b>"))
-            var keys = appRoot.globalShortcut.displayText(line[1]).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-            return line[0].arg("<b>" + keys + "</b>")
-        })
-        startHint.show(lines.join("<br>"), 8000)
-        appSettings.startHintShown = true
-    }
+    // On the first start.
     Timer {
-        interval: 1000 // once the window and the shell are there
-        running: terminalWindow.visible && appSettings.isMacOS && !appSettings.startHintShown
-        onTriggered: terminalWindow.showStartHint()
+        interval: 700 // once the window and the shell are there
+        running: terminalWindow.visible && !appSettings.welcomeShown
+                 && Qt.application.arguments.indexOf("--no-welcome") === -1
+        onTriggered: {
+            appSettings.welcomeShown = true
+            terminalWindow.showDialog(welcomeWindow)
+        }
     }
 
     Repeater {
@@ -442,12 +432,6 @@ ApplicationWindow {
     }
     NoticeOverlay {
         id: profileNotice
-        anchors.centerIn: parent
-        z: 3
-    }
-    NoticeOverlay {
-        id: startHint
-        textFormat: Text.StyledText
         anchors.centerIn: parent
         z: 3
     }

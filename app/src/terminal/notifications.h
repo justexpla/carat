@@ -1,20 +1,27 @@
 #pragma once
 
+#include <QtQml/qqmlregistration.h>
 #include <QMap>
 #include <QObject>
 #include <QPointer>
+
+class QJSEngine;
+class QQmlEngine;
 
 // Desktop notifications of the programs in the terminals (OSC 9, OSC 777), through the
 // org.freedesktop.Notifications service, or those of macOS (MacNotifications). A click on one calls back the terminal that sent it.
 class Notifications : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
 public:
     static Notifications &instance();
+    static Notifications *create(QQmlEngine *, QJSEngine *);
 
-    // source gets its invokeMethod("notificationClicked") when the notification is clicked.
-    void show(QObject *source, const QString &title, const QString &body);
+    // source, if any, gets its invokeMethod("notificationClicked") when the notification is clicked.
+    Q_INVOKABLE void show(QObject *source, const QString &title, const QString &body);
 
 private slots:
     void onActionInvoked(uint id, const QString &action);

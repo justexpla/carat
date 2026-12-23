@@ -322,6 +322,11 @@ RowLayout {
                 checked: appSettings.desktopNotifications
                 onToggled: appSettings.desktopNotifications = checked
             }
+            Button {
+                enabled: appSettings.desktopNotifications
+                text: qsTr("Test notification")
+                onClicked: Notifications.show(null, "carat", qsTr("Notifications work"))
+            }
         }
 
         // SHELL //////////////////////////////////////////////////////////////

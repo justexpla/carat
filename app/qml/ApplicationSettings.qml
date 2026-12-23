@@ -59,8 +59,8 @@ QtObject {
     property string toggleShortcut: defaultToggleShortcut
     // On a Mac F12 is the volume key; the key of "`" is the one under Esc.
     readonly property string defaultToggleShortcut: isMacOS ? "Ctrl+`" : "F12"
-    // The hint of the first start has been shown (see TerminalWindow.qml).
-    property bool startHintShown: false
+    // The window of the first start has been shown (see WelcomeWindow.qml).
+    property bool welcomeShown: false
     // The drop-down window, like in Guake: its size in percent of the screen, at the top or the
     // bottom edge, and at the left, in the middle or at the right when narrower than the screen.
     property real windowHeightPercent: 50
@@ -281,7 +281,7 @@ QtObject {
         "shellProgram",
         "loginShell",
         "toggleShortcut",
-        "startHintShown",
+        "welcomeShown",
         "windowHeightPercent",
         "windowWidthPercent",
         "windowVerticalPosition",
@@ -403,6 +403,9 @@ QtObject {
             if (data.settings[key] !== undefined)
                 settingsRoot[key] = data.settings[key]
         }
+        // Settings from before there was a welcome: not a first start.
+        if (data.settings.welcomeShown === undefined)
+            welcomeShown = true
         loadProfileObject(data.profile)
         return true
     }

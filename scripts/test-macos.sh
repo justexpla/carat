@@ -110,7 +110,7 @@ check "says so in Info.plist" test "$(plutil -extract LSMinimumSystemVersion raw
 # Without the Qt of the build: the application has to bring its own. And without a locale, as from Finder.
 start() {
     env -u LANG -u LC_ALL -u LC_CTYPE -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QT_ROOT_DIR \
-        open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP" --args --default-settings "$@"
+        open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP" --args --default-settings --no-welcome "$@"
 }
 running() { pgrep -x carat > /dev/null; }
 not_running() { ! running; }
@@ -254,7 +254,7 @@ PLIST
 # With the user's settings this time: Option as Alt.
 SETTINGS="$HOME/Library/Preferences/carat/settings.json"
 mkdir -p "$(dirname "$SETTINGS")"
-echo '{"settings":{"optionAsAlt":true,"startHintShown":true},"profile":{"bloom":0}}' > "$SETTINGS"
+echo '{"settings":{"optionAsAlt":true,"welcomeShown":true},"profile":{"bloom":0}}' > "$SETTINGS"
 open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP"
 check "starts with the settings" front carat
 agent_program() { plutil -extract ProgramArguments.0 raw "$AGENT"; }
@@ -278,7 +278,27 @@ check "the hotkey shows it then" shown
 check "with the focus then" front carat
 shot 10-login
 launchctl bootout "gui/$(id -u)" "$AGENT"
+pkill -x carat
+check "quits once more" not_running
 rm -f "$AGENT" "$SETTINGS"
+
+open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP"
+check "welcomes on the first start" windows_are 2
+sleep 1
+shot 11-welcome-1
+press 36
+shot 11-welcome-2
+press 36
+shot 11-welcome-3
+press 36
+check "closes the welcome after its last page" windows_are 1
+sleep 2 # until the settings are saved
+pkill -x carat
+check "quits after the welcome" not_running
+open --stdout "$OUT/carat.log" --stderr "$OUT/carat.log" "$APP"
+check "starts again" shown
+sleep 3
+check "without the welcome" windows_are 1
 pkill -x carat
 cp ~/Library/Logs/DiagnosticReports/carat* "$OUT/" 2>/dev/null
 echo "--- carat's messages"

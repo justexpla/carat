@@ -11,16 +11,20 @@ Button {
     id: shortcutButton
 
     property string hotkeyId
+    // The window that asks when the hotkey is taken: it has assignHotkey(id, sequence).
+    property var dialogOwner: settingsWindow
     readonly property string sequence: appSettings.hotkeyList.sequenceOf(hotkeyId)
     readonly property string defaultSequence: appSettings.hotkeyList.defaultOf(hotkeyId)
     // Profiles have no default hotkey: for them Backspace removes it.
     readonly property bool hasDefault: !hotkeyId.startsWith("profile:")
+    // Shown instead of the hotkey, if set.
+    property string caption: ""
     property bool recording: false
     // The last key pressed cannot be a hotkey without Ctrl, Alt or Super.
     property bool typingKeyPressed: false
 
     Layout.minimumWidth: 180
-    text: recording ? qsTr("Press a key...") : (sequence !== "" ? appRoot.globalShortcut.displayText(sequence) : qsTr("None"))
+    text: recording ? qsTr("Press a key...") : caption !== "" ? caption : (sequence !== "" ? appRoot.globalShortcut.displayText(sequence) : qsTr("None"))
 
     function startRecording() {
         typingKeyPressed = false
@@ -63,12 +67,12 @@ Button {
             visible: shortcutButton.hasDefault
             height: visible ? implicitHeight : 0
             enabled: shortcutButton.sequence !== shortcutButton.defaultSequence
-            onTriggered: settingsWindow.assignHotkey(shortcutButton.hotkeyId, shortcutButton.defaultSequence)
+            onTriggered: dialogOwner.assignHotkey(shortcutButton.hotkeyId, shortcutButton.defaultSequence)
         }
         MenuItem {
             text: qsTr("No hotkey")
             enabled: shortcutButton.sequence !== ""
-            onTriggered: settingsWindow.assignHotkey(shortcutButton.hotkeyId, "")
+            onTriggered: dialogOwner.assignHotkey(shortcutButton.hotkeyId, "")
         }
     }
 
@@ -84,7 +88,7 @@ Button {
         if (event.key === Qt.Key_Backspace
                 && (event.modifiers === Qt.NoModifier || event.modifiers === Qt.ControlModifier)) {
             recording = false
-            settingsWindow.assignHotkey(hotkeyId, event.modifiers === Qt.NoModifier ? defaultSequence : "")
+            dialogOwner.assignHotkey(hotkeyId, event.modifiers === Qt.NoModifier ? defaultSequence : "")
             return
         }
 
@@ -96,6 +100,6 @@ Button {
         if (typingKeyPressed)
             return
         recording = false
-        settingsWindow.assignHotkey(hotkeyId, newSequence)
+        dialogOwner.assignHotkey(hotkeyId, newSequence)
     }
 }

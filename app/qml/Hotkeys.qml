@@ -99,9 +99,14 @@ QtObject {
         return id.startsWith("profile:") ? id.substring("profile:".length) : ""
     }
 
+    function actionTitle(id) {
+        return _actions[id].title
+    }
+
+    // In quotes, for a sentence.
     function title(id) {
         var profile = _profileName(id)
-        return profile !== "" ? qsTr("Profile “%1”").arg(profile) : "“" + _actions[id].title + "”"
+        return profile !== "" ? qsTr("Profile “%1”").arg(profile) : "“" + actionTitle(id) + "”"
     }
 
     function sequenceOf(id) {

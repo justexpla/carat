@@ -4,7 +4,7 @@
     <context>
         <name>SettingsGeneralTab</name>
         <message numerus="yes">
-            <location filename="../../../../../app/qml/settings/SettingsGeneralTab.qml" line="642" />
+            <location filename="../../../../../app/qml/settings/SettingsGeneralTab.qml" line="647" />
             <source>%n tab(s)</source>
             <translation>
                 <numerusform>%n tab</numerusform>
@@ -12,7 +12,7 @@
             </translation>
         </message>
         <message numerus="yes">
-            <location filename="../../../../../app/qml/settings/SettingsGeneralTab.qml" line="643" />
+            <location filename="../../../../../app/qml/settings/SettingsGeneralTab.qml" line="648" />
             <source>in %n other workspace(s)</source>
             <translation>
                 <numerusform>in %n other workspace</numerusform>

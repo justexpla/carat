@@ -8,6 +8,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QQmlEngine>
 #include <QVariantMap>
 
 namespace {
@@ -27,6 +28,12 @@ Notifications &Notifications::instance()
         return created;
     }();
     return *notifications;
+}
+
+Notifications *Notifications::create(QQmlEngine *, QJSEngine *)
+{
+    QQmlEngine::setObjectOwnership(&instance(), QQmlEngine::CppOwnership);
+    return &instance();
 }
 
 Notifications::Notifications()

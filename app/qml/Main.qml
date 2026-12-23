@@ -45,6 +45,10 @@ QtObject {
         visible: false
     }
 
+    property WelcomeWindow welcomeWindow: WelcomeWindow {
+        visible: false
+    }
+
     property Component windowComponent: Component {
         TerminalWindow { }
     }
@@ -83,6 +87,16 @@ QtObject {
 
     // Like Guake: hide the terminal if it has focus, otherwise bring it to the front.
     function toggleWindow(fromOutside) {
+        // The welcome has the focus and keeps it: there the hotkey is tried out.
+        if (welcomeWindow.visible && window) {
+            if (window.visible)
+                window.hide()
+            else
+                window.showDropDown()
+            welcomeWindow.raise()
+            welcomeWindow.requestActivate()
+            return
+        }
         if (window && window.visible && window.active)
             window.hide()
         else
@@ -117,7 +131,7 @@ QtObject {
     function hideOnFocusLoss() {
         if (!appSettings.hideOnFocusLoss || !window || !window.visible || window.active
                 || Qt.application.state === Qt.ApplicationActive || settingsWindow.visible || aboutDialog.visible
-                || creditsWindow.visible)
+                || creditsWindow.visible || welcomeWindow.visible)
             return
         window.hide()
         hiddenOnFocusLossAt = Date.now()
